@@ -11,12 +11,23 @@ document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{if(n.dataset.nav==='
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let p=b.dataset.page;if(p==='soul'||p==='voice'||p==='match'){page('rooms');toast('បន្ទប់សាកល្បង — មុខងារ Voice កំពុងរៀបចំ')}else page(p==='discover'?'discover':'rooms')});
 function renderPeople(){ $('people').innerHTML=demoPeople.map(p=>`<div class="person"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('friendStrip').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('stories').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('')}
 function roomHtml(r){return `<div class="room"><div class="room-art">${r[0]}</div><div class="room-info"><b>${r[1]}</b><small>● ${r[2]} · Public Room</small></div><button class="join" data-join="${r[1]}">Join</button></div>`}
-function renderRooms(){ $('roomCards').innerHTML=demoRooms.slice(0,2).map(roomHtml).join('');$('allRooms').innerHTML=demoRooms.map(roomHtml).join('');document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('បានជ្រើសរើស '+b.dataset.join+' — សំឡេងផ្ទាល់មិនទាន់បើក'))}
+function renderRooms(){ $('roomCards').innerHTML=demoRooms.slice(0,2).map(roomHtml).join('');loadRooms()}
+async function loadRooms(){
+ if(!client){$('allRooms').innerHTML=demoRooms.map(roomHtml).join('');bindRoomJoins();return}
+ const {data,error}=await client.from('rooms').select('id,title,topic,room_type,created_at').order('created_at',{ascending:false}).limit(50);
+ if(error){$('allRooms').innerHTML='<p class="hint">មិនអាចទាញបន្ទប់បាន៖ '+error.message+'</p>';return}
+ $('allRooms').innerHTML=(data||[]).map(r=>roomHtml([r.room_type==='Private'?'🔒':'🎙️',r.title,(r.topic||'NAN PARTY')+' · '+r.room_type])).join('')||'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
+ document.querySelectorAll('#allRooms .room').forEach((el,i)=>{const b=el.querySelector('.join');if(b&&data[i])b.dataset.roomId=data[i].id});
+ bindRoomJoins();
+}
+function bindRoomJoins(){document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('បន្ទប់សាកល្បង — មុខងារ Voice Live មិនទាន់ភ្ជាប់'));document.querySelectorAll('[data-room-id]').forEach(b=>b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}const {error}=await client.from('room_members').upsert({room_id:b.dataset.roomId,user_id:user.id},{onConflict:'room_id,user_id'});if(error){toast('ចូលបន្ទប់មិនបាន៖ '+error.message);return}toast('បានចូលបន្ទប់ហើយ! មុខងារ Voice Live កំពុងរៀបចំ')})}
 function renderPosts(){let html=posts.map(p=>`<article class="post"><div class="post-head"><div class="face">${p[0]}</div><div><b>${p[1]}</b><small>${p[2]}</small></div></div><p>${p[3]}</p><div class="post-art">${p[4]}</div><div class="post-actions"><span>♡ Like</span><span>▢ Comment</span><span>↗ Share</span></div></article>`).join('');$('feedList').innerHTML=html;$('discoverFeed').innerHTML=html}
 renderPeople();renderRooms();renderPosts();
 document.querySelectorAll('#feedTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#feedTabs button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')});
 $('createPost').onclick=()=>toast('មុខងារបង្ហោះ Post នឹងភ្ជាប់ Database ជំហានបន្ទាប់');
-$('makeRoom').onclick=()=>toast('បង្កើត Voice Room នឹងបើកពេលភ្ជាប់សេវាសំឡេង');
+$('makeRoom').onclick=()=>{if(!user){page('auth');toast('សូម Login មុនបង្កើតបន្ទប់');return}$('roomForm').classList.remove('hidden');$('roomTitle').focus()};
+$('cancelRoom').onclick=()=>{$('roomForm').classList.add('hidden');$('roomMessage').textContent=''};
+$('roomForm').onsubmit=async e=>{e.preventDefault();if(!client||!user){$('roomMessage').textContent='សូម Login និងភ្ជាប់ Supabase ជាមុន';return}const title=$('roomTitle').value.trim(),topic=$('roomTopic').value.trim(),room_type=$('roomType').value;if(!title)return;$('roomMessage').textContent='កំពុងបង្កើតបន្ទប់...';const {data,error}=await client.from('rooms').insert({host_id:user.id,title,topic,room_type}).select('id').single();if(error){$('roomMessage').textContent='បង្កើតមិនបាន៖ '+error.message;return}await client.from('room_members').upsert({room_id:data.id,user_id:user.id},{onConflict:'room_id,user_id'});$('roomForm').reset();$('roomForm').classList.add('hidden');$('roomMessage').textContent='';toast('បានបង្កើត Room ជោគជ័យ!');await loadRooms()};
 $('filterBtn').onclick=()=>toast('Filter កំពុងរៀបចំ');$('searchBtn').onclick=()=>toast('Search កំពុងរៀបចំ');$('bell').onclick=()=>toast('មិនទាន់មាន Notification ថ្មី');
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));$('nameField').classList.toggle('hidden',m!=='signup');$('avatarField').classList.toggle('hidden',m!=='signup');$('authSubmit').textContent=m==='login'?'ចូលគណនី':'បង្កើតគណនី'}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
