@@ -23,8 +23,9 @@ async function loadRooms(){
 let liveRoom=null,liveKitModule=null;
 function ensureVoicePanel(){
  if($('voicePanel'))return;
- const panel=document.createElement('div');panel.id='voicePanel';panel.className='voice-panel hidden';
+ const panel=document.createElement('div');panel.id='voicePanel';panel.className='voice-panel hidden';panel.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(8,7,13,.92);display:none;place-items:center;padding:18px;box-sizing:border-box;';
  panel.innerHTML='<div class="voice-card"><div class="voice-head"><div><small>NAN PARTY VOICE</small><h2 id="voiceRoomTitle">Voice Room</h2></div><button id="voiceClose" class="voice-close" aria-label="Close">×</button></div><p id="voiceStatus" class="voice-status">កំពុងភ្ជាប់...</p><div id="voicePeople" class="voice-people"></div><div id="voiceAudio" class="voice-audio"></div><div class="voice-controls"><button id="voiceMute" class="voice-mute">🎤 បិទ Mic</button><button id="voiceLeave" class="voice-leave">ចាកចេញ</button></div></div>';
+ const card=panel.querySelector('.voice-card');if(card)card.style.cssText='width:min(100%,480px);max-height:85vh;overflow:auto;box-sizing:border-box;background:#211d2a;color:#fff;border:1px solid #7654a5;border-radius:22px;padding:20px;box-shadow:0 20px 70px rgba(0,0,0,.6);';
  document.body.appendChild(panel);
  $('voiceClose').onclick=leaveVoiceRoom;$('voiceLeave').onclick=leaveVoiceRoom;
  $('voiceMute').onclick=async()=>{if(!liveRoom)return;const enabled=!liveRoom.localParticipant.isMicrophoneEnabled;try{await liveRoom.localParticipant.setMicrophoneEnabled(enabled);$('voiceMute').textContent=enabled?'🎤 បិទ Mic':'🔇 បើក Mic';}catch(e){$('voiceStatus').textContent='មិនអាចប្រើ Microphone៖ '+e.message}};
@@ -33,7 +34,7 @@ function updateVoicePeople(){if(!liveRoom)return;const names=[{name:'អ្ន�
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title){
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
- ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';$('voiceStatus').textContent='កំពុងស្នើសុំ Token...';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';
+ ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';$('voiceStatus').textContent='កំពុងស្នើសុំ Token...';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';
  try{
   const {data:sessionData}=await client.auth.getSession();const accessToken=sessionData.session?.access_token;
   if(!accessToken)throw new Error('សូម Login ម្តងទៀត');
@@ -51,7 +52,7 @@ async function joinVoiceRoom(roomId,title){
   $('voiceMute').textContent='🎤 បិទ Mic';$('voiceStatus').textContent='បានភ្ជាប់ហើយ! អ្នកអាចនិយាយជាមួយមិត្តភក្តិបាន។';updateVoicePeople();
  }catch(e){$('voiceStatus').textContent='ភ្ជាប់មិនបាន៖ '+(e.message||String(e));console.error('NAN PARTY voice error',e);}
 }
-async function leaveVoiceRoom(){if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}$('voicePanel')?.classList.add('hidden');}
+async function leaveVoiceRoom(){if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
 function bindRoomJoins(){document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើត ឬជ្រើសរើសបន្ទប់សាធារណៈក្នុងបញ្ជីខាងក្រោម'));document.querySelectorAll('[data-room-id]').forEach(b=>b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}const {error}=await client.from('room_members').upsert({room_id:b.dataset.roomId,user_id:user.id},{onConflict:'room_id,user_id'});if(error){toast('ចូលបន្ទប់មិនបាន៖ '+error.message);return}const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';await joinVoiceRoom(b.dataset.roomId,title)})}
 function renderPosts(){let html=posts.map(p=>`<article class="post"><div class="post-head"><div class="face">${p[0]}</div><div><b>${p[1]}</b><small>${p[2]}</small></div></div><p>${p[3]}</p><div class="post-art">${p[4]}</div><div class="post-actions"><span>♡ Like</span><span>▢ Comment</span><span>↗ Share</span></div></article>`).join('');$('feedList').innerHTML=html;$('discoverFeed').innerHTML=html}
 renderPeople();renderRooms();renderPosts();
