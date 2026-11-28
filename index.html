@@ -44,6 +44,13 @@
 <section id="rooms" class="page">
 <div class="page-title"><div><small>VOICE COMMUNITY</small><h1>Voice Party 🎙️</h1></div><button class="round" id="makeRoom">＋</button></div>
 <div class="room-banner"><b>បង្កើតមិត្តថ្មីតាមសំឡេង</b><p>ចូលរួមបន្ទប់ ឬបង្កើតបន្ទប់ផ្ទាល់ខ្លួន</p></div>
+<form id="roomForm" class="room-form hidden">
+<label>ឈ្មោះបន្ទប់<input id="roomTitle" maxlength="60" required placeholder="ឧ. មិត្តថ្មី NAN PARTY"></label>
+<label>ប្រធានបទ<input id="roomTopic" maxlength="100" placeholder="ឧ. ជជែកកម្សាន្ត"></label>
+<label>ប្រភេទបន្ទប់<select id="roomType"><option value="Public">សាធារណៈ (Public)</option><option value="Private">ឯកជន (Private)</option></select></label>
+<div class="room-form-actions"><button type="button" id="cancelRoom" class="outline">បោះបង់</button><button type="submit" class="primary">បង្កើតបន្ទប់</button></div>
+<p id="roomMessage" class="hint"></p>
+</form>
 <div class="section-row"><h2>បន្ទប់សម្រាប់អ្នក</h2><span class="live">● LIVE</span></div>
 <div id="allRooms" class="room-list"></div>
 </section>
