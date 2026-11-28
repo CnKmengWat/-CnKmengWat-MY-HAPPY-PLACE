@@ -1,4 +1,4 @@
-const CACHE='nan-party-v4';
+const CACHE='nan-party-v5';
 const ASSETS=['./','./index.html','./style.css','./app.js','./config.js','./manifest.json'];
 
 self.addEventListener('install', event => {
@@ -19,12 +19,16 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return;
   event.respondWith(
-    caches.open(CACHE).then(async cache => {
-      const cached = await cache.match(event.request);
-      if (cached) return cached;
-      const response = await fetch(event.request);
-      if (response.ok) cache.put(event.request, response.clone());
+    fetch(event.request).then(response => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(event.request, copy));
+      }
       return response;
+    }).catch(async () => {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      return caches.match('./index.html');
     })
   );
 });
