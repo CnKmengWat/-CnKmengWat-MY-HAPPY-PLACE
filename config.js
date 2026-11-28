@@ -1,4 +1,4 @@
-// បញ្ចូល Project URL និង anon/public key ពី Supabase Dashboard > Project Settings > API
-// កុំដាក់ service_role key ឬ Database password នៅក្នុងឯកសារនេះ។
-window.NAN_PARTY_SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-window.NAN_PARTY_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_PUBLIC_KEY";
+// NAN PARTY Supabase configuration
+// Publishable key is intended for client-side use. Keep RLS enabled.
+window.NAN_PARTY_SUPABASE_URL = "https://ksssyhkrlundtjpfgvdw.supabase.co";
+window.NAN_PARTY_SUPABASE_ANON_KEY = "sb_publishable_PzqGN7xldPDjcEw5-tGA8w_aoyxkDIg";

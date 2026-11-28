@@ -1,12 +1,14 @@
-NAN PARTY — Litmatch-inspired PWA UI
-1) Update config.js with your Supabase Project URL and anon/public key.
-2) Run supabase_schema.sql in Supabase SQL Editor.
-3) Upload this entire folder to HTTPS hosting.
-4) Open on Android Chrome > menu > Install app / Add to Home screen.
+NAN PARTY — Litmatch-inspired PWA + Supabase
+1) Supabase URL និង Publishable Key ត្រូវបានដាក់ក្នុង config.js រួចហើយ។
+2) ចូល Supabase > SQL Editor > New query។
+3) បើកឯកសារ supabase_schema.sql ក្នុង ZIP នេះ ចម្លង SQL ទាំងអស់ទៅ SQL Editor រួចចុច Run។
+4) បើក Authentication > Providers > Email ហើយបើក Email provider។
+5) Upload folder នេះទាំងមូលទៅ HTTPS hosting។
+6) បើក website លើ Android Chrome > ⋮ > Install app / Add to Home screen។
 
-Included: social-style home, audio room directory UI, Party Chat feed, Discover feed,
-Chat screen, Profile screen, email/password authentication, and shared real-time chat.
-Demo friend/room/feed cards are sample UI only.
-Voice calling, room audio, matching, posts storage, likes/comments, gifts, ranking,
-family/shop, push notifications and moderation still need backend/service implementation.
-Never put the Supabase service_role key or database password in config.js.
+មុខងារដែលភ្ជាប់ក្នុង App៖ Email/Password signup & login, profile record,
+shared chat messages និង Realtime message updates។
+
+ចំណាំ៖ Room voice/audio call, friend matching, posts, likes/comments, gifts,
+ranking, shop, push notifications និង moderation មិនទាន់ភ្ជាប់ backend ទេ។
+កុំដាក់ service_role key ឬ Database password ក្នុង config.js។
