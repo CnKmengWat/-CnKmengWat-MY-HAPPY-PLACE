@@ -101,7 +101,7 @@ body{
 
 
 /* Litmatch-inspired square voice room cards */
-.room-list.voice-room-grid,#roomCards{
+.room-list,#roomCards{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
@@ -151,6 +151,6 @@ body{
 .voice-room-card .room-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
 .voice-room-card .room-info small{display:block;line-height:1.5;font-size:9px;color:#c5b9d4;white-space:normal}
 .voice-room-card .join{width:100%;padding:8px 7px;border-radius:11px;background:linear-gradient(100deg,#e765a7,#805be2);font-weight:700}
-@media(max-width:360px){.room-list.voice-room-grid,#roomCards{gap:8px}.voice-room-card{padding:7px}}
+@media(max-width:360px){.room-list,#roomCards{gap:8px}.voice-room-card{padding:7px}}
 .voice-people{grid-template-columns:repeat(3,minmax(0,1fr))}
 .voice-person{border:1px solid rgba(255,255,255,.07);border-radius:15px;background:linear-gradient(145deg,#403153,#29283e);padding:16px 5px}
