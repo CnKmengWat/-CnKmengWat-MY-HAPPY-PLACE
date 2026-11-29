@@ -44,7 +44,25 @@ function ensureVoicePanel(){
  $('voiceClose').onclick=leaveVoiceRoom;$('voiceLeave').onclick=leaveVoiceRoom;
  $('voiceMute').onclick=async()=>{if(!liveRoom)return;const enabled=!liveRoom.localParticipant.isMicrophoneEnabled;try{await liveRoom.localParticipant.setMicrophoneEnabled(enabled);$('voiceMute').textContent=enabled?'🎤 បិទ Mic':'🔇 បើក Mic';}catch(e){$('voiceStatus').textContent='មិនអាចប្រើ Microphone៖ '+e.message}};
 }
-function updateVoicePeople(){if(!liveRoom)return;const names=[{name:'អ្នក (បង)',local:true},...Array.from(liveRoom.remoteParticipants.values()).map(p=>({name:p.identity,local:false}))];$('voicePeople').innerHTML=names.map(p=>'<div class="voice-person">'+(p.local?'🎤':'👤')+' '+escapeVoiceText(p.name)+'</div>').join('');}
+let voiceProfileCache={};
+async function updateVoicePeople(){
+ if(!liveRoom)return;
+ const people=[{id:liveRoom.localParticipant.identity,local:true},...Array.from(liveRoom.remoteParticipants.values()).map(p=>({id:p.identity,local:false}))];
+ const ids=[...new Set(people.map(p=>p.id).filter(Boolean))];
+ const missing=ids.filter(id=>!voiceProfileCache[id]);
+ if(missing.length&&client){
+  const {data,error}=await client.from('profiles').select('id,display_name,avatar_url').in('id',missing);
+  if(!error)(data||[]).forEach(p=>{voiceProfileCache[p.id]=p});
+  missing.forEach(id=>{if(!voiceProfileCache[id])voiceProfileCache[id]={display_name:'NAN Friend',avatar_url:null}});
+ }
+ if(!liveRoom)return;
+ $('voicePeople').innerHTML=people.map(p=>{
+  const profile=voiceProfileCache[p.id]||{};
+  const name=profile.display_name||(p.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');
+  const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());
+  return '<div class="voice-person"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(p.local?'អ្នក':'សមាជិក')+'</small></div>';
+ }).join('');
+}
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title){
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
@@ -63,7 +81,7 @@ async function joinVoiceRoom(roomId,title){
   $('voiceStatus').textContent='កំពុងភ្ជាប់ទៅបន្ទប់...';
   await liveRoom.connect(data.url,data.token);
   await liveRoom.localParticipant.setMicrophoneEnabled(true);
-  $('voiceMute').textContent='🎤 បិទ Mic';$('voiceStatus').textContent='បានភ្ជាប់ហើយ! អ្នកអាចនិយាយជាមួយមិត្តភក្តិបាន។';updateVoicePeople();
+  $('voiceMute').textContent='🎤 បិទ Mic';$('voiceStatus').textContent='បានភ្ជាប់ហើយ! អ្នកអាចនិយាយជាមួយមិត្តភក្តិបាន។';await updateVoicePeople();
  }catch(e){
   let message=e?.message||String(e);
   if(e?.context&&typeof e.context.clone==='function'){
