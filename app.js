@@ -112,7 +112,7 @@ async function joinVoiceRoom(roomId,title){
   liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';});
   $('voiceStatus').textContent='កំពុងភ្ជាប់ទៅបន្ទប់...';
   await liveRoom.connect(data.url,data.token);
-  await liveRoom.localParticipant.setMicrophoneEnabled(true);
+  voiceSoundMuted=!!getSetting('muteSound',false);await liveRoom.localParticipant.setMicrophoneEnabled(!!getSetting('autoMic',true));
   $('voiceMute').textContent='🎤 បិទ Mic';$('voiceSound').textContent='🔊 បិទសំឡេង';voiceSoundMuted=false;voiceChatHistory=[];voiceGameScore=0;renderVoiceChat();$('voiceStatus').textContent='បានភ្ជាប់ហើយ! អ្នកអាចនិយាយជាមួយមិត្តភក្តិបាន។';await updateVoicePeople();
  }catch(e){
   let message=e?.message||String(e);
@@ -301,6 +301,39 @@ $('backChats').onclick=()=>{$('realChat').classList.add('hidden');$('conversatio
 async function loadMessages(){let box=$('messages');if(!client||!user)return;box.innerHTML='<p class="hint">កំពុងទាញសារ...</p>';let {data,error}=await client.from('messages').select('id,user_id,body,created_at,profiles(display_name)').order('created_at').limit(80);if(error){box.textContent=error.message;return}box.innerHTML='';(data||[]).forEach(addMessage);if(channel)await client.removeChannel(channel);channel=client.channel('nan-party-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{let {data:r}=await client.from('messages').select('id,user_id,body,created_at,profiles(display_name)').eq('id',payload.new.id).single();if(r)addMessage(r)}).subscribe()}
 function addMessage(m){let d=document.createElement('div');d.className='bubble'+(m.user_id===user.id?' mine':'');d.textContent=(m.profiles?.display_name||'មិត្តភក្តិ')+': '+m.body;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
 $('messageForm').onsubmit=async e=>{e.preventDefault();if(!client||!user)return;let body=$('messageInput').value.trim();if(!body)return;let {error}=await client.from('messages').insert({user_id:user.id,body});if(error){$('chatMessage').textContent=error.message;return}$('messageInput').value=''};
+
+function getSetting(name,fallback){try{const v=localStorage.getItem('nan_party_'+name);return v===null?fallback:JSON.parse(v)}catch(e){return fallback}}
+function saveSetting(name,value){try{localStorage.setItem('nan_party_'+name,JSON.stringify(value))}catch(e){}}
+function applySettings(){
+ const light=!!getSetting('lightMode',false);
+ document.body.classList.toggle('settings-light-mode',light);
+ if($('settingAutoMic'))$('settingAutoMic').checked=!!getSetting('autoMic',true);
+ if($('settingMuteSound'))$('settingMuteSound').checked=!!getSetting('muteSound',false);
+ if($('settingLightMode'))$('settingLightMode').checked=light;
+}
+function openSettings(){
+ if(!user){page('auth');toast('សូម Login មុនបើក Settings');return}
+ $('settingsName').textContent=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';
+ $('settingsEmail').textContent=user.email||'';
+ const av=user.user_metadata?.avatar_url;
+ $('settingsAvatar').innerHTML=av?'<img src="'+escapeVoiceText(av)+'" alt="">':escapeVoiceText(($('settingsName').textContent||'N').slice(0,1).toUpperCase());
+ applySettings();$('settingsOverlay').classList.remove('hidden');
+}
+$('settingsBtn').onclick=openSettings;
+$('settingsClose').onclick=()=>$('settingsOverlay').classList.add('hidden');
+$('settingsDone').onclick=()=>$('settingsOverlay').classList.add('hidden');
+$('settingsOverlay').addEventListener('click',e=>{if(e.target===$('settingsOverlay'))$('settingsOverlay').classList.add('hidden')});
+$('settingAutoMic').onchange=e=>saveSetting('autoMic',e.target.checked);
+$('settingMuteSound').onchange=e=>saveSetting('muteSound',e.target.checked);
+$('settingLightMode').onchange=e=>{saveSetting('lightMode',e.target.checked);applySettings()};
+$('settingsNotifications').onclick=async()=>{
+ if(!('Notification'in window)){toast('Browser នេះមិនគាំទ្រ Notification');return}
+ if(Notification.permission==='granted'){toast('Notification បានអនុញ្ញាតរួចហើយ');return}
+ const permission=await Notification.requestPermission();
+ $('settingsNotifications').textContent=permission==='granted'?'បានបើក':permission==='denied'?'ត្រូវបានបដិសេធ':'សាកម្ដងទៀត';
+ toast(permission==='granted'?'បានអនុញ្ញាត Notification ហើយ':'មិនទាន់អនុញ្ញាត Notification');
+};
+applySettings();
 $('logoutBtn').onclick=async()=>{if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
 if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await ensureProfile();updateProfile()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}else if(user){user=null;updateProfile();page('auth')}})}
 else {$('loginTop').textContent='ចូលគណនី';}
