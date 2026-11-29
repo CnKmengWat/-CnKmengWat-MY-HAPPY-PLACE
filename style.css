@@ -1315,3 +1315,27 @@ body.settings-light-mode .settings-account{background:#f2eafa}
  #profile.lit-profile .profile-cover{height:190px}
  #profile.lit-profile .profile-avatar{width:86px;height:86px;flex-basis:86px}
 }
+\n
+/* Notification center */
+.notification-bell{position:relative}
+.notification-badge{position:absolute;right:-5px;top:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#ff4f91;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:2px solid #171321}
+.notification-badge.hidden{display:none}
+.notification-overlay{position:fixed;inset:0;z-index:100001;background:#08050eb8;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.notification-overlay.hidden{display:none}
+.notification-sheet{width:min(100%,520px);max-height:82dvh;overflow:auto;background:#1b1426;border:1px solid #ffffff18;border-radius:22px 22px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0008;color:#fff}
+.notification-head{display:flex;align-items:center;justify-content:space-between}
+.notification-head small{color:#c9a5e9;font-size:10px}
+.notification-head h2{margin:3px 0 0;font-size:20px}
+.notification-head>button{width:36px;height:36px;border:0;border-radius:50%;background:#ffffff12;color:#fff;font-size:24px}
+.notification-toolbar{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;color:#d9cce5;font-size:12px}
+.notification-toolbar button{border:1px solid #ffffff20;background:#ffffff0c;color:#fff;border-radius:12px;padding:7px 11px}
+.notification-list{display:grid;gap:8px}
+.notification-item{display:flex;gap:11px;align-items:center;padding:12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff10}
+.notification-icon{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:#9b63cb2b;font-size:19px}
+.notification-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.notification-copy b{font-size:13px}
+.notification-copy span{font-size:12px;color:#e1d7e9;overflow-wrap:anywhere}
+.notification-copy small{font-size:10px;color:#a99ab8}
+.notification-empty{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#d9cce5}
+.notification-empty b{color:#fff;font-size:14px}
+.notification-empty small{max-width:260px;color:#ad9fba;font-size:11px}
