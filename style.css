@@ -359,3 +359,32 @@ body{
 #voicePanel .voice-game-chat-grid .voice-chat-messages{height:180px;min-height:100px}
 #voicePanel .voice-game-chat-grid .voice-game{align-self:start}
 #voicePanel .voice-game-chat-grid .voice-chat{display:flex;flex-direction:column}
+
+
+/* Litmatch-inspired live Party coin results and player avatars */
+#voicePanel .voice-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:12px 7px}
+#voicePanel .voice-person{animation:partyAvatarIn .35s ease both}
+#voicePanel .voice-person-avatar{width:54px;height:54px;border:2px solid rgba(221,170,255,.55);box-shadow:0 0 0 4px rgba(160,95,220,.10),0 5px 18px rgba(0,0,0,.28);overflow:hidden}
+#voicePanel .voice-person-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#voicePanel .voice-winner{display:flex;align-items:center;gap:12px;min-height:76px;margin-top:10px;padding:12px;border:1px solid rgba(255,211,112,.4);border-radius:16px;background:linear-gradient(110deg,rgba(113,72,160,.34),rgba(255,194,91,.12));}
+#voicePanel .voice-winner.winner-win{animation:winnerPulse .7s ease both;border-color:rgba(255,211,112,.75);background:linear-gradient(110deg,rgba(132,77,190,.42),rgba(255,190,70,.22))}
+#voicePanel .voice-winner.winner-loss{border-color:rgba(255,130,160,.38);background:rgba(130,45,80,.16)}
+#voicePanel .voice-winner-avatar{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:50%;overflow:hidden;border:3px solid #ffd36d;background:linear-gradient(135deg,#9c65df,#e66ca9);font-size:22px;font-weight:900;box-shadow:0 0 18px rgba(255,205,100,.35)}
+#voicePanel .voice-winner-avatar img{width:100%;height:100%;object-fit:cover}
+#voicePanel .voice-winner-copy{display:grid;gap:4px;min-width:0}
+#voicePanel .voice-winner-copy b{font-size:12px}
+#voicePanel .voice-winner-copy strong{font-size:18px}
+#voicePanel .voice-winner-copy small{font-size:10px;color:#d6c9e6}
+#voicePanel .voice-game-feed{display:grid;gap:6px;margin-top:8px;max-height:145px;overflow:auto}
+#voicePanel .voice-game-result{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.055);animation:partyAvatarIn .3s ease both}
+#voicePanel .voice-game-result.result-win{border:1px solid rgba(255,211,112,.22)}
+#voicePanel .voice-game-result.result-loss{border:1px solid rgba(255,130,160,.18)}
+#voicePanel .voice-result-avatar{width:34px;height:34px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#9c65df,#e66ca9);font-size:13px;font-weight:800}
+#voicePanel .voice-result-avatar img{width:100%;height:100%;object-fit:cover}
+#voicePanel .voice-result-info{display:grid;gap:2px;min-width:0;flex:1}
+#voicePanel .voice-result-info b{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#voicePanel .voice-result-info small{font-size:9px;color:#cfc2df}
+#voicePanel .voice-game-result>strong{font-size:11px;white-space:nowrap}
+@keyframes partyAvatarIn{from{opacity:0;transform:translateY(7px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes winnerPulse{0%{transform:scale(.97);filter:brightness(1)}45%{transform:scale(1.025);filter:brightness(1.25)}100%{transform:scale(1);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){#voicePanel .voice-person,#voicePanel .voice-game-result,#voicePanel .voice-winner{animation:none}}
