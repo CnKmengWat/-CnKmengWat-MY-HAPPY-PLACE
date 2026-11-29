@@ -87,7 +87,7 @@ async function updateVoicePeople(){
   const speaking=speakingIds.has(p.id);
   return '<div class="voice-person occupied'+(speaking?' speaking':'')+'"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(speaking?'🔊 កំពុងនិយាយ':(p.local?'អ្នក':'សមាជិក'))+'</small></div>';
  });
- const emptySeats=Array.from({length:Math.max(0,20-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><div class="voice-person-avatar">＋</div><b>កៅអី '+(visiblePeople.length+i+1)+'</b><small>ទំនេរ</small></div>');
+ const emptySeats=Array.from({length:Math.max(0,20-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><span class="empty-seat-icon">🪑</span><b>កៅអី '+(visiblePeople.length+i+1)+'</b><small>ទំនេរ</small></div>');
  $('voicePeople').innerHTML=occupied.concat(emptySeats).join('');
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
