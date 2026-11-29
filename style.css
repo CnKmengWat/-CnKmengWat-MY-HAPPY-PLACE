@@ -1116,3 +1116,42 @@ body.settings-light-mode .settings-account{background:#f2eafa}
   #voicePanel .voice-tool-row{grid-template-columns:38px minmax(0,1fr) 38px auto!important;gap:5px!important}
   #voicePanel .voice-chat-inline-form input{font-size:9px!important;padding:4px 6px!important}
 }
+
+
+/* Fix Party composer: keep typed Khmer/Latin text clearly visible */
+#voicePanel .voice-chat-inline-wrap,
+#voicePanel .voice-chat-inline-form{
+  display:flex!important;min-width:0!important;width:100%!important;
+  opacity:1!important;visibility:visible!important;
+}
+#voicePanel .voice-chat-inline-form{
+  flex:1 1 0!important;height:38px!important;align-items:center!important;
+  background:rgba(20,14,30,.96)!important;
+  border:1px solid rgba(205,167,239,.55)!important;
+  border-radius:12px!important;padding:2px 4px!important;
+  overflow:visible!important;
+}
+#voicePanel .voice-chat-inline-form input,
+#voicePanel #voiceChatInput{
+  display:block!important;flex:1 1 0!important;min-width:0!important;
+  width:100%!important;height:32px!important;box-sizing:border-box!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  caret-color:#ffffff!important;background:transparent!important;
+  opacity:1!important;visibility:visible!important;
+  font-family:'Kantumruy Pro',system-ui,sans-serif!important;
+  font-size:13px!important;font-weight:500!important;
+  line-height:1.4!important;padding:5px 8px!important;
+  border:0!important;outline:0!important;text-shadow:none!important;
+}
+#voicePanel #voiceChatInput::placeholder{
+  color:#c8b8d8!important;-webkit-text-fill-color:#c8b8d8!important;opacity:1!important;
+}
+#voicePanel .voice-chat-inline-form button{
+  display:grid!important;place-items:center!important;flex:0 0 28px!important;
+  width:28px!important;height:30px!important;min-width:28px!important;
+  padding:0!important;opacity:1!important;visibility:visible!important;
+}
+@media(max-width:360px){
+  #voicePanel .voice-chat-inline-form input,
+  #voicePanel #voiceChatInput{font-size:12px!important}
+}
