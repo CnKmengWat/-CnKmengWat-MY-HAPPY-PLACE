@@ -1217,3 +1217,13 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 .side-menu-head button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:23px}
 .side-menu-item{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 13px;border:1px solid rgba(205,167,239,.18);border-radius:13px;background:rgba(255,255,255,.06);color:#fff;text-align:left;font:inherit;font-weight:700}
 .side-menu-item span{color:#c7a2e8;font-size:22px}
+
+/* Ensure hamburger and its Add Friends drawer stay visible and usable */
+.top{display:flex;align-items:center;gap:10px;justify-content:flex-start}
+.menu-open{display:grid!important;place-items:center;flex:0 0 40px;width:40px;height:40px;min-width:40px;position:relative;z-index:6;cursor:pointer}
+.brand{flex:1;min-width:0}
+.top-actions{flex:0 0 auto}
+.side-menu-overlay{position:fixed!important;inset:0!important;width:100vw;height:100dvh;z-index:99999!important;display:flex;align-items:stretch;justify-content:flex-start}
+.side-menu-overlay.hidden{display:none!important}
+.side-menu{width:min(300px,84vw);max-width:300px;height:100%;overflow-y:auto;}
+.side-menu-item{min-height:52px;cursor:pointer}
