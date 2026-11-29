@@ -35,7 +35,7 @@ async function loadRooms(){
  bindRoomJoins();
 }
 let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,coinBalance=0,currentVoiceRoomLevel=1;
-function voiceSeatLimit(level=currentVoiceRoomLevel){return Math.max(5,Math.min(50,Number(level)||1)*5)}
+function voiceSeatLimit(level=currentVoiceRoomLevel){const capacities={1:10,2:10};return capacities[Number(level)]??10}
 function ensureVoicePanel(){
  if($('voicePanel'))return;
  const panel=document.createElement('div');panel.id='voicePanel';panel.className='voice-panel hidden';panel.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:99999;background:#100d18;display:none;place-items:stretch;padding:0;box-sizing:border-box;overflow:hidden;';
