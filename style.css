@@ -309,3 +309,27 @@ body{
   border-color:rgba(57,229,140,.55)!important;
   background:radial-gradient(circle,rgba(57,229,140,.13),rgba(42,32,60,.1) 72%,transparent 73%)!important;
 }
+
+
+/* NAN PARTY voice mini controls, live chat and party games */
+#voicePanel .voice-card{display:flex!important;flex-direction:column!important}
+#voicePanel .voice-party-tools{flex:none;display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
+#voicePanel .voice-tool-row{display:flex;align-items:center;justify-content:center;gap:7px}
+#voicePanel .voice-mini-btn{border:1px solid rgba(196,156,255,.3);border-radius:18px;background:rgba(92,65,128,.75);color:#fff;padding:7px 10px;font:inherit;font-size:10px;min-width:0}
+#voicePanel .voice-mini-btn.voice-leave{background:rgba(168,63,105,.82);border-color:rgba(255,130,170,.3)}
+#voicePanel .voice-game,#voicePanel .voice-chat{border:1px solid rgba(196,156,255,.17);border-radius:12px;background:rgba(28,22,42,.75);padding:8px}
+#voicePanel .voice-section-title{font-size:10px;font-weight:700;color:#dfcaff;margin-bottom:6px}
+#voicePanel .voice-game-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#voicePanel .voice-game-buttons button{border:0;border-radius:9px;background:linear-gradient(135deg,#8d5bd0,#d45b9c);color:#fff;padding:7px 2px;font-weight:800;font-size:11px}
+#voicePanel .voice-winner{display:flex;align-items:center;gap:8px;margin-top:7px;min-height:28px;font-size:10px;color:#fff}
+#voicePanel .voice-winner-avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f36ba9,#9564ee);font-weight:800}
+#voicePanel .voice-winner small{display:block;color:#c8b5df;font-size:9px;margin-top:2px}
+#voicePanel .voice-chat-messages{height:86px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+#voicePanel .voice-chat-line{display:flex;align-items:center;gap:6px;font-size:10px}
+#voicePanel .voice-chat-avatar{width:23px;height:23px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f36ba9,#9564ee);font-size:10px;font-weight:700}
+#voicePanel .voice-chat-line b,#voicePanel .voice-chat-line small{display:block}
+#voicePanel .voice-chat-line small{color:#e8deef;font-size:10px;overflow-wrap:anywhere}
+#voicePanel .voice-chat-form{display:flex;gap:6px;margin-top:6px}
+#voicePanel .voice-chat-form input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.15);border-radius:16px;background:#171222;color:#fff;padding:7px 10px;font:inherit;font-size:10px}
+#voicePanel .voice-chat-form button{border:0;border-radius:16px;background:#8659cf;color:#fff;padding:6px 12px;font:inherit;font-size:10px}
+@media(max-height:700px){#voicePanel .voice-people{max-height:35vh}#voicePanel .voice-chat-messages{height:58px}}
