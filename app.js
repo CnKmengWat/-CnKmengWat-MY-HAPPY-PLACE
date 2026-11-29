@@ -30,9 +30,35 @@ function startNotificationListener(){
   await showBrowserNotification('សារថ្មី · NAN PARTY',sender+': '+String(payload.new.body||'').slice(0,120),'nan-message-'+payload.new.id);
  }).subscribe();
 }
-function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav===id));if(id==='messagesPage')loadChats();if(id==='discover')loadDatabaseFeed(document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You','discoverFeed');if(id==='partychat')loadDatabaseFeed(document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following','feedList')}
+function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav===id));if(id==='messagesPage')loadChats();if(id==='friendsPage')loadFriendSuggestions($('friendSearchInput')?.value.trim()||'');if(id==='discover')loadDatabaseFeed(document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You','discoverFeed');if(id==='partychat')loadDatabaseFeed(document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following','feedList')}
 document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{if(n.dataset.nav==='profile'&&!user){page('auth');return}page(n.dataset.nav)});
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let p=b.dataset.page;if(p==='soul'||p==='voice'||p==='match'){page('rooms');toast('បន្ទប់សាកល្បង — មុខងារ Voice កំពុងរៀបចំ')}else page(p==='discover'?'discover':'rooms')});
+async function loadFriendSuggestions(term=''){
+ const box=$('friendResults');if(!box)return;
+ if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីស្វែងរកមិត្តភក្តិ។</p>';return}
+ box.innerHTML='<p class="hint">កំពុងស្វែងរក...</p>';
+ let query=client.from('profiles').select('id,display_name,avatar_url').neq('id',user.id).order('display_name',{ascending:true}).limit(40);
+ if(term)query=query.ilike('display_name','%'+term.replace(/[%_]/g,'')+'%');
+ const {data,error}=await query;
+ if(error){box.innerHTML='<p class="hint">ស្វែងរកមិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
+ const people=data||[];
+ if(!people.length){box.innerHTML='<p class="hint">រកមិនឃើញមិត្តភក្តិទេ។</p>';return}
+ const ids=people.map(p=>p.id);
+ const follows=await client.from('user_follows').select('following_id').eq('follower_id',user.id).in('following_id',ids);
+ if(follows.error){box.innerHTML='<p class="hint">មិនអាចទាញបញ្ជី Follow៖ '+escapePostHtml(follows.error.message)+'</p>';return}
+ const followed=new Set((follows.data||[]).map(x=>x.following_id));
+ box.innerHTML=people.map(p=>{
+  const name=p.display_name||'NAN Friend';
+  const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="">':escapePostHtml(name.slice(0,1).toUpperCase());
+  return '<article class="friend-result"><div class="friend-result-avatar">'+avatar+'</div><div class="friend-result-name"><b>'+escapePostHtml(name)+'</b><small>NAN PARTY Member</small></div><button type="button" class="post-follow" data-follow-user="'+escapePostHtml(p.id)+'">'+(followed.has(p.id)?'Following':'＋ Add Friend')+'</button></article>';
+ }).join('');
+}
+$('friendSearchForm').onsubmit=async e=>{e.preventDefault();await loadFriendSuggestions($('friendSearchInput').value.trim())};
+$('friendResults').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-follow-user]');if(!button)return;
+ await handleFeedAction(e);
+ await loadFriendSuggestions($('friendSearchInput').value.trim());
+});
 function renderPeople(){ $('people').innerHTML=demoPeople.map(p=>`<div class="person"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('friendStrip').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('stories').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('')}
 function roomHtml(r){
  const isPrivate=String(r[2]||'').toLowerCase().includes('private');
