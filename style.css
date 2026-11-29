@@ -1651,7 +1651,11 @@ body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none
 }
 
 
-/* Tiny optical adjustment: shift only NAN PARTY word slightly left */
+
+
+/* Visible optical alignment adjustment for the NAN PARTY heading */
 .nan-main-header .brand b{
-  transform:translateX(-2px);
+  position:relative;
+  left:-7px !important;
+  transform:none !important;
 }
