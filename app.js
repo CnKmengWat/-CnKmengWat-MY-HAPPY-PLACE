@@ -9,14 +9,29 @@ function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.togg
 document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{if(n.dataset.nav==='profile'&&!user){page('auth');return}page(n.dataset.nav)});
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let p=b.dataset.page;if(p==='soul'||p==='voice'||p==='match'){page('rooms');toast('បន្ទប់សាកល្បង — មុខងារ Voice កំពុងរៀបចំ')}else page(p==='discover'?'discover':'rooms')});
 function renderPeople(){ $('people').innerHTML=demoPeople.map(p=>`<div class="person"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('friendStrip').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('stories').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('')}
-function roomHtml(r){const isPrivate=String(r[2]||'').toLowerCase().includes('private');const title=String(r[1]||'NAN PARTY Voice');const detail=String(r[2]||'NAN PARTY · Public');const art=String(r[0]||'🎙️');return `<article class="room voice-room-card"><div class="room-cover ${isPrivate?'private':''}"><span class="room-cover-symbol">${art}</span><span class="room-live-pill">● LIVE</span><div class="room-avatar-stack"><span>${demoPeople[0][0]}</span><span>${demoPeople[1][0]}</span><span>${demoPeople[2][0]}</span></div></div><div class="room-info"><b>${escapeVoiceText(title)}</b><small>🎙️ ${escapeVoiceText(detail)} · ${isPrivate?'Private':'Public'}</small></div><button class="join" data-join="${escapeVoiceText(title)}">ចូលរួម</button></article>`}
-function renderRooms(){ $('roomCards').innerHTML=demoRooms.slice(0,2).map(roomHtml).join('');loadRooms()}
+function roomHtml(r){
+ const isPrivate=String(r[2]||'').toLowerCase().includes('private');
+ const title=String(r[1]||'NAN PARTY Voice');
+ const detail=String(r[2]||'NAN PARTY · Public');
+ const art=String(r[0]||'🎙️');
+ const joinAttrs=r[3]?'data-room-id="'+escapeVoiceText(r[3])+'"':'data-join="'+escapeVoiceText(title)+'"';
+ return `<article class="room voice-room-card"><div class="room-cover ${isPrivate?'private':''}"><span class="room-cover-symbol">${art}</span><span class="room-live-pill">● LIVE</span><div class="room-avatar-stack"><span>${demoPeople[0][0]}</span><span>${demoPeople[1][0]}</span><span>${demoPeople[2][0]}</span></div></div><div class="room-info"><b>${escapeVoiceText(title)}</b><small>🎙️ ${escapeVoiceText(detail)} · ${isPrivate?'Private':'Public'}</small></div><button class="join" ${joinAttrs}>ចូលរួម</button></article>`;
+}
+function renderRooms(){loadRooms()}
 async function loadRooms(){
- if(!client){$('allRooms').innerHTML=demoRooms.map(roomHtml).join('');bindRoomJoins();return}
+ if(!client){
+  $('roomCards').innerHTML=demoRooms.slice(0,2).map(roomHtml).join('');
+  $('allRooms').innerHTML=demoRooms.map(roomHtml).join('');
+  bindRoomJoins();return;
+ }
  const {data,error}=await client.from('rooms').select('id,title,topic,room_type,created_at').order('created_at',{ascending:false}).limit(50);
- if(error){$('allRooms').innerHTML='<p class="hint">មិនអាចទាញបន្ទប់បាន៖ '+error.message+'</p>';return}
- $('allRooms').innerHTML=(data||[]).map(r=>roomHtml([r.room_type==='Private'?'🔒':'🎙️',r.title,(r.topic||'NAN PARTY')+' · '+r.room_type])).join('')||'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
- document.querySelectorAll('#allRooms .room').forEach((el,i)=>{const b=el.querySelector('.join');if(b&&data[i])b.dataset.roomId=data[i].id});
+ if(error){
+  const message='<p class="hint">មិនអាចទាញបន្ទប់បាន៖ '+escapeVoiceText(error.message)+'</p>';
+  $('roomCards').innerHTML=message;$('allRooms').innerHTML=message;return;
+ }
+ const rooms=(data||[]).map(r=>[r.room_type==='Private'?'🔒':'🎙️',r.title,(r.topic||'NAN PARTY')+' · '+r.room_type,r.id]);
+ $('roomCards').innerHTML=rooms.slice(0,2).map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់សាធារណៈទេ។ សូមបង្កើតបន្ទប់មួយសិន។</p>';
+ $('allRooms').innerHTML=rooms.map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
  bindRoomJoins();
 }
 let liveRoom=null,liveKitModule=null;
@@ -52,7 +67,21 @@ async function joinVoiceRoom(roomId,title){
  }catch(e){$('voiceStatus').textContent='ភ្ជាប់មិនបាន៖ '+(e.message||String(e));console.error('NAN PARTY voice error',e);}
 }
 async function leaveVoiceRoom(){if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
-function bindRoomJoins(){document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើត ឬជ្រើសរើសបន្ទប់សាធារណៈក្នុងបញ្ជីខាងក្រោម'));document.querySelectorAll('[data-room-id]').forEach(b=>b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}const {error}=await client.from('room_members').upsert({room_id:b.dataset.roomId,user_id:user.id},{onConflict:'room_id,user_id'});if(error){toast('ចូលបន្ទប់មិនបាន៖ '+error.message);return}const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';await joinVoiceRoom(b.dataset.roomId,title)})}
+function bindRoomJoins(){
+ document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើតបន្ទប់សាធារណៈ ឬ Refresh បញ្ជីបន្ទប់សិន'));
+ document.querySelectorAll('[data-room-id]').forEach(b=>b.onclick=async()=>{
+  if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
+  if(b.dataset.joining==='true')return;
+  b.dataset.joining='true';b.disabled=true;
+  try{
+   const {error}=await client.from('room_members').upsert({room_id:b.dataset.roomId,user_id:user.id},{onConflict:'room_id,user_id'});
+   if(error)throw error;
+   const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';
+   await joinVoiceRoom(b.dataset.roomId,title);
+  }catch(e){toast('ចូលបន្ទប់មិនបាន៖ '+(e.message||String(e)))}
+  finally{b.dataset.joining='false';b.disabled=false}
+ });
+}
 function escapePostHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function renderPostCards(items,followingIds=[]){
  return items.map(p=>{
