@@ -1339,3 +1339,8 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 .notification-empty{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#d9cce5}
 .notification-empty b{color:#fff;font-size:14px}
 .notification-empty small{max-width:260px;color:#ad9fba;font-size:11px}
+
+
+/* Fix profile vertical scrolling on mobile */
+#profile.lit-profile.active{height:calc(100dvh - 58px - 72px);min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;padding-bottom:110px;}
+@supports not (height:100dvh){#profile.lit-profile.active{height:calc(100vh - 130px)}}
