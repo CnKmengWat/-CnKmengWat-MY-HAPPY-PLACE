@@ -1081,3 +1081,38 @@ body.settings-light-mode .settings-account{background:#f2eafa}
  #voicePanel .voice-chat-inline-form{flex:1 1 55%!important;width:auto!important;}
  #voicePanel .voice-chat-inline-wrap .voice-chat-inline{flex:1 1 45%!important;}
 }
+
+
+/* Party composer stretches between Mic and Sound buttons */
+#voicePanel .voice-tool-row{
+  display:grid!important;
+  grid-template-columns:42px minmax(0,1fr) 42px auto!important;
+  align-items:center!important;
+  gap:7px!important;
+}
+#voicePanel .voice-control-group{display:contents!important}
+#voicePanel #voiceMute{grid-column:1!important;grid-row:1!important}
+#voicePanel .voice-chat-inline-wrap{
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;min-width:0!important;width:100%!important;
+  height:38px!important;overflow:hidden!important;
+}
+#voicePanel .voice-chat-inline-wrap .voice-chat-inline{display:none!important}
+#voicePanel .voice-chat-inline-form{
+  display:flex!important;flex:1 1 auto!important;width:100%!important;
+  min-width:0!important;gap:3px!important;
+}
+#voicePanel .voice-chat-inline-form input{
+  flex:1 1 auto!important;width:100%!important;min-width:0!important;
+  height:36px!important;padding:5px 9px!important;font-size:10px!important;
+}
+#voicePanel .voice-chat-inline-form button{
+  flex:0 0 25px!important;width:25px!important;height:30px!important;
+  padding:0!important;
+}
+#voicePanel #voiceSound{grid-column:3!important;grid-row:1!important}
+#voicePanel #voiceLeave{grid-column:4!important;grid-row:1!important}
+@media(max-width:360px){
+  #voicePanel .voice-tool-row{grid-template-columns:38px minmax(0,1fr) 38px auto!important;gap:5px!important}
+  #voicePanel .voice-chat-inline-form input{font-size:9px!important;padding:4px 6px!important}
+}
