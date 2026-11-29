@@ -1514,3 +1514,6 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 @media(min-width:700px){.friends-page{max-width:680px;margin:0 auto}.friends-hero{padding:26px 24px 20px}.friends-hero-copy h1{font-size:29px}}
 
 .nav-profile-avatar{width:25px;height:25px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:15px;font-weight:700;background:linear-gradient(135deg,#f36ba9,#9564ee);color:#fff;border:1.5px solid #b58aff}.nav-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.nav.selected .nav-profile-avatar{border-color:#f36ba9;box-shadow:0 0 0 2px #f36ba933}
+
+/* Party Chat: keep the room feed clean */
+body.partychat-mode .top .brand,body.partychat-mode .top .top-actions{display:none!important}
