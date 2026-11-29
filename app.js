@@ -46,7 +46,7 @@ function startNotificationListener(){
   if(data)notify('មាន Like ថ្មី · NAN PARTY',row.user_id,'បាន Like Post របស់អ្នក','nan-like-'+row.post_id+'-'+row.user_id);
  }).subscribe();
 }
-function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav===id));if(id==='messagesPage')loadChats();if(id==='friendsPage')loadFriendSuggestions($('friendSearchInput')?.value.trim()||'');if(id==='discover')loadDatabaseFeed(document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You','discoverFeed');if(id==='partychat')loadDatabaseFeed(document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following','feedList')}
+function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav===id));if(id==='messagesPage')loadChats();if(id==='friendsPage')loadFriendSuggestions($('friendSearchInput')?.value.trim()||'');if(id==='discover')loadDatabaseFeed(document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You','discoverFeed');if(id==='partychat')loadPartyRooms(document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following')}
 const menu=$('sideMenu');$('menuOpen')?.addEventListener('click',()=>menu?.classList.remove('hidden'));$('menuClose')?.addEventListener('click',()=>menu?.classList.add('hidden'));menu?.addEventListener('click',e=>{if(e.target===menu)menu.classList.add('hidden')});document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{menu?.classList.add('hidden');page(b.dataset.menuPage)}));
 document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{if(n.dataset.nav==='profile'&&!user){page('auth');return}page(n.dataset.nav)});
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let p=b.dataset.page;if(p==='soul'||p==='voice'||p==='match'){page('rooms');toast('បន្ទប់សាកល្បង — មុខងារ Voice កំពុងរៀបចំ')}else page(p==='discover'?'discover':'rooms')});
@@ -96,6 +96,35 @@ function roomHtml(r){
  const art=String(r[0]||'🎙️');
  const joinAttrs=r[3]?'data-room-id="'+escapeVoiceText(r[3])+'"':'data-join="'+escapeVoiceText(title)+'"';
  return `<article class="room voice-room-card"><div class="room-cover ${isPrivate?'private':''}"><span class="room-cover-symbol">${art}</span><span class="room-live-pill">● LIVE</span><div class="room-avatar-stack"><span>${demoPeople[0][0]}</span><span>${demoPeople[1][0]}</span><span>${demoPeople[2][0]}</span></div></div><div class="room-info"><b>${escapeVoiceText(title)}</b><small>🎙️ ${escapeVoiceText(detail)} · ${isPrivate?'Private':'Public'}</small></div><button class="join" ${joinAttrs}>ចូលរួម</button></article>`;
+}
+async function loadPartyRooms(tab='Following'){
+ const box=$('feedList');if(!box)return;
+ if(!client){box.innerHTML='<p class="hint">សូមភ្ជាប់គណនីដើម្បីមើល Party Room។</p>';return}
+ box.innerHTML='<p class="hint">កំពុងស្វែងរក Party Room...</p>';
+ let query=client.from('rooms').select('id,title,topic,room_type,host_id,created_at').eq('room_type','Public').order('created_at',{ascending:false}).limit(100);
+ const result=await query;
+ if(result.error){box.innerHTML='<p class="hint">ទាញ Room មិនបាន៖ '+escapeVoiceText(result.error.message)+'</p>';return}
+ let rooms=result.data||[];
+ if(tab==='Following'){
+  if(!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល Room របស់អ្នកដែលបាន Follow។</p>';return}
+  const f=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
+  if(f.error){box.innerHTML='<p class="hint">ទាញបញ្ជី Follow មិនបាន៖ '+escapeVoiceText(f.error.message)+'</p>';return}
+  const ids=(f.data||[]).map(x=>x.following_id);
+  rooms=rooms.filter(r=>ids.includes(r.host_id));
+ }else if(tab==='For You'){
+  rooms=[...rooms].sort(()=>Math.random()-.5);
+ }else if(tab==='Hot'){
+  const ids=rooms.map(r=>r.id);
+  if(ids.length){
+   const m=await client.from('room_members').select('room_id').in('room_id',ids);
+   if(!m.error){const counts={};(m.data||[]).forEach(x=>counts[x.room_id]=(counts[x.room_id]||0)+1);rooms.sort((x,y)=>(counts[y.id]||0)-(counts[x.id]||0)||new Date(y.created_at)-new Date(x.created_at))}
+  }
+ }else{
+  rooms.sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
+ }
+ if(!rooms.length){box.innerHTML='<p class="hint">'+(tab==='Following'?'មិនទាន់មាន Room ពីមិត្តដែលអ្នក Follow ទេ។':'មិនទាន់មាន Party Room ទេ។')+'</p>';return}
+ box.innerHTML=rooms.map(r=>roomHtml(['🎙️',r.title,(r.topic||'NAN PARTY')+' · Public',r.id])).join('');
+ bindRoomJoins();
 }
 function renderRooms(){loadRooms()}
 async function loadRooms(){
@@ -242,7 +271,9 @@ async function loadDatabaseFeed(tab='For You',containerId='discoverFeed',onlyUse
  const box=$(containerId);if(!box)return;
  if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល និងបង្ហោះ Post ពិត។</p>';return}
  box.innerHTML='<p class="hint">កំពុងទាញ Post ពី Database...</p>';
- let postQuery=client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);\n if(onlyUserId)postQuery=postQuery.eq('user_id',onlyUserId);\n let {data,error}=await postQuery;
+ let postQuery=client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
+ if(onlyUserId)postQuery=postQuery.eq('user_id',onlyUserId);
+ let {data,error}=await postQuery;
  if(error){box.innerHTML='<p class="hint">ទាញ Post មិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
  const postUserIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))],postIds=(data||[]).map(p=>p.id);
  let profileMap={};
@@ -275,7 +306,11 @@ async function loadDatabaseFeed(tab='For You',containerId='discoverFeed',onlyUse
  else if(!items.length)box.innerHTML=onlyUserId?'<div class="lit-empty-post">📷<b>មិនទាន់មាន Post ទេ</b><small>ចែករំលែក Moments របស់អ្នកនៅទីនេះ</small></div>':'<p class="hint">មិនទាន់មាន Post ទេ។ ចុច ＋ ដើម្បីបង្ហោះ Post ដំបូង។</p>';
  else box.innerHTML=renderPostCards(items,followingIds);
 }
-async function loadProfilePosts(){\n if(!user){const box=$('profilePosts');if(box)box.innerHTML='<div class="lit-empty-post">📷<b>មិនទាន់មាន Post ទេ</b><small>ចូលគណនីដើម្បីមើល Moments របស់អ្នក</small></div>';return}\n await loadDatabaseFeed('Recent','profilePosts',user.id);\n}\nasync function refreshFeeds(){
+async function loadProfilePosts(){
+ if(!user){const box=$('profilePosts');if(box)box.innerHTML='<div class="lit-empty-post">📷<b>មិនទាន់មាន Post ទេ</b><small>ចូលគណនីដើម្បីមើល Moments របស់អ្នក</small></div>';return}
+ await loadDatabaseFeed('Recent','profilePosts',user.id);
+}
+async function refreshFeeds(){
  const discoverTab=document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You';
  const feedTab=document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following';
  await Promise.all([loadDatabaseFeed(discoverTab,'discoverFeed'),loadDatabaseFeed(feedTab,'feedList'),loadProfilePosts()]);
@@ -353,9 +388,11 @@ async function handleFeedCommentSubmit(event){
 $('discoverFeed').addEventListener('click',handleFeedAction);
 $('discoverFeed').addEventListener('submit',handleFeedCommentSubmit);
 $('feedList').addEventListener('click',handleFeedAction);
-$('feedList').addEventListener('submit',handleFeedCommentSubmit);\n$('profilePosts').addEventListener('click',handleFeedAction);\n$('profilePosts').addEventListener('submit',handleFeedCommentSubmit);
+$('feedList').addEventListener('submit',handleFeedCommentSubmit);
+$('profilePosts').addEventListener('click',handleFeedAction);
+$('profilePosts').addEventListener('submit',handleFeedCommentSubmit);
 document.querySelectorAll('[data-discover-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-discover-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.discoverTab,'discoverFeed')}));
-document.querySelectorAll('[data-feed-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-feed-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.feedTab,'feedList')}));
+document.querySelectorAll('[data-feed-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-feed-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadPartyRooms(b.dataset.feedTab)}));
 $('createPost').onclick=()=>openPostComposer('post');
 $('createDiscoverPost').onclick=()=>openPostComposer('discover');
 $('cancelPost').onclick=()=>$('postForm').classList.add('hidden');
