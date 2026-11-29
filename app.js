@@ -1,10 +1,35 @@
 (() => {
-const $=id=>document.getElementById(id);let client=null,user=null,mode='login',channel=null;
+const $=id=>document.getElementById(id);let client=null,user=null,mode='login',channel=null,notificationChannel=null;
 const url=window.NAN_PARTY_SUPABASE_URL,key=window.NAN_PARTY_SUPABASE_ANON_KEY;
 if(url&&key&&!url.includes('YOUR_')&&!key.includes('YOUR_')&&window.supabase)client=window.supabase.createClient(url,key);
 const demoPeople=[['🐱','Mey 💗'],['🦊','Nirk ke'],['🐼','CG Team'],['🐻','Ra'],['🐸','Chuan CG']];
 const demoRooms=[['🎙️','សួស្តីមិត្តថ្មី room NAN','អ្នកស្តាប់ 12'],['🌙','Late Night Talk','អ្នកស្តាប់ 8'],['🎵','Music & Chill','អ្នកស្តាប់ 24'],['💜','Friendship Zone','អ្នកស្តាប់ 6']];
 function toast(t){let x=$('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2300)}
+async function showBrowserNotification(title,body,tag){
+ if(!('Notification'in window)||Notification.permission!=='granted'||!document.hidden)return;
+ try{
+  const options={body:String(body||''),icon:'./assets/nan-party-play-store-icon.svg',badge:'./assets/nan-party-play-store-icon.svg',tag:tag||'nan-party'};
+  if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,options)}
+  else new Notification(title,options);
+ }catch(e){console.warn('Browser notification failed',e)}
+}
+function updateNotificationButton(){
+ const button=$('settingsNotifications');if(!button)return;
+ if(!('Notification'in window)){button.textContent='មិនគាំទ្រ';button.disabled=true;return}
+ button.disabled=false;
+ button.textContent=Notification.permission==='granted'?'បានបើក':Notification.permission==='denied'?'បើកក្នុង Browser':'បើក';
+}
+function startNotificationListener(){
+ if(!client||!user)return;
+ if(notificationChannel)client.removeChannel(notificationChannel);
+ notificationChannel=client.channel('nan-party-browser-notifications')
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
+  if(!payload.new||payload.new.user_id===user?.id)return;
+  let {data}=await client.from('profiles').select('display_name').eq('id',payload.new.user_id).maybeSingle();
+  const sender=data?.display_name||'មិត្តភក្តិ';
+  await showBrowserNotification('សារថ្មី · NAN PARTY',sender+': '+String(payload.new.body||'').slice(0,120),'nan-message-'+payload.new.id);
+ }).subscribe();
+}
 function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav===id));if(id==='messagesPage')loadChats();if(id==='discover')loadDatabaseFeed(document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You','discoverFeed');if(id==='partychat')loadDatabaseFeed(document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following','feedList')}
 document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{if(n.dataset.nav==='profile'&&!user){page('auth');return}page(n.dataset.nav)});
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let p=b.dataset.page;if(p==='soul'||p==='voice'||p==='match'){page('rooms');toast('បន្ទប់សាកល្បង — មុខងារ Voice កំពុងរៀបចំ')}else page(p==='discover'?'discover':'rooms')});
@@ -106,7 +131,7 @@ async function joinVoiceRoom(roomId,title){
   if(!liveKitModule)liveKitModule=await import('https://cdn.jsdelivr.net/npm/livekit-client@2/+esm');
   const {Room,RoomEvent}=liveKitModule;liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;audio.muted=voiceSoundMuted;$('voiceAudio').appendChild(audio)}updateVoicePeople()});
-  liveRoom.on(RoomEvent.DataReceived,async(payload,participant)=>{try{const item=JSON.parse(new TextDecoder().decode(payload));if(item.type==='chat'){const senderId=participant?.identity;let profile=senderId?voiceProfileCache[senderId]:null;if(senderId&&!profile&&client){const {data}=await client.from('profiles').select('id,display_name,avatar_url').eq('id',senderId).maybeSingle();if(data){voiceProfileCache[senderId]=data;profile=data}}if(profile){item.name=profile.display_name||item.name;item.avatarUrl=profile.avatar_url||item.avatarUrl;item.avatar=(profile.display_name||item.name||'N').slice(0,1).toUpperCase()}voiceChatHistory.push(item);renderVoiceChat()}}catch(e){console.warn('Invalid party message',e)}});
+  liveRoom.on(RoomEvent.DataReceived,async(payload,participant)=>{try{const item=JSON.parse(new TextDecoder().decode(payload));if(item.type==='chat'){const senderId=participant?.identity;let profile=senderId?voiceProfileCache[senderId]:null;if(senderId&&!profile&&client){const {data}=await client.from('profiles').select('id,display_name,avatar_url').eq('id',senderId).maybeSingle();if(data){voiceProfileCache[senderId]=data;profile=data}}if(profile){item.name=profile.display_name||item.name;item.avatarUrl=profile.avatar_url||item.avatarUrl;item.avatar=(profile.display_name||item.name||'N').slice(0,1).toUpperCase()}voiceChatHistory.push(item);renderVoiceChat();if(senderId!==liveRoom?.localParticipant?.identity)showBrowserNotification('សារ Party ថ្មី · NAN PARTY',(item.name||'មិត្តភក្តិ')+': '+String(item.text||'').slice(0,120),'nan-party-voice-'+(item.created_at||Date.now()))}}catch(e){console.warn('Invalid party message',e)}});
   liveRoom.on(RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(el=>el.remove());updateVoicePeople()});
   liveRoom.on(RoomEvent.ParticipantConnected,updateVoicePeople);liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);liveRoom.on(RoomEvent.ActiveSpeakersChanged,updateVoicePeople);
   liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';});
@@ -317,7 +342,7 @@ function openSettings(){
  $('settingsEmail').textContent=user.email||'';
  const av=user.user_metadata?.avatar_url;
  $('settingsAvatar').innerHTML=av?'<img src="'+escapeVoiceText(av)+'" alt="">':escapeVoiceText(($('settingsName').textContent||'N').slice(0,1).toUpperCase());
- applySettings();$('settingsOverlay').classList.remove('hidden');
+ updateNotificationButton();applySettings();$('settingsOverlay').classList.remove('hidden');
 }
 $('settingsBtn').onclick=openSettings;
 $('settingsClose').onclick=()=>$('settingsOverlay').classList.add('hidden');
@@ -328,13 +353,16 @@ $('settingMuteSound').onchange=e=>saveSetting('muteSound',e.target.checked);
 $('settingLightMode').onchange=e=>{saveSetting('lightMode',e.target.checked);applySettings()};
 $('settingsNotifications').onclick=async()=>{
  if(!('Notification'in window)){toast('Browser នេះមិនគាំទ្រ Notification');return}
- if(Notification.permission==='granted'){toast('Notification បានអនុញ្ញាតរួចហើយ');return}
+ if(Notification.permission==='denied'){toast('សូមបើក Notification ក្នុង Chrome Site settings');updateNotificationButton();return}
  const permission=await Notification.requestPermission();
- $('settingsNotifications').textContent=permission==='granted'?'បានបើក':permission==='denied'?'ត្រូវបានបដិសេធ':'សាកម្ដងទៀត';
- toast(permission==='granted'?'បានអនុញ្ញាត Notification ហើយ':'មិនទាន់អនុញ្ញាត Notification');
+ updateNotificationButton();
+ if(permission==='granted'){
+  toast('បានបើក Notification ហើយ');
+  if('serviceWorker'in navigator){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('NAN PARTY',{body:'ការជូនដំណឹងបានបើករួចរាល់ 🔔',icon:'./assets/nan-party-play-store-icon.svg',tag:'nan-welcome'})}catch(e){}}
+ }else toast('មិនទាន់អនុញ្ញាត Notification');
 };
 applySettings();
 $('logoutBtn').onclick=async()=>{if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
-if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await ensureProfile();updateProfile()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}else if(user){user=null;updateProfile();page('auth')}})}
+if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await ensureProfile();updateProfile();startNotificationListener()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile();startNotificationListener();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}else if(user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;updateProfile();page('auth')}})}
 else {$('loginTop').textContent='ចូលគណនី';}
 })();
