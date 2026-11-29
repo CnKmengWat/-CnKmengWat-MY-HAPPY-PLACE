@@ -1385,3 +1385,93 @@ body.settings-light-mode .settings-account{background:#f2eafa}
  #voicePanel .voice-person,#voicePanel .voice-person.occupied,#voicePanel .voice-person.empty-seat{min-height:52px!important;padding:4px 1px!important}
  #voicePanel .voice-person-avatar,#voicePanel .voice-person.occupied .voice-person-avatar{width:28px!important;height:28px!important}
 }
+
+
+/* Litmatch-inspired voice room seating: circular avatars in ten fixed seats */
+#voicePanel .voice-people{
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ align-content:start!important;
+ justify-items:center!important;
+ gap:15px 5px!important;
+ width:100%!important;
+ margin:14px auto!important;
+ padding:8px 2px 12px!important;
+ overflow-y:auto!important;
+}
+#voicePanel .voice-person,
+#voicePanel .voice-person.occupied,
+#voicePanel .voice-person.empty-seat{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:5px!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ text-align:center!important;
+}
+#voicePanel .voice-person-avatar,
+#voicePanel .voice-person.occupied .voice-person-avatar{
+ display:grid!important;
+ place-items:center!important;
+ width:48px!important;
+ height:48px!important;
+ flex:0 0 48px!important;
+ border-radius:50%!important;
+ border:2px solid #d5a7ff!important;
+ background:linear-gradient(145deg,#a66be8,#e16eae)!important;
+ box-shadow:0 3px 12px #0005!important;
+ font-size:17px!important;
+ overflow:hidden!important;
+}
+#voicePanel .voice-person.occupied b,
+#voicePanel .voice-person b{
+ display:block!important;
+ max-width:100%!important;
+ font-size:10px!important;
+ line-height:1.2!important;
+ color:#fff!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+#voicePanel .voice-person.occupied small,
+#voicePanel .voice-person small{
+ display:block!important;
+ margin:0!important;
+ font-size:9px!important;
+ line-height:1.15!important;
+ color:#c9b8d9!important;
+}
+#voicePanel .voice-person.empty-seat .empty-seat-icon{
+ display:grid!important;
+ place-items:center!important;
+ width:48px!important;
+ height:48px!important;
+ border:1.5px dashed #9275ad!important;
+ border-radius:50%!important;
+ background:#ffffff0a!important;
+ color:#d7c4e8!important;
+ font-size:21px!important;
+ line-height:1!important;
+}
+#voicePanel .voice-person.empty-seat b{font-size:9px!important;color:#e4d9ef!important}
+#voicePanel .voice-person.empty-seat small{font-size:8px!important;color:#a99bb9!important}
+#voicePanel .voice-person.speaking .voice-person-avatar{
+ border:3px solid #65f0a0!important;
+ box-shadow:0 0 0 4px #65f0a033,0 0 18px #65f0a077!important;
+}
+@media(max-width:380px){
+ #voicePanel .voice-people{gap:12px 3px!important;padding-inline:0!important}
+ #voicePanel .voice-person-avatar,
+ #voicePanel .voice-person.occupied .voice-person-avatar,
+ #voicePanel .voice-person.empty-seat .empty-seat-icon{width:42px!important;height:42px!important;flex-basis:42px!important}
+ #voicePanel .voice-person b{font-size:9px!important}
+}
