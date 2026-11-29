@@ -154,3 +154,17 @@ body{
 @media(max-width:360px){.room-list,#roomCards{gap:8px}.voice-room-card{padding:7px}}
 .voice-people{grid-template-columns:repeat(3,minmax(0,1fr))}
 .voice-person{border:1px solid rgba(255,255,255,.07);border-radius:15px;background:linear-gradient(145deg,#403153,#29283e);padding:16px 5px}
+
+/* Keep the complete profile reachable on small mobile screens */
+#profile.page{
+  min-height:0;
+  height:calc(100dvh - 126px);
+  max-height:calc(100dvh - 126px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding-bottom:110px;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  scrollbar-width:none;
+}
+#profile.page::-webkit-scrollbar{display:none}
