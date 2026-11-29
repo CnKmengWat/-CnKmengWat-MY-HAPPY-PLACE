@@ -473,6 +473,8 @@ body{
 #voicePanel .voice-person.speaking{
   border:1px solid rgba(57,229,140,.65)!important;
   background:linear-gradient(160deg,rgba(57,229,140,.13),rgba(38,30,55,.24))!important;
+  transform:none!important;
+  animation:none!important;
 }
 #voicePanel .voice-person.speaking .voice-person-avatar{
   border:2px solid #39e58c!important;
