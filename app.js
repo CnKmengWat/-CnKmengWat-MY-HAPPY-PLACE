@@ -6,7 +6,7 @@ const demoPeople=[['🐱','Mey 💗'],['🦊','Nirk ke'],['🐼','CG Team'],['�
 const demoRooms=[['🎙️','សួស្តីមិត្តថ្មី room NAN','អ្នកស្តាប់ 12'],['🌙','Late Night Talk','អ្នកស្តាប់ 8'],['🎵','Music & Chill','អ្នកស្តាប់ 24'],['💜','Friendship Zone','អ្នកស្តាប់ 6']];
 const posts=[['🦋','neth','Active now','ថ្ងៃនេះចង់ស្គាល់មិត្តថ្មីៗ 🥰','🌸'],['🐉','Nirk ke','2 min ago','សូមស្វាគមន៍មកកាន់ NAN PARTY 💜','🎉'],['🐼','CG Team','Online','ចូលរួមជជែកកម្សាន្តជាមួយគ្នា!','🎧']];
 function toast(t){let x=$('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2300)}
-function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav===id));if(id==='messagesPage')loadChats()}
+function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav===id));if(id==='messagesPage')loadChats();if(id==='discover')loadDatabaseFeed(document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You','discoverFeed');if(id==='partychat')loadDatabaseFeed(document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following','feedList')}
 document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{if(n.dataset.nav==='profile'&&!user){page('auth');return}page(n.dataset.nav)});
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let p=b.dataset.page;if(p==='soul'||p==='voice'||p==='match'){page('rooms');toast('បន្ទប់សាកល្បង — មុខងារ Voice កំពុងរៀបចំ')}else page(p==='discover'?'discover':'rooms')});
 function renderPeople(){ $('people').innerHTML=demoPeople.map(p=>`<div class="person"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('friendStrip').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('stories').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('')}
@@ -54,29 +54,105 @@ async function joinVoiceRoom(roomId,title){
 }
 async function leaveVoiceRoom(){if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
 function bindRoomJoins(){document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើត ឬជ្រើសរើសបន្ទប់សាធារណៈក្នុងបញ្ជីខាងក្រោម'));document.querySelectorAll('[data-room-id]').forEach(b=>b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}const {error}=await client.from('room_members').upsert({room_id:b.dataset.roomId,user_id:user.id},{onConflict:'room_id,user_id'});if(error){toast('ចូលបន្ទប់មិនបាន៖ '+error.message);return}const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';await joinVoiceRoom(b.dataset.roomId,title)})}
-function renderPostCards(items){return items.map(p=>`<article class="post"><div class="post-head"><div class="face">${p[0]}</div><div><b>${p[1]}</b><small>${p[2]}</small></div></div><p>${p[3]}</p><div class="post-art">${p[4]}</div><div class="post-actions"><span>♡ Like</span><span>▢ Comment</span><span>↗ Share</span></div></article>`).join('')}
-function renderDiscover(tab='For You'){
- const sorted=[...posts];
- let items=sorted;
- if(tab==='Following') items=sorted.filter(p=>p[1]==='neth');
- if(tab==='Hot') items=[...sorted].reverse();
- if(tab==='New') items=[...sorted].reverse();
- if(tab==='Recent') items=[...sorted].reverse();
- document.querySelectorAll('[data-discover-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.discoverTab===tab));
- $('discoverFeed').innerHTML=items.length?renderPostCards(items):'<p class="hint">មិនទាន់មាន Post ពីមិត្តដែលអ្នក Follow ទេ។</p>';
+function escapePostHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function renderPostCards(items,followingIds=[]){
+ return items.map(p=>{
+  const profile=p.profiles||{};
+  const name=profile.display_name||'NAN Friend';
+  const avatar=profile.avatar_url?'<img class="post-avatar-img" src="'+escapePostHtml(profile.avatar_url)+'" alt="">':escapePostHtml(name.slice(0,1).toUpperCase());
+  const likes=Array.isArray(p.post_likes)?p.post_likes:[];
+  const liked=!!user&&likes.some(x=>x.user_id===user.id);
+  const isFollowing=followingIds.includes(p.user_id);
+  const image=p.image_url?'<img class="post-photo" src="'+escapePostHtml(p.image_url)+'" alt="Post image" loading="lazy">':'';
+  const followButton=user&&p.user_id!==user.id?'<button type="button" class="post-follow" data-follow-user="'+escapePostHtml(p.user_id)+'">'+(isFollowing?'Following':'Follow')+'</button>':'';
+  return '<article class="post"><div class="post-head"><div class="face">'+avatar+'</div><div class="post-author"><b>'+escapePostHtml(name)+'</b><small>'+new Date(p.created_at).toLocaleString()+'</small></div>'+followButton+'</div><p class="post-copy">'+escapePostHtml(p.content||'')+'</p>'+image+'<div class="post-actions"><button type="button" data-like-post="'+escapePostHtml(p.id)+'" class="'+(liked?'liked':'')+'">'+(liked?'♥':'♡')+' Like · '+likes.length+'</button><span>▢ Comment</span><span>↗ Share</span></div></article>';
+ }).join('');
 }
-function renderPosts(){const html=renderPostCards(posts);$('feedList').innerHTML=html;renderDiscover('For You')}
-document.querySelectorAll('[data-discover-tab]').forEach(b=>b.addEventListener('click',()=>renderDiscover(b.dataset.discoverTab)));
-renderPeople();renderRooms();renderPosts();
-document.querySelectorAll('#feedTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#feedTabs button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')});
-$('createPost').onclick=()=>toast('មុខងារបង្ហោះ Post នឹងភ្ជាប់ Database ជំហានបន្ទាប់');
+async function loadDatabaseFeed(tab='For You',containerId='discoverFeed'){
+ const box=$(containerId);if(!box)return;
+ if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល និងបង្ហោះ Post ពិត។</p>';return}
+ box.innerHTML='<p class="hint">កំពុងទាញ Post ពី Database...</p>';
+ let {data,error}=await client.from('posts').select('id,user_id,content,image_url,created_at,profiles(display_name,avatar_url),post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<p class="hint">ទាញ Post មិនបាន៖ '+escapePostHtml(error.message)+'<br>សូមពិនិត្យថាបាន Run posts_setup.sql ក្នុង Supabase ហើយឬនៅ។</p>';return}
+ let followingIds=[];
+ const f=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
+ if(!f.error)followingIds=(f.data||[]).map(x=>x.following_id);
+ let items=data||[];
+ if(tab==='Following')items=items.filter(p=>followingIds.includes(p.user_id));
+ if(tab==='Hot')items=[...items].sort((a,b)=>(b.post_likes?.length||0)-(a.post_likes?.length||0)||new Date(b.created_at)-new Date(a.created_at));
+ else items=[...items].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if(tab==='Following'&&!items.length)box.innerHTML='<p class="hint">មិនទាន់មាន Post ពីមិត្តដែលអ្នក Follow ទេ។ ចុច Follow លើ Post របស់អ្នកដទៃជាមុន។</p>';
+ else if(!items.length)box.innerHTML='<p class="hint">មិនទាន់មាន Post ទេ។ ចុច ＋ ដើម្បីបង្ហោះ Post ដំបូង។</p>';
+ else box.innerHTML=renderPostCards(items,followingIds);
+}
+async function refreshFeeds(){
+ const discoverTab=document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You';
+ const feedTab=document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following';
+ await Promise.all([loadDatabaseFeed(discoverTab,'discoverFeed'),loadDatabaseFeed(feedTab,'feedList')]);
+}
+function openPostComposer(prefix='post'){
+ if(!user){page('auth');toast('សូម Login មុនបង្ហោះ Post');return}
+ const form=$(prefix==='discover'?'discoverPostForm':'postForm');
+ form?.classList.remove('hidden');
+ (prefix==='discover'?$('discoverPostContent'):$('postContent'))?.focus();
+}
+async function publishPost(content,file,messageEl){
+ if(!client||!user){messageEl.textContent='សូម Login មុនបង្ហោះ Post';return}
+ content=content.trim();
+ if(!content&&!file){messageEl.textContent='សូមសរសេរអត្ថបទ ឬជ្រើសរើសរូបភាព';return}
+ if(file&&(!file.type.startsWith('image/')||file.size>10*1024*1024)){messageEl.textContent='រូបភាពត្រូវជា JPG, PNG, WEBP ឬ GIF និងតូចជាង 10MB';return}
+ messageEl.textContent='កំពុងបង្ហោះ...';
+ let image_url=null;
+ if(file){
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  const uploaded=await client.storage.from('post-media').upload(path,file,{contentType:file.type,upsert:false});
+  if(uploaded.error){messageEl.textContent='Upload រូបមិនបាន៖ '+uploaded.error.message;return}
+  image_url=client.storage.from('post-media').getPublicUrl(path).data.publicUrl;
+ }
+ const {error}=await client.from('posts').insert({user_id:user.id,content,image_url});
+ if(error){messageEl.textContent='បង្ហោះមិនបាន៖ '+error.message;return}
+ $('postForm')?.reset();$('discoverPostForm')?.reset();
+ $('postForm')?.classList.add('hidden');$('discoverPostForm')?.classList.add('hidden');
+ messageEl.textContent='';toast('បានបង្ហោះ Post ជោគជ័យ!');await refreshFeeds();
+}
+async function handleFeedAction(event){
+ const like=event.target.closest('[data-like-post]');
+ if(like){
+  if(!user){page('auth');return}
+  const postId=like.dataset.likePost;
+  const {data:existing}=await client.from('post_likes').select('post_id').eq('post_id',postId).eq('user_id',user.id).maybeSingle();
+  const result=existing?await client.from('post_likes').delete().eq('post_id',postId).eq('user_id',user.id):await client.from('post_likes').insert({post_id:postId,user_id:user.id});
+  if(result.error)toast('Like មិនបាន៖ '+result.error.message);else await refreshFeeds();
+  return;
+ }
+ const follow=event.target.closest('[data-follow-user]');
+ if(follow){
+  if(!user){page('auth');return}
+  const target=follow.dataset.followUser;
+  const {data:existing}=await client.from('user_follows').select('following_id').eq('follower_id',user.id).eq('following_id',target).maybeSingle();
+  const result=existing?await client.from('user_follows').delete().eq('follower_id',user.id).eq('following_id',target):await client.from('user_follows').insert({follower_id:user.id,following_id:target});
+  if(result.error)toast('Follow មិនបាន៖ '+result.error.message);else await refreshFeeds();
+ }
+}
+$('discoverFeed').addEventListener('click',handleFeedAction);
+$('feedList').addEventListener('click',handleFeedAction);
+document.querySelectorAll('[data-discover-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-discover-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.discoverTab,'discoverFeed')}));
+document.querySelectorAll('[data-feed-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-feed-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.feedTab,'feedList')}));
+$('createPost').onclick=()=>openPostComposer('post');
+$('createDiscoverPost').onclick=()=>openPostComposer('discover');
+$('cancelPost').onclick=()=>$('postForm').classList.add('hidden');
+$('cancelDiscoverPost').onclick=()=>$('discoverPostForm').classList.add('hidden');
+$('postForm').onsubmit=async e=>{e.preventDefault();await publishPost($('postContent').value,$('postImage').files[0],$('postMessage'))};
+$('discoverPostForm').onsubmit=async e=>{e.preventDefault();await publishPost($('discoverPostContent').value,$('discoverPostImage').files[0],$('discoverPostMessage'))};
+renderPeople();renderRooms();
 $('makeRoom').onclick=()=>{if(!user){page('auth');toast('សូម Login មុនបង្កើតបន្ទប់');return}$('roomForm').classList.remove('hidden');$('roomTitle').focus()};
 $('cancelRoom').onclick=()=>{$('roomForm').classList.add('hidden');$('roomMessage').textContent=''};
 $('roomForm').onsubmit=async e=>{e.preventDefault();if(!client||!user){$('roomMessage').textContent='សូម Login និងភ្ជាប់ Supabase ជាមុន';return}const title=$('roomTitle').value.trim(),topic=$('roomTopic').value.trim(),room_type=$('roomType').value;if(!title)return;$('roomMessage').textContent='កំពុងបង្កើតបន្ទប់...';const {data,error}=await client.from('rooms').insert({host_id:user.id,title,topic,room_type}).select('id').single();if(error){$('roomMessage').textContent='បង្កើតមិនបាន៖ '+error.message;return}await client.from('room_members').upsert({room_id:data.id,user_id:user.id},{onConflict:'room_id,user_id'});$('roomForm').reset();$('roomForm').classList.add('hidden');$('roomMessage').textContent='';toast('បានបង្កើត Room ជោគជ័យ!');await loadRooms()};
 $('filterBtn').onclick=()=>toast('Filter កំពុងរៀបចំ');$('searchBtn').onclick=()=>toast('Search កំពុងរៀបចំ');$('bell').onclick=()=>toast('មិនទាន់មាន Notification ថ្មី');
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));$('nameField').classList.toggle('hidden',m!=='signup');$('avatarField').classList.toggle('hidden',m!=='signup');$('authSubmit').textContent=m==='login'?'ចូលគណនី':'បង្កើតគណនី'}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-async function ensureProfile(){let name=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';await client.from('profiles').upsert({id:user.id,display_name:name},{onConflict:'id',ignoreDuplicates:true});}
+async function ensureProfile(){let name=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';await client.from('profiles').upsert({id:user.id,display_name:name},{onConflict:'id',ignoreDuplicates:true});if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}
 function updateProfile(){let n=user?.user_metadata?.display_name||user?.email?.split('@')[0]||'NAN Friend';$('profileName').textContent=n;$('profileEmail').textContent=user?.email||'';let avatar=user?.user_metadata?.avatar_url;$('profileAvatar').innerHTML=avatar?'<img src="'+avatar+'" alt="Profile">':n.slice(0,1).toUpperCase();$('loginTop').textContent=user?'គណនី':'ចូលគណនី'}
 $('loginTop').onclick=()=>page(user?'profile':'auth');
 async function uploadAvatar(file){if(!client||!file)return null;if(!file.type.startsWith('image/'))throw new Error('សូមជ្រើសរើសឯកសាររូបភាព');if(file.size>5*1024*1024)throw new Error('រូបភាពត្រូវតូចជាង 5MB');const {data:authData,error:authError}=await client.auth.getUser();const authUser=authData?.user;if(authError||!authUser)throw new Error('សូម Login ម្តងទៀត');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=authUser.id+'/'+Date.now()+'.'+ext;const {error}=await client.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;const {data}=client.storage.from('avatars').getPublicUrl(path);const avatar_url=data.publicUrl;const {error:updateError}=await client.auth.updateUser({data:{avatar_url}});if(updateError)throw updateError;user={...authUser,user_metadata:{...authUser.user_metadata,avatar_url}};updateProfile();return avatar_url}
@@ -89,6 +165,6 @@ async function loadMessages(){let box=$('messages');if(!client||!user)return;box
 function addMessage(m){let d=document.createElement('div');d.className='bubble'+(m.user_id===user.id?' mine':'');d.textContent=(m.profiles?.display_name||'មិត្តភក្តិ')+': '+m.body;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
 $('messageForm').onsubmit=async e=>{e.preventDefault();if(!client||!user)return;let body=$('messageInput').value.trim();if(!body)return;let {error}=await client.from('messages').insert({user_id:user.id,body});if(error){$('chatMessage').textContent=error.message;return}$('messageInput').value=''};
 $('logoutBtn').onclick=async()=>{if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
-if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await ensureProfile();updateProfile()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile()}else if(user){user=null;updateProfile();page('auth')}})}
+if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await ensureProfile();updateProfile()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}else if(user){user=null;updateProfile();page('auth')}})}
 else {$('loginTop').textContent='ចូលគណនី';}
 })();
