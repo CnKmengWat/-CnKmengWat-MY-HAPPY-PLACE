@@ -1344,3 +1344,44 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 /* Fix profile vertical scrolling on mobile */
 #profile.lit-profile.active{height:calc(100dvh - 58px - 72px);min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;padding-bottom:110px;}
 @supports not (height:100dvh){#profile.lit-profile.active{height:calc(100vh - 130px)}}
+
+
+/* Compact profile + compact party seats */
+#profile.lit-profile .profile-cover{height:155px!important;border-radius:0 0 20px 20px!important}
+#profile.lit-profile .profile-actions{padding-top:calc(9px + env(safe-area-inset-top))!important}
+#profile.lit-profile .profile-actions button{padding:6px 9px!important;font-size:10px!important}
+#profile.lit-profile .lit-profile-heading{margin-top:-32px!important;gap:10px!important}
+#profile.lit-profile .profile-avatar{width:68px!important;height:68px!important;flex-basis:68px!important;font-size:25px!important}
+#profile.lit-profile .lit-profile-identity{padding-top:30px!important}
+#profile.lit-profile .lit-profile-identity h1{font-size:17px!important}
+#profile.lit-profile .lit-profile-identity small{font-size:10px!important}
+#profile.lit-profile .lit-profile-identity p{font-size:10px!important;margin-top:4px!important}
+#profile.lit-profile .lit-profile-actions{padding:10px 6px 5px!important;gap:7px!important}
+#profile.lit-profile .lit-profile-actions button{min-height:34px!important;padding:7px 9px!important;font-size:11px!important}
+#profile.lit-profile .lit-profile-stats{margin:7px 0 11px!important;padding:10px 4px!important}
+#profile.lit-profile .lit-profile-stats b{font-size:15px!important}
+#profile.lit-profile .lit-profile-stats small{font-size:9px!important}
+#profile.lit-profile .lit-post-heading{padding-bottom:8px!important}
+#profile.lit-profile .lit-post-heading b{font-size:14px!important}
+#profile.lit-profile .lit-post-heading span{font-size:10px!important}
+#profile.lit-profile .lit-empty-post{min-height:88px!important;gap:4px!important;font-size:13px!important}
+#profile.lit-profile .lit-empty-post> b{font-size:11px!important}
+#profile.lit-profile .lit-empty-post small{font-size:10px!important}
+#profile.lit-profile .profile-menu{margin-top:10px!important;padding-inline:10px!important}
+#profile.lit-profile .profile-menu button{padding:11px 2px!important;font-size:11px!important}
+#profile.lit-profile.active{padding-bottom:90px!important}
+
+/* Smaller seat tiles: fit all ten seats compactly */
+#voicePanel .voice-people{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px 5px!important;margin:7px 0!important;padding:2px!important}
+#voicePanel .voice-person,#voicePanel .voice-person.occupied,#voicePanel .voice-person.empty-seat{min-height:58px!important;padding:5px 2px!important;gap:3px!important;border-radius:9px!important}
+#voicePanel .voice-person-avatar,#voicePanel .voice-person.occupied .voice-person-avatar{width:32px!important;height:32px!important;font-size:13px!important;border-width:1px!important}
+#voicePanel .voice-person b,#voicePanel .voice-person.occupied b{font-size:8px!important;line-height:1.15!important}
+#voicePanel .voice-person small,#voicePanel .voice-person.occupied small{font-size:7px!important;line-height:1.1!important}
+#voicePanel .voice-person.empty-seat .empty-seat-icon{font-size:14px!important;line-height:1!important}
+#voicePanel .voice-person.empty-seat b{font-size:8px!important;white-space:nowrap!important}
+#voicePanel .voice-person.empty-seat small{font-size:7px!important}
+@media(max-width:360px){
+ #voicePanel .voice-people{gap:4px 3px!important}
+ #voicePanel .voice-person,#voicePanel .voice-person.occupied,#voicePanel .voice-person.empty-seat{min-height:52px!important;padding:4px 1px!important}
+ #voicePanel .voice-person-avatar,#voicePanel .voice-person.occupied .voice-person-avatar{width:28px!important;height:28px!important}
+}
