@@ -168,3 +168,20 @@ body{
   scrollbar-width:none;
 }
 #profile.page::-webkit-scrollbar{display:none}
+
+
+/* Real Supabase social feed */
+.post-composer{margin:12px 0 16px;padding:13px;border-radius:15px;background:rgba(42,34,58,.88);border:1px solid rgba(255,255,255,.1)}
+.post-composer textarea{display:block;width:100%;resize:vertical;min-height:76px;border:1px solid #ffffff20;border-radius:11px;background:#17131f;color:#fff;padding:12px;font:inherit;font-size:13px}
+.post-image-pick{display:inline-flex;align-items:center;gap:8px;margin:12px 0;color:#d4b9ff;font-size:12px}
+.post-image-pick input{max-width:190px;font-size:11px}
+.post-form-actions{display:flex;justify-content:flex-end;gap:9px}
+.post-form-actions button{font:inherit;font-size:12px}
+.post-copy{white-space:pre-wrap;overflow-wrap:anywhere}
+.post-avatar-img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.post-photo{width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin-top:8px}
+.post-author{min-width:0;flex:1}
+.post-follow{border:1px solid #a57ce9;background:transparent;color:#d4b9ff;border-radius:16px;padding:6px 11px;font-size:10px}
+.post-actions button{border:0;background:transparent;color:#c9b8e3;font:inherit;font-size:11px;padding:0}
+.post-actions button.liked{color:#ff79ad}
+#discover{padding-bottom:100px}
