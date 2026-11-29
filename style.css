@@ -1512,3 +1512,5 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 .friends-results-modern .post-follow{flex:0 0 auto;min-height:34px;padding:0 12px;border:0;border-radius:12px;background:linear-gradient(135deg,#8055b8,#a46cc9);color:#fff;font-size:10px;font-weight:800}.friends-results-modern .post-follow:active{transform:scale(.97)}
 .friends-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:115px;border:1px dashed rgba(143,113,174,.25);border-radius:18px;color:var(--muted,#91899c);font-size:12px}.friends-loading span{font-size:23px}
 @media(min-width:700px){.friends-page{max-width:680px;margin:0 auto}.friends-hero{padding:26px 24px 20px}.friends-hero-copy h1{font-size:29px}}
+
+.nav-profile-avatar{width:25px;height:25px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:15px;font-weight:700;background:linear-gradient(135deg,#f36ba9,#9564ee);color:#fff;border:1.5px solid #b58aff}.nav-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.nav.selected .nav-profile-avatar{border-color:#f36ba9;box-shadow:0 0 0 2px #f36ba933}
