@@ -1649,3 +1649,9 @@ body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none
   margin:0;
   text-align:center;
 }
+
+
+/* Tiny optical adjustment: shift only NAN PARTY word slightly left */
+.nan-main-header .brand b{
+  transform:translateX(-2px);
+}
