@@ -56,15 +56,16 @@ function bindRoomJoins(){document.querySelectorAll('[data-join]').forEach(b=>b.o
 function escapePostHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function renderPostCards(items,followingIds=[]){
  return items.map(p=>{
-  const profile=p.profiles||{};
-  const name=profile.display_name||'NAN Friend';
+  const profile=p.profiles||{},name=profile.display_name||'NAN Friend';
   const avatar=profile.avatar_url?'<img class="post-avatar-img" src="'+escapePostHtml(profile.avatar_url)+'" alt="">':escapePostHtml(name.slice(0,1).toUpperCase());
-  const likes=Array.isArray(p.post_likes)?p.post_likes:[];
-  const liked=!!user&&likes.some(x=>x.user_id===user.id);
+  const likes=Array.isArray(p.post_likes)?p.post_likes:[],liked=!!user&&likes.some(x=>x.user_id===user.id);
   const isFollowing=followingIds.includes(p.user_id);
   const image=p.image_url?'<img class="post-photo" src="'+escapePostHtml(p.image_url)+'" alt="Post image" loading="lazy">':'';
   const followButton=user&&p.user_id!==user.id?'<button type="button" class="post-follow" data-follow-user="'+escapePostHtml(p.user_id)+'">'+(isFollowing?'Following':'Follow')+'</button>':'';
-  return '<article class="post"><div class="post-head"><div class="face">'+avatar+'</div><div class="post-author"><b>'+escapePostHtml(name)+'</b><small>'+new Date(p.created_at).toLocaleString()+'</small></div>'+followButton+'</div><p class="post-copy">'+escapePostHtml(p.content||'')+'</p>'+image+'<div class="post-actions"><button type="button" data-like-post="'+escapePostHtml(p.id)+'" class="'+(liked?'liked':'')+'">'+(liked?'♥':'♡')+' Like · '+likes.length+'</button><span>▢ Comment</span><span>↗ Share</span></div></article>';
+  const deleteButton=user&&p.user_id===user.id?'<button type="button" class="post-delete" data-delete-post="'+escapePostHtml(p.id)+'">លុប Post</button>':'';
+  const comments=(p.comments||[]).map(c=>'<div class="post-comment"><b>'+escapePostHtml(c.profiles?.display_name||'NAN Friend')+'</b><span>'+escapePostHtml(c.content)+'</span></div>').join('');
+  const commentForm=user?'<form class="post-comment-form" data-comment-form="'+escapePostHtml(p.id)+'"><input name="content" maxlength="1000" required placeholder="សរសេរ Comment..."><button type="submit">ផ្ញើ</button></form>':'<p class="hint">Login ដើម្បី Comment</p>';
+  return '<article class="post" id="post-'+escapePostHtml(p.id)+'"><div class="post-head"><div class="face">'+avatar+'</div><div class="post-author"><b>'+escapePostHtml(name)+'</b><small>'+new Date(p.created_at).toLocaleString()+'</small></div>'+followButton+deleteButton+'</div><p class="post-copy">'+escapePostHtml(p.content||'')+'</p>'+image+'<div class="post-actions"><button type="button" data-like-post="'+escapePostHtml(p.id)+'" class="'+(liked?'liked':'')+'">'+(liked?'♥':'♡')+' Like · '+likes.length+'</button><button type="button" data-share-post="'+escapePostHtml(p.id)+'">↗ Share</button></div><section class="post-comments"><div class="post-comments-title">Comment · '+(p.comments||[]).length+'</div>'+(comments||'<p class="post-no-comments">មិនទាន់មាន Comment ទេ</p>')+commentForm+'</section></article>';
  }).join('');
 }
 async function loadDatabaseFeed(tab='For You',containerId='discoverFeed'){
@@ -73,14 +74,26 @@ async function loadDatabaseFeed(tab='For You',containerId='discoverFeed'){
  box.innerHTML='<p class="hint">កំពុងទាញ Post ពី Database...</p>';
  let {data,error}=await client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
  if(error){box.innerHTML='<p class="hint">ទាញ Post មិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
- const postUserIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))];
+ const postUserIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))],postIds=(data||[]).map(p=>p.id);
  let profileMap={};
  if(postUserIds.length){
   const pr=await client.from('profiles').select('id,display_name,avatar_url').in('id',postUserIds);
   if(pr.error){box.innerHTML='<p class="hint">ទាញ Profile មិនបាន៖ '+escapePostHtml(pr.error.message)+'</p>';return}
   profileMap=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
  }
- data=(data||[]).map(p=>({...p,profiles:profileMap[p.user_id]||{}}));
+ let commentMap={};
+ if(postIds.length){
+  const cr=await client.from('post_comments').select('id,post_id,user_id,content,created_at').in('post_id',postIds).order('created_at',{ascending:true});
+  if(cr.error){box.innerHTML='<p class="hint">ទាញ Comment មិនបាន៖ '+escapePostHtml(cr.error.message)+'</p>';return}
+  const commentUserIds=[...new Set((cr.data||[]).map(c=>c.user_id).filter(Boolean))];
+  let commentProfiles={};
+  if(commentUserIds.length){
+   const cp=await client.from('profiles').select('id,display_name').in('id',commentUserIds);
+   if(!cp.error)commentProfiles=Object.fromEntries((cp.data||[]).map(p=>[p.id,p]));
+  }
+  (cr.data||[]).forEach(c=>{if(!commentMap[c.post_id])commentMap[c.post_id]=[];commentMap[c.post_id].push({...c,profiles:commentProfiles[c.user_id]||{}})});
+ }
+ data=(data||[]).map(p=>({...p,profiles:profileMap[p.user_id]||{},comments:commentMap[p.id]||[]}));
  let followingIds=[];
  const f=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
  if(!f.error)followingIds=(f.data||[]).map(x=>x.following_id);
@@ -133,6 +146,21 @@ async function handleFeedAction(event){
   if(result.error)toast('Like មិនបាន៖ '+result.error.message);else await refreshFeeds();
   return;
  }
+ const share=event.target.closest('[data-share-post]');
+ if(share){
+  const shareUrl=window.location.origin+window.location.pathname+'#post-'+share.dataset.sharePost;
+  try{if(navigator.share)await navigator.share({title:'NAN PARTY',text:'មើល Post នេះនៅ NAN PARTY',url:shareUrl});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl);toast('បានចម្លង Link Post ហើយ!')}else toast('Link Post៖ '+shareUrl)}
+  catch(e){if(e.name!=='AbortError')toast('Share មិនបាន៖ '+(e.message||'សូមសាកម្ដងទៀត'))}
+  return;
+ }
+ const remove=event.target.closest('[data-delete-post]');
+ if(remove){
+  if(!user){page('auth');return}
+  if(!window.confirm('តើអ្នកចង់លុប Post នេះមែនទេ?'))return;
+  const {error}=await client.from('posts').delete().eq('id',remove.dataset.deletePost).eq('user_id',user.id);
+  if(error)toast('លុប Post មិនបាន៖ '+error.message);else{toast('បានលុប Post ហើយ');await refreshFeeds()}
+  return;
+ }
  const follow=event.target.closest('[data-follow-user]');
  if(follow){
   if(!user){page('auth');return}
@@ -142,8 +170,20 @@ async function handleFeedAction(event){
   if(result.error)toast('Follow មិនបាន៖ '+result.error.message);else await refreshFeeds();
  }
 }
+async function handleFeedCommentSubmit(event){
+ const form=event.target.closest('[data-comment-form]');if(!form)return;
+ event.preventDefault();
+ if(!user){page('auth');return}
+ const input=form.querySelector('input[name="content"]'),content=input?.value.trim();if(!content)return;
+ const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;
+ const {error}=await client.from('post_comments').insert({post_id:form.dataset.commentForm,user_id:user.id,content});
+ if(error){toast('Comment មិនបាន៖ '+error.message);if(button)button.disabled=false;return}
+ toast('បាន Comment ជោគជ័យ!');await refreshFeeds();
+}
 $('discoverFeed').addEventListener('click',handleFeedAction);
+$('discoverFeed').addEventListener('submit',handleFeedCommentSubmit);
 $('feedList').addEventListener('click',handleFeedAction);
+$('feedList').addEventListener('submit',handleFeedCommentSubmit);
 document.querySelectorAll('[data-discover-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-discover-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.discoverTab,'discoverFeed')}));
 document.querySelectorAll('[data-feed-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-feed-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.feedTab,'feedList')}));
 $('createPost').onclick=()=>openPostComposer('post');
