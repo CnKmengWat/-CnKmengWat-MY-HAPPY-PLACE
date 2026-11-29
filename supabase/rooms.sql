@@ -27,3 +27,7 @@ drop policy if exists "Users join as themselves" on public.room_members;
 create policy "Users join as themselves" on public.room_members for insert to authenticated with check (auth.uid()=user_id);
 drop policy if exists "Users leave as themselves" on public.room_members;
 create policy "Users leave as themselves" on public.room_members for delete to authenticated using (auth.uid()=user_id);
+
+-- Enforce one Party Room per account (host).
+create unique index if not exists rooms_one_room_per_host
+ on public.rooms (host_id);
