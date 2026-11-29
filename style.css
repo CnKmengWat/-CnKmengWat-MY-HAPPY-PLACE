@@ -704,3 +704,11 @@ body{
     font-size:32px!important;
   }
 }
+
+
+/* Party voice room: chat only, no coin game panel */
+#voicePanel .voice-chat-only{width:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;flex:1;min-height:240px}
+#voicePanel .voice-chat-only .voice-chat-messages{height:auto;min-height:180px;max-height:42vh;flex:1}
+#voicePanel .voice-chat-only .voice-chat-form{display:flex;gap:7px;min-width:0}
+#voicePanel .voice-chat-only .voice-chat-form input{flex:1;min-width:0;width:0}
+#voicePanel .voice-chat-only .voice-chat-form button{flex:none}
