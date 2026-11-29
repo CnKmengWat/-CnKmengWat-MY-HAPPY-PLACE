@@ -29,7 +29,13 @@
 <div class="quick-actions">
 <button><span>🏆</span>Ranking</button><button><span>🛡️</span>Family</button><button><span>🛍️</span>Shop</button>
 </div>
-<div class="tabs" id="feedTabs"><button class="selected">Following</button><button>For You</button><button>Hot</button><button>New</button><button>Recent</button></div>
+<div class="tabs" id="feedTabs"><button type="button" data-feed-tab="Following" class="selected">Following</button><button type="button" data-feed-tab="For You">For You</button><button type="button" data-feed-tab="Hot">Hot</button><button type="button" data-feed-tab="New">New</button><button type="button" data-feed-tab="Recent">Recent</button></div>
+<form id="postForm" class="post-composer hidden">
+  <textarea id="postContent" maxlength="2000" placeholder="តើអ្នកកំពុងគិតអ្វី? ចែករំលែកជាមួយមិត្តភក្តិ..." rows="3"></textarea>
+  <label class="post-image-pick">📷 ជ្រើសរើសរូបភាព<input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+  <div class="post-form-actions"><button type="button" class="outline" id="cancelPost">បោះបង់</button><button type="submit" class="primary" id="publishPost">បង្ហោះ Post</button></div>
+  <p id="postMessage" class="hint"></p>
+</form>
 <div id="feedList" class="feed-list"></div>
 <button class="floating" id="createPost">＋</button>
 </section>
@@ -38,7 +44,14 @@
 <div class="page-title"><h1>Discover ✨</h1><button class="round">⌕</button></div>
 <div class="story-row" id="stories"></div>
 <div class="tabs discover-tabs" id="discoverTabs"><button type="button" class="selected" data-discover-tab="For You">For You</button><button type="button" data-discover-tab="Following">Following</button><button type="button" data-discover-tab="Hot">Hot</button><button type="button" data-discover-tab="New">New</button><button type="button" data-discover-tab="Recent">Recent</button></div>
+<form id="discoverPostForm" class="post-composer hidden">
+  <textarea id="discoverPostContent" maxlength="2000" placeholder="តើអ្នកកំពុងគិតអ្វី?..." rows="3"></textarea>
+  <label class="post-image-pick">📷 ជ្រើសរើសរូបភាព<input id="discoverPostImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+  <div class="post-form-actions"><button type="button" class="outline" id="cancelDiscoverPost">បោះបង់</button><button type="submit" class="primary">បង្ហោះ Post</button></div>
+  <p id="discoverPostMessage" class="hint"></p>
+</form>
 <div id="discoverFeed" class="feed-list"></div>
+<button class="floating" id="createDiscoverPost" aria-label="Create post">＋</button>
 </section>
 
 <section id="rooms" class="page">
