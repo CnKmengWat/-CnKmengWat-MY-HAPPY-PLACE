@@ -934,3 +934,15 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 #voicePanel .voice-chat-form input{padding:6px 9px!important;font-size:10px!important}
 #voicePanel .voice-chat-form button{min-width:48px!important;padding:6px 10px!important;font-size:10px!important}
 
+
+
+/* Keep party controls grouped at the bottom-left corner */
+#voicePanel .voice-party-tools{align-items:flex-start!important;width:100%!important}
+#voicePanel .voice-tool-row{
+  display:flex!important;justify-content:flex-start!important;align-items:center!important;
+  flex-wrap:wrap!important;gap:7px!important;width:100%!important;
+}
+#voicePanel .voice-mini-btn{
+  flex:0 0 auto!important;width:auto!important;min-width:76px!important;
+  min-height:36px!important;padding:7px 10px!important;
+}
