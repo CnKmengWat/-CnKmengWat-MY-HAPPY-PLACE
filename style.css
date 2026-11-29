@@ -868,3 +868,8 @@ body{
   letter-spacing:.5px;text-align:center;
 }
 #voicePanel .voice-people{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:420px!important;}
+
+
+/* Level 1 and Level 2 each show ten seats */
+#voicePanel .voice-people{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:620px!important;gap:8px 6px!important}
+@media(max-width:370px){#voicePanel .voice-people{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px 3px!important}}
