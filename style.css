@@ -1586,3 +1586,35 @@ body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none
 .voice-room-lit .voice-chat-inline-form button{border:0;background:transparent;color:#fff}
 .voice-room-lit .voice-leave{padding:0 9px;background:#a83f69}
 @media(max-width:390px){.voice-room-lit .voice-people{gap:12px 4px}.voice-room-lit .voice-person-avatar,.voice-room-lit .empty-seat-icon{width:50px;height:50px}.voice-room-lit .voice-mini-btn{min-width:36px}}
+
+
+/* Centered NAN PARTY masthead and Meetbell */
+.nan-main-header{position:sticky;display:flex;align-items:center;justify-content:center;min-height:72px;padding:5px 58px}
+.nan-main-header .brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:30px auto;grid-template-rows:28px 14px;column-gap:7px;align-items:center;justify-items:start;white-space:nowrap}
+.nan-main-header .brand .logo{grid-row:1;grid-column:1;width:29px;height:29px}
+.nan-main-header .brand b{grid-row:1;grid-column:2;font-size:16px;letter-spacing:1px}
+.nan-main-header .brand small{grid-row:2;grid-column:1/3;justify-self:center;color:#cbb6e9;font-size:9px;line-height:1}
+.nan-main-header .menu-open{position:absolute;left:12px}
+.nan-main-header .top-actions{position:absolute;right:12px;gap:5px}
+.nan-main-header .top-actions button:last-child{display:none}
+.meetbell-page{background:#1e1b22;min-height:calc(100vh - 70px);margin:-18px -16px -25px;padding:0 18px 35px;color:#fff}
+.meetbell-top{height:62px;display:flex;align-items:center;justify-content:center;position:relative;background:#25152f;margin:0 -18px;padding:0 18px}
+.meetbell-top b{font-size:19px}.meetbell-top button{position:absolute;left:18px;border:0;background:none;color:white;font-size:36px}
+.meetbell-hero{height:185px;margin:0 -18px;padding:12px 15px 20px;text-align:center;background:radial-gradient(circle at 50% 35%,#733b83 0,transparent 50%),linear-gradient(140deg,#1a1230,#40143f);display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.meetbell-bell{font-size:94px;line-height:1.2;filter:drop-shadow(0 8px 15px #ff6da766)}
+.meetbell-hero p{font-size:13px;color:#eee;margin:0}.meetbell-dot{display:inline-block;width:10px;height:10px;background:#f35c9e;border-radius:50%;margin-right:7px;box-shadow:0 0 12px #f35c9e}
+.meetbell-status{margin:0 -18px 22px;padding:20px 18px 15px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(140deg,#66566a,#39363e)}
+.meetbell-status>div:first-child{display:flex;align-items:center;justify-content:space-between;background:#ffffff12;border-radius:18px;padding:18px 15px}
+.meetbell-status b,.meetbell-status small{display:block}.meetbell-status b{font-size:15px}.meetbell-status small{font-size:11px;color:#c4bdc9;margin-top:7px}
+.switch{width:62px;height:34px;position:relative}.switch input{opacity:0;width:0;height:0}.switch span{position:absolute;inset:0;border-radius:30px;background:#777}.switch span:after{content:"";position:absolute;width:26px;height:26px;left:4px;top:4px;background:#ddd;border-radius:50%;transition:.2s}.switch input:checked+span{background:#c84e91}.switch input:checked+span:after{transform:translateX(28px);background:#ff6cae}
+.meetbell-location{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px;background:#ffffff12;border-radius:16px}.meetbell-location p{flex:1;font-size:11px;color:#ddd;line-height:1.4;margin:0}.meetbell-location button,.meetbell-age-head button{border:0;border-radius:24px;padding:9px 15px;background:#d84f91;color:white;font:inherit;font-size:12px}
+.meetbell-page h2{font-size:17px;margin:18px 0 13px}.meetbell-page h3{font-size:14px;font-weight:500;margin:20px 0 12px}
+.meetbell-option{display:flex;align-items:center;gap:9px;position:relative;background:#2d2a31;border-radius:18px;padding:18px 15px;font-size:14px;margin:10px 0}
+.meetbell-option input{margin-left:auto;width:20px;height:20px;accent-color:#ef64a6}
+.meetbell-genders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.meetbell-genders button{height:118px;border:1px solid transparent;border-radius:14px;background:#2d2a31;color:#bdb9c4;font-size:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.meetbell-genders button small{font-size:12px}.meetbell-genders button.selected{color:#f36ba9;border-color:#f36ba966}
+.meetbell-age-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px;font-size:13px}
+.meetbell-age-head button{padding:7px 14px}.meetbell-age{display:grid;gap:9px;padding:14px;border-radius:17px;background:#2d2a31}
+.meetbell-age label{display:flex;align-items:center;gap:10px;font-size:10px;color:#aaa}.meetbell-age input{flex:1;accent-color:#ef64a6}
+.meetbell-privacy{display:grid;grid-template-columns:1fr auto}.meetbell-privacy small{grid-column:1;color:#aaa;font-size:11px}.meetbell-privacy input{grid-column:2;grid-row:1/3}
