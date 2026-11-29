@@ -56,12 +56,15 @@ async function updateVoicePeople(){
   missing.forEach(id=>{if(!voiceProfileCache[id])voiceProfileCache[id]={display_name:'NAN Friend',avatar_url:null}});
  }
  if(!liveRoom)return;
- $('voicePeople').innerHTML=people.map(p=>{
+ const visiblePeople=people.slice(0,20);
+ const occupied=visiblePeople.map(p=>{
   const profile=voiceProfileCache[p.id]||{};
   const name=profile.display_name||(p.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');
   const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());
-  return '<div class="voice-person"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(p.local?'អ្នក':'សមាជិក')+'</small></div>';
- }).join('');
+  return '<div class="voice-person occupied"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(p.local?'អ្នក':'សមាជិក')+'</small></div>';
+ });
+ const emptySeats=Array.from({length:Math.max(0,20-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><div class="voice-person-avatar">＋</div><b>កៅអី '+(visiblePeople.length+i+1)+'</b><small>ទំនេរ</small></div>');
+ $('voicePeople').innerHTML=occupied.concat(emptySeats).join('');
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title){
