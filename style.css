@@ -858,3 +858,13 @@ body{
   #voicePanel .voice-person,#voicePanel .voice-person.occupied{min-height:82px!important}
   #voicePanel .voice-mini-btn{font-size:10px!important}
 }
+
+
+/* Room level seat capacity: Level 1 = 5 fixed seats */
+#voicePanel .voice-seat-level{
+  width:max-content;max-width:100%;margin:5px auto 2px;padding:6px 13px;
+  border:1px solid rgba(205,167,239,.22);border-radius:20px;
+  background:rgba(135,83,184,.13);color:#e6d0fb;font-size:10px;font-weight:900;
+  letter-spacing:.5px;text-align:center;
+}
+#voicePanel .voice-people{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:420px!important;}
