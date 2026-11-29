@@ -86,7 +86,7 @@ async function updateVoicePeople(){
   const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());
   const speaking=speakerLevels.has(p.id);
   const level=speakerLevels.get(p.id)||0;
-  return '<div class="voice-person occupied'+(speaking?' speaking':'')+'" style="--voice-level:'+level.toFixed(2)+'"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(speaking?'🔊 កំពុងនិយាយ':(p.local?'អ្នក':'សមាជិក'))+'</small></div>';
+  return '<div class="voice-person occupied'+(speaking?' speaking':'')+'" data-voice-user="'+escapeVoiceText(p.id)+'"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(p.local?'អ្នក':'សមាជិក')+'</small></div>';
  });
  const emptySeats=Array.from({length:Math.max(0,20-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><span class="empty-seat-icon">🪑</span><b>កៅអី '+(visiblePeople.length+i+1)+'</b><small>ទំនេរ</small></div>');
  $('voicePeople').innerHTML=occupied.concat(emptySeats).join('');
