@@ -56,11 +56,23 @@ async function loadFriendSuggestions(term=''){
  const box=$('friendResults');if(!box)return;
  if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីស្វែងរកមិត្តភក្តិ។</p>';return}
  box.innerHTML='<p class="hint">កំពុងស្វែងរក...</p>';
- let query=client.from('profiles').select('id,display_name,avatar_url').neq('id',user.id).order('display_name',{ascending:true}).limit(40);
+ let query=client.from('profiles').select('*').neq('id',user.id).order('display_name',{ascending:true}).limit(100);
  if(term)query=query.ilike('display_name','%'+term.replace(/[%_]/g,'')+'%');
  const {data,error}=await query;
  if(error){box.innerHTML='<p class="hint">ស្វែងរកមិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
- const people=data||[];
+ let people=data||[];
+  const gender=$('friendFilterGender')?.value||'';
+  const ageBand=$('friendFilterAge')?.value||'';
+  const country=($('friendFilterCountry')?.value||'').trim().toLowerCase();
+  people=people.filter(p=>{
+   const g=String(p.gender||p.sex||'').toLowerCase();
+   const age=Number(p.age||0);
+   const c=String(p.country||'').toLowerCase();
+   if(gender&&g&&g!==gender&&g!==(gender==='male'?'ប្រុស':gender==='female'?'ស្រី':'other'))return false;
+   if(ageBand&&age){if(ageBand==='41+'&&age<41)return false;if(ageBand!=='41+'){const parts=ageBand.split('-').map(Number);if(age<parts[0]||age>parts[1])return false;}}
+   if(country&&c&&!c.includes(country))return false;
+   return true;
+  });
  if(!people.length){box.innerHTML='<p class="hint">រកមិនឃើញមិត្តភក្តិទេ។</p>';return}
  const ids=people.map(p=>p.id);
  const follows=await client.from('user_follows').select('following_id').eq('follower_id',user.id).in('following_id',ids);
@@ -356,7 +368,15 @@ renderPeople();renderRooms();
 $('makeRoom').onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនបង្កើតបន្ទប់');return}const {data:owned,error}=await client.from('rooms').select('id,title').eq('host_id',user.id).limit(1);if(error){toast('ពិនិត្យបន្ទប់មិនបាន៖ '+error.message);return}if(owned?.length){$('roomMessage').textContent='គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។';toast('គណនីនេះមាន Room រួចហើយ');return}$('roomMessage').textContent='';$('roomForm').classList.remove('hidden');$('roomTitle').focus()};
 $('cancelRoom').onclick=()=>{$('roomForm').classList.add('hidden');$('roomMessage').textContent=''};
 $('roomForm').onsubmit=async e=>{e.preventDefault();if(!client||!user){$('roomMessage').textContent='សូម Login និងភ្ជាប់ Supabase ជាមុន';return}const title=$('roomTitle').value.trim(),topic=$('roomTopic').value.trim(),room_type=$('roomType').value;if(!title)return;$('roomMessage').textContent='កំពុងពិនិត្យគណនី...';const {data:owned,error:checkError}=await client.from('rooms').select('id').eq('host_id',user.id).limit(1);if(checkError){$('roomMessage').textContent='ពិនិត្យបន្ទប់មិនបាន៖ '+checkError.message;return}if(owned?.length){$('roomMessage').textContent='គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។';return}$('roomMessage').textContent='កំពុងបង្កើតបន្ទប់...';const {data,error}=await client.from('rooms').insert({host_id:user.id,title,topic,room_type}).select('id').single();if(error){$('roomMessage').textContent=error.code==='23505'?'គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។':'បង្កើតមិនបាន៖ '+error.message;return}await client.from('room_members').upsert({room_id:data.id,user_id:user.id},{onConflict:'room_id,user_id'});$('roomForm').reset();$('roomForm').classList.add('hidden');$('roomMessage').textContent='';toast('បានបង្កើត Room ជោគជ័យ!');await loadRooms()};
-$('filterBtn').onclick=()=>toast('Filter កំពុងរៀបចំ');$('searchBtn').onclick=()=>{page('friendsPage');$('friendSearchInput')?.focus()};
+const filterOverlay=$('friendFilterOverlay');
+ function openFriendFilter(){filterOverlay?.classList.remove('hidden')}
+ function closeFriendFilter(){filterOverlay?.classList.add('hidden')}
+ $('filterBtn').onclick=()=>{page('friendsPage');openFriendFilter()};
+ $('friendFilterClose')?.addEventListener('click',closeFriendFilter);
+ filterOverlay?.addEventListener('click',e=>{if(e.target===filterOverlay)closeFriendFilter()});
+ $('friendFilterApply')?.addEventListener('click',async()=>{closeFriendFilter();await loadFriendSuggestions($('friendSearchInput')?.value.trim()||'')});
+ $('friendFilterReset')?.addEventListener('click',()=>{['friendFilterGender','friendFilterAge','friendFilterCountry'].forEach(id=>{const el=$(id);if(el)el.value='';});});
+ $('searchBtn').onclick=()=>{page('friendsPage');$('friendSearchInput')?.focus()};
 function notificationSeenAt(){try{return Number(localStorage.getItem('nan_party_notifications_seen')||0)}catch(e){return 0}}
 function setNotificationBadge(count){const b=$('notificationBadge');if(!b)return;b.textContent=count>99?'99+':String(count);b.classList.toggle('hidden',!count)}
 function openNotifications(){if(!user){page('auth');toast('សូម Login ដើម្បីមើល Notification');return}try{localStorage.setItem('nan_party_notifications_seen',String(Date.now()))}catch(e){}setNotificationBadge(0);$('notificationOverlay').classList.remove('hidden');loadNotifications()}
