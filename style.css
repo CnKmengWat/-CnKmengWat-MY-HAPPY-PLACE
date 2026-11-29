@@ -1230,3 +1230,25 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 
 /* Raise the Profile section slightly so the circular avatar is comfortably visible */
 #profile.page{padding-top:8px}
+
+
+/* Litmatch-inspired profile refresh */
+#profile{padding-top:0}
+#profile .profile-cover{height:205px;margin:0 -16px 0;background:linear-gradient(135deg,#ff75b7 0%,#a46aff 52%,#5366c9 100%);border-radius:0 0 25px 25px;box-shadow:0 10px 30px #9c55d533}
+#profile .profile-actions{padding:calc(14px + env(safe-area-inset-top)) 15px 0;gap:7px}
+#profile .profile-actions button{background:#17132188;border:1px solid #ffffff35;backdrop-filter:blur(12px);font-size:11px;padding:8px 11px}
+#profile .profile-avatar{width:96px;height:96px;left:50%;transform:translateX(-50%);bottom:-47px;border:5px solid #17131f;background:linear-gradient(135deg,#ff80bd,#8c65f4);box-shadow:0 5px 22px #0008;font-size:38px;overflow:hidden}
+#profile .profile-info{padding:57px 8px 16px;text-align:center}
+#profile .profile-info h1{font-size:22px;font-weight:800;letter-spacing:.2px}
+#profile .profile-info small{display:block;margin-top:5px;color:#c0b5ce;font-size:11px}
+#profile .profile-info p{margin:9px 0 13px;color:#ded4e8;font-size:12px}
+#profile #editProfile{min-width:132px;padding:9px 22px;border:0;background:linear-gradient(100deg,#f36eaa,#9664ee);color:#fff;font-weight:700;box-shadow:0 5px 18px #a45ce944}
+#profile .stats{margin-top:5px;background:linear-gradient(110deg,#292331,#211d2a);border:1px solid #ffffff12;border-radius:18px;padding:15px 8px}
+#profile .stats div{flex:1}
+#profile .stats div+div{border-left:1px solid #ffffff18}
+#profile .stats b{font-size:19px;color:#fff}
+#profile .stats small{margin-top:3px;color:#b8aebe;font-size:10px}
+#profile .profile-menu{margin-top:16px;padding:4px 15px;border:1px solid #ffffff10;border-radius:18px;background:#24212b}
+#profile .profile-menu button{padding:16px 3px;font-size:13px}
+#profile .profile-menu button:last-child{border-bottom:0}
+@media(max-width:380px){#profile .profile-cover{height:190px}#profile .profile-avatar{width:88px;height:88px;bottom:-43px}#profile .profile-info{padding-top:53px}}
