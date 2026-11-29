@@ -64,7 +64,18 @@ async function joinVoiceRoom(roomId,title){
   await liveRoom.connect(data.url,data.token);
   await liveRoom.localParticipant.setMicrophoneEnabled(true);
   $('voiceMute').textContent='🎤 បិទ Mic';$('voiceStatus').textContent='បានភ្ជាប់ហើយ! អ្នកអាចនិយាយជាមួយមិត្តភក្តិបាន។';updateVoicePeople();
- }catch(e){$('voiceStatus').textContent='ភ្ជាប់មិនបាន៖ '+(e.message||String(e));console.error('NAN PARTY voice error',e);}
+ }catch(e){
+  let message=e?.message||String(e);
+  if(e?.context&&typeof e.context.clone==='function'){
+   try{
+    const details=await e.context.clone().json();
+    if(details?.error)message=details.error;
+    else if(details)message=JSON.stringify(details);
+   }catch(_){}
+  }
+  $('voiceStatus').textContent='ភ្ជាប់មិនបាន៖ '+message;
+  console.error('NAN PARTY voice error',e);
+ }
 }
 async function leaveVoiceRoom(){if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
 function bindRoomJoins(){
