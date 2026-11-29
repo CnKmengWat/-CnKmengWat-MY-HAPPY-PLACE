@@ -27,6 +27,7 @@ function startNotificationListener(){
   if(!payload.new||payload.new.user_id===user?.id)return;
   let {data}=await client.from('profiles').select('display_name').eq('id',payload.new.user_id).maybeSingle();
   const sender=data?.display_name||'មិត្តភក្តិ';
+  if(!$('notificationOverlay')?.classList.contains('hidden'))loadNotifications();else setNotificationBadge(1);
   await showBrowserNotification('សារថ្មី · NAN PARTY',sender+': '+String(payload.new.body||'').slice(0,120),'nan-message-'+payload.new.id);
  }).subscribe();
 }
@@ -338,7 +339,43 @@ renderPeople();renderRooms();
 $('makeRoom').onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនបង្កើតបន្ទប់');return}const {data:owned,error}=await client.from('rooms').select('id,title').eq('host_id',user.id).limit(1);if(error){toast('ពិនិត្យបន្ទប់មិនបាន៖ '+error.message);return}if(owned?.length){$('roomMessage').textContent='គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។';toast('គណនីនេះមាន Room រួចហើយ');return}$('roomMessage').textContent='';$('roomForm').classList.remove('hidden');$('roomTitle').focus()};
 $('cancelRoom').onclick=()=>{$('roomForm').classList.add('hidden');$('roomMessage').textContent=''};
 $('roomForm').onsubmit=async e=>{e.preventDefault();if(!client||!user){$('roomMessage').textContent='សូម Login និងភ្ជាប់ Supabase ជាមុន';return}const title=$('roomTitle').value.trim(),topic=$('roomTopic').value.trim(),room_type=$('roomType').value;if(!title)return;$('roomMessage').textContent='កំពុងពិនិត្យគណនី...';const {data:owned,error:checkError}=await client.from('rooms').select('id').eq('host_id',user.id).limit(1);if(checkError){$('roomMessage').textContent='ពិនិត្យបន្ទប់មិនបាន៖ '+checkError.message;return}if(owned?.length){$('roomMessage').textContent='គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។';return}$('roomMessage').textContent='កំពុងបង្កើតបន្ទប់...';const {data,error}=await client.from('rooms').insert({host_id:user.id,title,topic,room_type}).select('id').single();if(error){$('roomMessage').textContent=error.code==='23505'?'គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។':'បង្កើតមិនបាន៖ '+error.message;return}await client.from('room_members').upsert({room_id:data.id,user_id:user.id},{onConflict:'room_id,user_id'});$('roomForm').reset();$('roomForm').classList.add('hidden');$('roomMessage').textContent='';toast('បានបង្កើត Room ជោគជ័យ!');await loadRooms()};
-$('filterBtn').onclick=()=>toast('Filter កំពុងរៀបចំ');$('searchBtn').onclick=()=>{page('friendsPage');$('friendSearchInput')?.focus()};$('bell').onclick=()=>toast('មិនទាន់មាន Notification ថ្មី');
+$('filterBtn').onclick=()=>toast('Filter កំពុងរៀបចំ');$('searchBtn').onclick=()=>{page('friendsPage');$('friendSearchInput')?.focus()};
+function notificationSeenAt(){try{return Number(localStorage.getItem('nan_party_notifications_seen')||0)}catch(e){return 0}}
+function setNotificationBadge(count){const b=$('notificationBadge');if(!b)return;b.textContent=count>99?'99+':String(count);b.classList.toggle('hidden',!count)}
+function openNotifications(){if(!user){page('auth');toast('សូម Login ដើម្បីមើល Notification');return}try{localStorage.setItem('nan_party_notifications_seen',String(Date.now()))}catch(e){}setNotificationBadge(0);$('notificationOverlay').classList.remove('hidden');loadNotifications()}
+$('bell').onclick=openNotifications;
+$('notificationClose').onclick=()=>$('notificationOverlay').classList.add('hidden');
+$('notificationOverlay').addEventListener('click',e=>{if(e.target===$('notificationOverlay'))$('notificationOverlay').classList.add('hidden')});
+$('notificationRefresh').onclick=loadNotifications;
+async function loadNotifications(){
+ const box=$('notificationList');if(!box)return;
+ if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល Notification។</p>';return}
+ box.innerHTML='<p class="hint">កំពុងទាញ Notification...</p>';
+ try{
+  const [mr,fr,pr]=await Promise.all([
+   client.from('messages').select('id,user_id,body,created_at').neq('user_id',user.id).order('created_at',{ascending:false}).limit(20),
+   client.from('user_follows').select('follower_id,created_at').eq('following_id',user.id).order('created_at',{ascending:false}).limit(20),
+   client.from('posts').select('id,content').eq('user_id',user.id).limit(30)
+  ]);
+  if(mr.error)throw mr.error;if(fr.error)throw fr.error;if(pr.error)throw pr.error;
+  const posts=pr.data||[],postIds=posts.map(p=>p.id),items=[];
+  const actorIds=new Set();
+  (mr.data||[]).forEach(x=>{actorIds.add(x.user_id);items.push({kind:'message',actor:x.user_id,text:'បានផ្ញើសារថ្មី៖ '+String(x.body||'').slice(0,90),created_at:x.created_at})});
+  (fr.data||[]).forEach(x=>{actorIds.add(x.follower_id);items.push({kind:'follow',actor:x.follower_id,text:'បាន Follow អ្នក',created_at:x.created_at})});
+  if(postIds.length){
+   const [cr,lr]=await Promise.all([
+    client.from('post_comments').select('user_id,post_id,content,created_at').in('post_id',postIds).neq('user_id',user.id).order('created_at',{ascending:false}).limit(20),
+    client.from('post_likes').select('user_id,post_id').in('post_id',postIds).neq('user_id',user.id).limit(30)
+   ]);
+   if(!cr.error)(cr.data||[]).forEach(x=>{actorIds.add(x.user_id);items.push({kind:'comment',actor:x.user_id,text:'បាន Comment៖ '+String(x.content||'').slice(0,80),created_at:x.created_at})});
+   if(!lr.error)(lr.data||[]).forEach(x=>{actorIds.add(x.user_id);items.push({kind:'like',actor:x.user_id,text:'បាន Like Post របស់អ្នក',created_at:new Date().toISOString()})});
+  }
+  let names={};if(actorIds.size){const {data}=await client.from('profiles').select('id,display_name,avatar_url').in('id',[...actorIds]);(data||[]).forEach(p=>names[p.id]=p)}
+  items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  const seen=notificationSeenAt();setNotificationBadge(items.filter(x=>new Date(x.created_at||0).getTime()>seen).length);
+  box.innerHTML=items.length?items.slice(0,50).map(x=>{const p=names[x.actor]||{},name=escapePostHtml(p.display_name||'មិត្តភក្តិ'),icon=x.kind==='message'?'💬':x.kind==='follow'?'👤':x.kind==='comment'?'📝':'❤️';return '<article class="notification-item"><div class="notification-icon">'+icon+'</div><div class="notification-copy"><b>'+name+'</b><span>'+escapePostHtml(x.text)+'</span><small>'+new Date(x.created_at||Date.now()).toLocaleString()+'</small></div></article>'}).join(''):'<div class="notification-empty">🔔<b>មិនទាន់មាន Notification ថ្មីទេ</b><small>ពេលមានសារ Follow Like ឬ Comment ថ្មី វានឹងបង្ហាញនៅទីនេះ។</small></div>';
+ }catch(e){box.innerHTML='<p class="hint">ទាញ Notification មិនបាន៖ '+escapePostHtml(e.message||String(e))+'</p>'}
+}
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));$('nameField').classList.toggle('hidden',m!=='signup');$('avatarField').classList.toggle('hidden',m!=='signup');$('authSubmit').textContent=m==='login'?'ចូលគណនី':'បង្កើតគណនី'}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 async function ensureProfile(){let name=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';await client.from('profiles').upsert({id:user.id,display_name:name},{onConflict:'id',ignoreDuplicates:true});await loadCoinBalance();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}
