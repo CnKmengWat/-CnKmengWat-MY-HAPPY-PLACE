@@ -429,7 +429,12 @@ const filterOverlay=$('friendFilterOverlay');
 function notificationSeenAt(){try{return Number(localStorage.getItem('nan_party_notifications_seen')||0)}catch(e){return 0}}
 function setNotificationBadge(count){const b=$('notificationBadge');if(!b)return;b.textContent=count>99?'99+':String(count);b.classList.toggle('hidden',!count)}
 function openNotifications(){if(!user){page('auth');toast('សូម Login ដើម្បីមើល Notification');return}try{localStorage.setItem('nan_party_notifications_seen',String(Date.now()))}catch(e){}setNotificationBadge(0);$('notificationOverlay').classList.remove('hidden');loadNotifications()}
-$('bell').onclick=openNotifications;
+$('bell').onclick=()=>page('meetbell');
+document.querySelectorAll('[data-gender]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-gender]').forEach(x=>x.classList.toggle('selected',x===b));}));
+function updateMeetAge(){const lo=Number($('meetAgeMin')?.value||21),hi=Number($('meetAgeMax')?.value||40);if($('meetAgeLabel'))$('meetAgeLabel').textContent='('+Math.min(lo,hi)+' - '+Math.max(lo,hi)+'+)';}
+$('meetAgeMin')?.addEventListener('input',updateMeetAge);$('meetAgeMax')?.addEventListener('input',updateMeetAge);
+$('meetAgeConfirm')?.addEventListener('click',()=>toast('បានរក្សាទុកចំណង់ចំណូលចិត្តអាយុ។'));
+$('meetBellLocation')?.addEventListener('click',()=>toast('សូមអនុញ្ញាត Location ក្នុង Browser Settings។'));
 $('notificationClose').onclick=()=>$('notificationOverlay').classList.add('hidden');
 $('notificationOverlay').addEventListener('click',e=>{if(e.target===$('notificationOverlay'))$('notificationOverlay').classList.add('hidden')});
 $('notificationRefresh').onclick=loadNotifications;
