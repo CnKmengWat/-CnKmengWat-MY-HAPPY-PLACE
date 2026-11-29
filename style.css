@@ -873,3 +873,29 @@ body{
 /* Level 1 and Level 2 each show ten seats */
 #voicePanel .voice-people{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:620px!important;gap:8px 6px!important}
 @media(max-width:370px){#voicePanel .voice-people{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px 3px!important}}
+
+
+/* NAN PARTY settings sheet */
+.settings-overlay{position:fixed;inset:0;z-index:100100;background:rgba(7,5,12,.78);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.settings-overlay.hidden{display:none!important}
+.settings-sheet{width:100%;max-width:560px;max-height:92dvh;overflow:auto;padding:20px 17px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:linear-gradient(160deg,#261936,#130e1e 60%,#100c18);color:#fff;border:1px solid rgba(214,176,255,.18);box-shadow:0 -15px 55px rgba(0,0,0,.4)}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.settings-head small{color:#d69bff;font-size:9px;letter-spacing:2px;font-weight:900}
+.settings-head h2{margin:4px 0 0;font-size:21px}
+.settings-close{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff24;background:#ffffff10;color:white;font-size:25px}
+.settings-account{display:flex;align-items:center;gap:12px;padding:12px;border-radius:17px;background:#ffffff0b;margin-bottom:15px}
+.settings-account-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#985bd1,#d56aa8);font-weight:900}
+.settings-account-avatar img{width:100%;height:100%;object-fit:cover}
+.settings-account b,.settings-account small,.settings-row b,.settings-row small{display:block}
+.settings-account small,.settings-row small{font-size:10px;color:#b9a8ca;margin-top:3px}
+.settings-group{padding:12px 13px;margin:10px 0;border:1px solid #d9b7f31c;border-radius:17px;background:#ffffff06}
+.settings-group h3{margin:0 0 10px;font-size:12px;color:#e4c4ff}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:43px}
+.settings-row input{width:20px;height:20px;accent-color:#bd72ed;flex:none}
+.settings-action{border:0;border-radius:18px;padding:8px 15px;background:linear-gradient(135deg,#985bd1,#d56aa8);color:white;font-weight:800}
+.settings-tag{font-size:10px;color:#d8b9f4;border:1px solid #d8b9f433;padding:5px 9px;border-radius:15px}
+.settings-done{width:100%;margin-top:8px}
+body.settings-light-mode .settings-sheet{background:linear-gradient(160deg,#fff,#f3eafa);color:#332342}
+body.settings-light-mode .settings-group{background:#fff;border-color:#d9c7e8}
+body.settings-light-mode .settings-row small,body.settings-light-mode .settings-account small{color:#796889}
+body.settings-light-mode .settings-account{background:#f2eafa}
