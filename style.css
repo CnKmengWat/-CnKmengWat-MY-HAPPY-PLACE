@@ -1038,10 +1038,35 @@ body.settings-light-mode .settings-account{background:#f2eafa}
   #voicePanel .voice-chat-inline{min-height:38px!important}
 }
 
-/* Compact in-room Party chat composer beside the voice controls */
-#voicePanel .voice-chat-inline-wrap{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;width:100%;align-self:center}
-#voicePanel .voice-chat-inline-wrap .voice-chat-inline{height:30px!important;min-height:24px!important;max-height:30px!important;overflow:auto;gap:2px}
-#voicePanel .voice-chat-inline-wrap .voice-chat-line{font-size:9px;line-height:1.2;gap:4px;overflow-wrap:anywhere}
-#voicePanel .voice-chat-inline-form{display:flex;align-items:center;gap:3px;margin:0!important;min-width:0;width:100%}
-#voicePanel .voice-chat-inline-form input{flex:1;min-width:0;width:0;padding:5px 8px;font-size:9px;border-radius:12px}
-#voicePanel .voice-chat-inline-form button{flex:none;padding:4px 8px;font-size:10px;border-radius:12px}
+/* Tiny Party chat aligned horizontally with the sound control */
+#voicePanel .voice-chat-inline-wrap{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:stretch!important;gap:4px!important;min-width:0!important;width:100%!important;
+ height:42px!important;align-self:center!important;overflow:hidden!important
+}
+#voicePanel .voice-chat-inline-wrap .voice-chat-inline{
+ flex:1 1 0!important;width:0!important;height:38px!important;min-height:0!important;
+ max-height:38px!important;overflow:auto!important;margin:0!important;gap:2px!important
+}
+#voicePanel .voice-chat-inline-wrap .voice-chat-line{
+ font-size:8px!important;line-height:1.1!important;gap:3px!important;overflow-wrap:anywhere
+}
+#voicePanel .voice-chat-inline-form{
+ display:flex!important;align-items:center!important;gap:2px!important;margin:0!important;
+ flex:0 0 88px!important;width:88px!important;min-width:0!important
+}
+#voicePanel .voice-chat-inline-form input{
+ box-sizing:border-box!important;flex:1 1 0!important;width:0!important;min-width:0!important;
+ height:28px!important;padding:3px 6px!important;font-size:8px!important;border-radius:10px!important
+}
+#voicePanel .voice-chat-inline-form button{
+ flex:0 0 22px!important;width:22px!important;height:28px!important;padding:0!important;
+ display:grid!important;place-items:center!important;font-size:10px!important;border-radius:9px!important
+}
+@media(max-width:360px){
+ #voicePanel .voice-chat-inline-wrap{gap:3px!important;height:38px!important}
+ #voicePanel .voice-chat-inline-wrap .voice-chat-inline{height:34px!important;max-height:34px!important}
+ #voicePanel .voice-chat-inline-form{flex-basis:76px!important;width:76px!important}
+ #voicePanel .voice-chat-inline-form input{height:26px!important;font-size:7px!important;padding:3px 4px!important}
+ #voicePanel .voice-chat-inline-form button{height:26px!important;flex-basis:20px!important;width:20px!important}
+}
