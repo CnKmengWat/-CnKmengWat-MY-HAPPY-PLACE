@@ -240,11 +240,11 @@ function renderPostCards(items,followingIds=[]){
   return '<article class="post" id="post-'+escapePostHtml(p.id)+'"><div class="post-head"><div class="face">'+avatar+'</div><div class="post-author"><b>'+escapePostHtml(name)+'</b><small>'+new Date(p.created_at).toLocaleString()+'</small></div>'+followButton+deleteButton+'</div><p class="post-copy">'+escapePostHtml(p.content||'')+'</p>'+image+'<div class="post-actions"><button type="button" data-like-post="'+escapePostHtml(p.id)+'" class="'+(liked?'liked':'')+'">'+(liked?'♥':'♡')+' Like · '+likes.length+'</button><button type="button" data-share-post="'+escapePostHtml(p.id)+'">↗ Share</button></div><section class="post-comments"><div class="post-comments-title">Comment · '+(p.comments||[]).length+'</div>'+(comments||'<p class="post-no-comments">មិនទាន់មាន Comment ទេ</p>')+commentForm+'</section></article>';
  }).join('');
 }
-async function loadDatabaseFeed(tab='For You',containerId='discoverFeed'){
+async function loadDatabaseFeed(tab='For You',containerId='discoverFeed',onlyUserId=null){
  const box=$(containerId);if(!box)return;
  if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល និងបង្ហោះ Post ពិត។</p>';return}
  box.innerHTML='<p class="hint">កំពុងទាញ Post ពី Database...</p>';
- let {data,error}=await client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
+ let postQuery=client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);\n if(onlyUserId)postQuery=postQuery.eq('user_id',onlyUserId);\n let {data,error}=await postQuery;
  if(error){box.innerHTML='<p class="hint">ទាញ Post មិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
  const postUserIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))],postIds=(data||[]).map(p=>p.id);
  let profileMap={};
@@ -274,13 +274,13 @@ async function loadDatabaseFeed(tab='For You',containerId='discoverFeed'){
  if(tab==='Hot')items=[...items].sort((a,b)=>(b.post_likes?.length||0)-(a.post_likes?.length||0)||new Date(b.created_at)-new Date(a.created_at));
  else items=[...items].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  if(tab==='Following'&&!items.length)box.innerHTML='<p class="hint">មិនទាន់មាន Post ពីមិត្តដែលអ្នក Follow ទេ។ ចុច Follow លើ Post របស់អ្នកដទៃជាមុន។</p>';
- else if(!items.length)box.innerHTML='<p class="hint">មិនទាន់មាន Post ទេ។ ចុច ＋ ដើម្បីបង្ហោះ Post ដំបូង។</p>';
+ else if(!items.length)box.innerHTML=onlyUserId?'<div class="lit-empty-post">📷<b>មិនទាន់មាន Post ទេ</b><small>ចែករំលែក Moments របស់អ្នកនៅទីនេះ</small></div>':'<p class="hint">មិនទាន់មាន Post ទេ។ ចុច ＋ ដើម្បីបង្ហោះ Post ដំបូង។</p>';
  else box.innerHTML=renderPostCards(items,followingIds);
 }
-async function refreshFeeds(){
+async function loadProfilePosts(){\n if(!user){const box=$('profilePosts');if(box)box.innerHTML='<div class="lit-empty-post">📷<b>មិនទាន់មាន Post ទេ</b><small>ចូលគណនីដើម្បីមើល Moments របស់អ្នក</small></div>';return}\n await loadDatabaseFeed('Recent','profilePosts',user.id);\n}\nasync function refreshFeeds(){
  const discoverTab=document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You';
  const feedTab=document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following';
- await Promise.all([loadDatabaseFeed(discoverTab,'discoverFeed'),loadDatabaseFeed(feedTab,'feedList')]);
+ await Promise.all([loadDatabaseFeed(discoverTab,'discoverFeed'),loadDatabaseFeed(feedTab,'feedList'),loadProfilePosts()]);
 }
 function openPostComposer(prefix='post'){
  if(!user){page('auth');toast('សូម Login មុនបង្ហោះ Post');return}
@@ -355,7 +355,7 @@ async function handleFeedCommentSubmit(event){
 $('discoverFeed').addEventListener('click',handleFeedAction);
 $('discoverFeed').addEventListener('submit',handleFeedCommentSubmit);
 $('feedList').addEventListener('click',handleFeedAction);
-$('feedList').addEventListener('submit',handleFeedCommentSubmit);
+$('feedList').addEventListener('submit',handleFeedCommentSubmit);\n$('profilePosts').addEventListener('click',handleFeedAction);\n$('profilePosts').addEventListener('submit',handleFeedCommentSubmit);
 document.querySelectorAll('[data-discover-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-discover-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.discoverTab,'discoverFeed')}));
 document.querySelectorAll('[data-feed-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-feed-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.feedTab,'feedList')}));
 $('createPost').onclick=()=>openPostComposer('post');
@@ -415,7 +415,7 @@ async function loadNotifications(){
 }
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));$('nameField').classList.toggle('hidden',m!=='signup');$('avatarField').classList.toggle('hidden',m!=='signup');$('authSubmit').textContent=m==='login'?'ចូលគណនី':'បង្កើតគណនី'}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-async function ensureProfile(){let name=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';await client.from('profiles').upsert({id:user.id,display_name:name},{onConflict:'id',ignoreDuplicates:true});await loadCoinBalance();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}
+async function ensureProfile(){let name=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';await client.from('profiles').upsert({id:user.id,display_name:name},{onConflict:'id',ignoreDuplicates:true});await loadCoinBalance();await loadProfilePosts();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}
 function updateProfile(){let n=user?.user_metadata?.display_name||user?.email?.split('@')[0]||'NAN Friend';$('profileName').textContent=n;$('profileEmail').textContent=user?.email||'';let avatar=user?.user_metadata?.avatar_url;$('profileAvatar').innerHTML=avatar?'<img src="'+avatar+'" alt="Profile">':n.slice(0,1).toUpperCase();let cover=user?.user_metadata?.cover_url;const coverEl=document.querySelector('.profile-cover');if(coverEl){coverEl.style.backgroundImage=cover?'linear-gradient(135deg,rgba(28,15,43,.25),rgba(17,18,40,.42)),url('+JSON.stringify(cover)+')':'linear-gradient(135deg,#56326b,#262e55)';coverEl.style.backgroundSize='cover';coverEl.style.backgroundPosition='center'}$('loginTop').textContent=user?'គណនី':'ចូលគណនី';if(user)loadCoinBalance();else{coinBalance=0;if($('profileCoinBalance'))$('profileCoinBalance').textContent='💎 0 កាក់'}}
 $('loginTop').onclick=()=>page(user?'profile':'auth');
 async function uploadProfileCover(file){if(!client||!file)return null;if(!file.type.startsWith('image/'))throw new Error('សូមជ្រើសរើសរូបភាព Background');if(file.size>5*1024*1024)throw new Error('រូបភាព Background ត្រូវតូចជាង 5MB');const {data:authData,error:authError}=await client.auth.getUser();const authUser=authData?.user;if(authError||!authUser)throw new Error('សូម Login ម្តងទៀត');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=authUser.id+'/cover-'+Date.now()+'.'+ext;const {error}=await client.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;const {data}=client.storage.from('avatars').getPublicUrl(path);const cover_url=data.publicUrl;const {data:updated,error:updateError}=await client.auth.updateUser({data:{cover_url}});if(updateError)throw updateError;user={...authUser,user_metadata:{...authUser.user_metadata,...updated.user.user_metadata,cover_url}};updateProfile();return cover_url}
