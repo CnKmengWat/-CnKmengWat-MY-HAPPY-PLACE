@@ -299,9 +299,15 @@ async function loadDatabaseFeed(tab='For You',containerId='discoverFeed',onlyUse
  const f=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
  if(!f.error)followingIds=(f.data||[]).map(x=>x.following_id);
  let items=data||[];
- if(tab==='Following')items=items.filter(p=>followingIds.includes(p.user_id));
- if(tab==='Hot')items=[...items].sort((a,b)=>(b.post_likes?.length||0)-(a.post_likes?.length||0)||new Date(b.created_at)-new Date(a.created_at));
- else items=[...items].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if(tab==='Following'){
+  items=items.filter(p=>followingIds.includes(p.user_id)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ }else if(tab==='Latest'){
+  items=items.filter(p=>!followingIds.includes(p.user_id));
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+ }else{
+  items=[...items];
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+ }
  if(tab==='Following'&&!items.length)box.innerHTML='<p class="hint">មិនទាន់មាន Post ពីមិត្តដែលអ្នក Follow ទេ។ ចុច Follow លើ Post របស់អ្នកដទៃជាមុន។</p>';
  else if(!items.length)box.innerHTML=onlyUserId?'<div class="lit-empty-post">📷<b>មិនទាន់មាន Post ទេ</b><small>ចែករំលែក Moments របស់អ្នកនៅទីនេះ</small></div>':'<p class="hint">មិនទាន់មាន Post ទេ។ ចុច ＋ ដើម្បីបង្ហោះ Post ដំបូង។</p>';
  else box.innerHTML=renderPostCards(items,followingIds);
