@@ -54,7 +54,19 @@ async function joinVoiceRoom(roomId,title){
 }
 async function leaveVoiceRoom(){if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
 function bindRoomJoins(){document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើត ឬជ្រើសរើសបន្ទប់សាធារណៈក្នុងបញ្ជីខាងក្រោម'));document.querySelectorAll('[data-room-id]').forEach(b=>b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}const {error}=await client.from('room_members').upsert({room_id:b.dataset.roomId,user_id:user.id},{onConflict:'room_id,user_id'});if(error){toast('ចូលបន្ទប់មិនបាន៖ '+error.message);return}const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';await joinVoiceRoom(b.dataset.roomId,title)})}
-function renderPosts(){let html=posts.map(p=>`<article class="post"><div class="post-head"><div class="face">${p[0]}</div><div><b>${p[1]}</b><small>${p[2]}</small></div></div><p>${p[3]}</p><div class="post-art">${p[4]}</div><div class="post-actions"><span>♡ Like</span><span>▢ Comment</span><span>↗ Share</span></div></article>`).join('');$('feedList').innerHTML=html;$('discoverFeed').innerHTML=html}
+function renderPostCards(items){return items.map(p=>`<article class="post"><div class="post-head"><div class="face">${p[0]}</div><div><b>${p[1]}</b><small>${p[2]}</small></div></div><p>${p[3]}</p><div class="post-art">${p[4]}</div><div class="post-actions"><span>♡ Like</span><span>▢ Comment</span><span>↗ Share</span></div></article>`).join('')}
+function renderDiscover(tab='For You'){
+ const sorted=[...posts];
+ let items=sorted;
+ if(tab==='Following') items=sorted.filter(p=>p[1]==='neth');
+ if(tab==='Hot') items=[...sorted].reverse();
+ if(tab==='New') items=[...sorted].reverse();
+ if(tab==='Recent') items=[...sorted].reverse();
+ document.querySelectorAll('[data-discover-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.discoverTab===tab));
+ $('discoverFeed').innerHTML=items.length?renderPostCards(items):'<p class="hint">មិនទាន់មាន Post ពីមិត្តដែលអ្នក Follow ទេ។</p>';
+}
+function renderPosts(){const html=renderPostCards(posts);$('feedList').innerHTML=html;renderDiscover('For You')}
+document.querySelectorAll('[data-discover-tab]').forEach(b=>b.addEventListener('click',()=>renderDiscover(b.dataset.discoverTab)));
 renderPeople();renderRooms();renderPosts();
 document.querySelectorAll('#feedTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#feedTabs button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')});
 $('createPost').onclick=()=>toast('មុខងារបង្ហោះ Post នឹងភ្ជាប់ Database ជំហានបន្ទាប់');
