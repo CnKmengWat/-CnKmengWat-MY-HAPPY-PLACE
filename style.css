@@ -612,3 +612,20 @@ body{
 #voicePanel .voice-chat-form input{border:0!important;background:transparent!important;padding:8px 10px!important;outline:none!important}
 #voicePanel .voice-chat-form button{min-width:56px!important;border-radius:20px!important;background:linear-gradient(135deg,#a65de0,#df69b3)!important;font-weight:800!important}
 @media(max-width:380px){#voicePanel .voice-chat-messages{height:220px!important}#voicePanel .voice-chat-copy{max-width:84%!important}}
+
+
+/* User requested fixed, non-animated Party seats */
+#voicePanel .voice-person,
+#voicePanel .voice-person *,
+#voicePanel .voice-person.occupied .voice-person-avatar,
+#voicePanel .voice-person.occupied.speaking .voice-person-avatar{
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+  will-change:auto!important;
+}
+#voicePanel .voice-person.speaking,
+#voicePanel .voice-person.occupied.speaking{
+  animation:none!important;
+  transform:none!important;
+}
