@@ -79,13 +79,14 @@ async function updateVoicePeople(){
  }
  if(!liveRoom)return;
  const visiblePeople=people.slice(0,20);
- const speakingIds=new Set((liveRoom.activeSpeakers||[]).map(p=>p.identity));
+ const speakerLevels=new Map((liveRoom.activeSpeakers||[]).map(p=>[p.identity,Math.max(0,Math.min(1,Number(p.audioLevel)||0))]));
  const occupied=visiblePeople.map(p=>{
   const profile=voiceProfileCache[p.id]||{};
   const name=profile.display_name||(p.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');
   const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());
-  const speaking=speakingIds.has(p.id);
-  return '<div class="voice-person occupied'+(speaking?' speaking':'')+'"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(speaking?'🔊 កំពុងនិយាយ':(p.local?'អ្នក':'សមាជិក'))+'</small></div>';
+  const speaking=speakerLevels.has(p.id);
+  const level=speakerLevels.get(p.id)||0;
+  return '<div class="voice-person occupied'+(speaking?' speaking':'')+'" style="--voice-level:'+level.toFixed(2)+'"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(speaking?'🔊 កំពុងនិយាយ':(p.local?'អ្នក':'សមាជិក'))+'</small></div>';
  });
  const emptySeats=Array.from({length:Math.max(0,20-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><span class="empty-seat-icon">🪑</span><b>កៅអី '+(visiblePeople.length+i+1)+'</b><small>ទំនេរ</small></div>');
  $('voicePeople').innerHTML=occupied.concat(emptySeats).join('');
