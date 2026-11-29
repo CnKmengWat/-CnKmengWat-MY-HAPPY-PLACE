@@ -34,11 +34,12 @@ async function loadRooms(){
  $('allRooms').innerHTML=rooms.map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
  bindRoomJoins();
 }
-let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,coinBalance=0;
+let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,coinBalance=0,currentVoiceRoomLevel=1;
+function voiceSeatLimit(level=currentVoiceRoomLevel){return Math.max(5,Math.min(50,Number(level)||1)*5)}
 function ensureVoicePanel(){
  if($('voicePanel'))return;
  const panel=document.createElement('div');panel.id='voicePanel';panel.className='voice-panel hidden';panel.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:99999;background:#100d18;display:none;place-items:stretch;padding:0;box-sizing:border-box;overflow:hidden;';
- panel.innerHTML='<div class="voice-card"><div class="voice-head"><div><small>NAN PARTY VOICE</small><h2 id="voiceRoomTitle">Voice Room</h2></div><button id="voiceClose" class="voice-close" aria-label="Close">×</button></div><p id="voiceStatus" class="voice-status">កំពុងភ្ជាប់...</p><div id="voicePeople" class="voice-people"></div><section class="voice-party-tools"><div class="voice-tool-row"><button id="voiceMute" class="voice-mini-btn">🎤 បិទ Mic</button><button id="voiceSound" class="voice-mini-btn">🔊 បិទសំឡេង</button><button id="voiceLeave" class="voice-mini-btn voice-leave">ចាកចេញ</button></div><section class="voice-chat voice-chat-only"><div class="voice-section-title">💬 Chat ក្នុង Party</div><div id="voiceChatMessages" class="voice-chat-messages"></div><form id="voiceChatForm" class="voice-chat-form"><input id="voiceChatInput" maxlength="300" autocomplete="off" placeholder="សរសេរសារ..."><button type="submit">ផ្ញើ</button></form></section></section><div id="voiceAudio" class="voice-audio"></div></div>';
+ panel.innerHTML='<div class="voice-card"><div class="voice-head"><div><small>NAN PARTY VOICE</small><h2 id="voiceRoomTitle">Voice Room</h2></div><button id="voiceClose" class="voice-close" aria-label="Close">×</button></div><p id="voiceStatus" class="voice-status">កំពុងភ្ជាប់...</p><div id="voiceSeatLevel" class="voice-seat-level">ROOM LEVEL 1 · 5 កៅអី</div><div id="voicePeople" class="voice-people"></div><section class="voice-party-tools"><div class="voice-tool-row"><button id="voiceMute" class="voice-mini-btn">🎤 បិទ Mic</button><button id="voiceSound" class="voice-mini-btn">🔊 បិទសំឡេង</button><button id="voiceLeave" class="voice-mini-btn voice-leave">ចាកចេញ</button></div><section class="voice-chat voice-chat-only"><div class="voice-section-title">💬 Chat ក្នុង Party</div><div id="voiceChatMessages" class="voice-chat-messages"></div><form id="voiceChatForm" class="voice-chat-form"><input id="voiceChatInput" maxlength="300" autocomplete="off" placeholder="សរសេរសារ..."><button type="submit">ផ្ញើ</button></form></section></section><div id="voiceAudio" class="voice-audio"></div></div>';
  const card=panel.querySelector('.voice-card');if(card)card.style.cssText='width:100%;height:100%;max-height:none;min-height:100%;overflow:auto;box-sizing:border-box;background:linear-gradient(160deg,#21172f,#100d18 55%,#21172f);color:#fff;border:0;border-radius:0;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start;';
  document.body.appendChild(panel);
  $('voiceClose').onclick=leaveVoiceRoom;$('voiceLeave').onclick=leaveVoiceRoom;
@@ -78,7 +79,8 @@ async function updateVoicePeople(){
   missing.forEach(id=>{if(!voiceProfileCache[id])voiceProfileCache[id]={display_name:'NAN Friend',avatar_url:null}});
  }
  if(!liveRoom)return;
- const visiblePeople=people.slice(0,20);
+ const seatLimit=voiceSeatLimit();
+ const visiblePeople=people.slice(0,seatLimit);
  const speakerLevels=new Map((liveRoom.activeSpeakers||[]).map(p=>[p.identity,Math.max(0,Math.min(1,Number(p.audioLevel)||0))]));
  const occupied=visiblePeople.map(p=>{
   const profile=voiceProfileCache[p.id]||{};
@@ -88,12 +90,13 @@ async function updateVoicePeople(){
   const level=speakerLevels.get(p.id)||0;
   return '<div class="voice-person occupied'+(speaking?' speaking':'')+'" data-voice-user="'+escapeVoiceText(p.id)+'"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(p.local?'អ្នក':'សមាជិក')+'</small></div>';
  });
- const emptySeats=Array.from({length:Math.max(0,20-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><span class="empty-seat-icon">🪑</span><b>កៅអី '+(visiblePeople.length+i+1)+'</b><small>ទំនេរ</small></div>');
+ const emptySeats=Array.from({length:Math.max(0,seatLimit-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><span class="empty-seat-icon">🪑</span><b>កៅអី '+(visiblePeople.length+i+1)+'</b><small>ទំនេរ</small></div>');
+ if($('voiceSeatLevel'))$('voiceSeatLevel').textContent='ROOM LEVEL '+currentVoiceRoomLevel+' · '+seatLimit+' កៅអី';
  $('voicePeople').innerHTML=occupied.concat(emptySeats).join('');
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title){
- currentVoiceRoomId=String(roomId);
+ currentVoiceRoomId=String(roomId);currentVoiceRoomLevel=1;
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
  ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';$('voiceStatus').textContent='កំពុងស្នើសុំ Token...';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
   const {data:sessionData}=await client.auth.getSession();const accessToken=sessionData.session?.access_token;
