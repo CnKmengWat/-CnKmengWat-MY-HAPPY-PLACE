@@ -1227,3 +1227,6 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 .side-menu-overlay.hidden{display:none!important}
 .side-menu{width:min(300px,84vw);max-width:300px;height:100%;overflow-y:auto;}
 .side-menu-item{min-height:52px;cursor:pointer}
+
+/* Raise the Profile section slightly so the circular avatar is comfortably visible */
+#profile.page{padding-top:8px}
