@@ -1517,3 +1517,9 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 
 /* Party Chat: keep the room feed clean */
 body.partychat-mode .top .brand,body.partychat-mode .top .top-actions{display:none!important}
+
+/* Center PARTY CHAT title beside the hamburger on the Party Chat page */
+.partychat-header-title{display:none}
+body.partychat-mode .top{position:relative}
+body.partychat-mode .partychat-header-title{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:#fff;font-size:16px;font-weight:900;letter-spacing:1.2px;white-space:nowrap;pointer-events:none}
+body.partychat-mode .top .menu-open{position:relative;z-index:2}
