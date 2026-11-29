@@ -899,3 +899,8 @@ body.settings-light-mode .settings-sheet{background:linear-gradient(160deg,#fff,
 body.settings-light-mode .settings-group{background:#fff;border-color:#d9c7e8}
 body.settings-light-mode .settings-row small,body.settings-light-mode .settings-account small{color:#796889}
 body.settings-light-mode .settings-account{background:#f2eafa}
+
+/* Profile cover image control */
+.profile-cover{background-size:cover;background-position:center;transition:background-image .2s ease}
+.profile-actions #editProfileCover{background:rgba(18,12,28,.62);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);font-size:10px;font-weight:800}
+.profile-avatar{border-radius:50%;overflow:hidden}
