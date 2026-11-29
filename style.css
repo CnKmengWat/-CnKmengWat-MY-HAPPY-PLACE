@@ -1529,3 +1529,8 @@ body.partychat-mode .top .menu-open{position:relative;z-index:2}
 
 /* Keep only the hamburger in the top bar while viewing Chat */
 body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none!important}
+
+/* Center CHAT beside the hamburger's header row on the Chat page */
+.chat-header-title{display:none}
+body.messages-mode .top{position:relative}
+body.messages-mode .chat-header-title{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:#fff;font-size:16px;font-weight:900;letter-spacing:1.2px;white-space:nowrap;pointer-events:none}
