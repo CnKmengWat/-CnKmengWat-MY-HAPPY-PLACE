@@ -1659,3 +1659,24 @@ body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none
   left:-7px !important;
   transform:none !important;
 }
+
+
+/* Hamburger aligned at the left of Following / For You / Hot tabs */
+#feedTabs{
+ display:flex;
+ align-items:center;
+ gap:clamp(12px,3.5vw,20px);
+}
+#feedTabs .menu-open{
+ order:-1;
+ flex:0 0 32px!important;
+ width:32px!important;
+ min-width:32px!important;
+ height:32px!important;
+ margin-right:0;
+ border-radius:9px;
+ font-size:18px;
+}
+#feedTabs button[data-feed-tab]{
+ flex:0 0 auto;
+}
