@@ -294,3 +294,18 @@ body{
 @media(min-width:520px){
   #voicePanel .voice-people{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:760px;margin:12px auto!important;width:100%}
 }
+
+
+/* Round seat circles around every member, never square tiles */
+#voicePanel .voice-person{
+  width:100%!important;aspect-ratio:1/1!important;box-sizing:border-box!important;
+  border-radius:50%!important;border:1px solid rgba(196,156,255,.24)!important;
+  background:radial-gradient(circle,rgba(91,65,125,.34),rgba(42,32,60,.12) 72%,transparent 73%)!important;
+}
+#voicePanel .voice-person.empty-seat{
+  border:1px dashed rgba(196,156,255,.3)!important;background:rgba(255,255,255,.018)!important;
+}
+#voicePanel .voice-person.speaking{
+  border-color:rgba(57,229,140,.55)!important;
+  background:radial-gradient(circle,rgba(57,229,140,.13),rgba(42,32,60,.1) 72%,transparent 73%)!important;
+}
