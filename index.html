@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="phone">
-<header class="top"><div class="brand"><img class="logo" src="assets/nan-party-play-store-icon.svg" alt="NAN PARTY Logo"><b>NAN PARTY</b></div><div class="top-actions"><button id="bell" aria-label="notifications">♧</button><button id="loginTop">ចូលគណនី</button></div></header>
+<header class="top"><button id="menuOpen" class="menu-open" aria-label="បើកម៉ឺនុយ">☰</button><div class="brand"><img class="logo" src="assets/nan-party-play-store-icon.svg" alt="NAN PARTY Logo"><b>NAN PARTY</b></div><div class="top-actions"><button id="bell" aria-label="notifications">♧</button><button id="loginTop">ចូលគណនី</button></div></header>
 <main>
 <section id="home" class="page active">
 <div class="page-title"><div><small>សួស្តី មិត្តភក្តិ 💜</small><h1>Audio Party Rooms 🎙️</h1></div><button class="round" id="filterBtn">☷</button></div>
@@ -18,7 +18,7 @@
 <button class="mode-card" data-page="match"><span class="emoji violet">✦</span><b>Party Match</b><small>▮ 14325 Playing</small></button>
 </div>
 <button class="world-card" data-page="match"><span class="planet">🪐</span><span><b>Worldwide Match ›</b><small>Meet worldwide friends online</small></span><em>Domestic ↔</em></button>
-<div class="section-row"><h2>មិត្តភក្តិ Online</h2><button class="text-btn" data-page="friendsPage">➕ Add Friends</button></div>
+<div class="section-row"><h2>មិត្តភក្តិ Online</h2></div>
 <div class="people" id="people"></div>
 <div class="section-row"><h2>បន្ទប់កំពុងពេញនិយម</h2><button class="text-btn" data-page="rooms">ទាំងអស់ ›</button></div>
 <div id="roomCards" class="room-list"></div>
@@ -104,7 +104,7 @@
 <button class="nav" data-nav="messagesPage"><span>▢</span><small>Chat</small></button>
 <button class="nav" data-nav="profile"><span>☺</span><small>Profile</small></button>
 </nav>
-<div id="settingsOverlay" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<div id="sideMenu" class="side-menu-overlay hidden"><aside class="side-menu" role="dialog" aria-modal="true" aria-label="ម៉ឺនុយ NAN PARTY"><div class="side-menu-head"><b>NAN PARTY</b><button id="menuClose" aria-label="បិទ">×</button></div><button class="side-menu-item" data-menu-page="friendsPage">➕ Add Friends <span>›</span></button></aside></div>\n<div id="settingsOverlay" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
  <div class="settings-sheet">
   <div class="settings-head"><div><small>NAN PARTY</small><h2 id="settingsTitle">⚙ ការកំណត់</h2></div><button id="settingsClose" class="settings-close" aria-label="Close">×</button></div>
   <div class="settings-account"><div class="settings-account-avatar" id="settingsAvatar">N</div><div><b id="settingsName">NAN Friend</b><small id="settingsEmail">គណនី NAN PARTY</small></div></div>
