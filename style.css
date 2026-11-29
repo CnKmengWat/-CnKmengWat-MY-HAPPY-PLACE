@@ -1475,3 +1475,18 @@ body.settings-light-mode .settings-account{background:#f2eafa}
  #voicePanel .voice-person.empty-seat .empty-seat-icon{width:42px!important;height:42px!important;flex-basis:42px!important}
  #voicePanel .voice-person b{font-size:9px!important}
 }
+
+/* Litmatch-like friend discovery filter sheet */
+.friend-filter-overlay{position:fixed;inset:0;z-index:100010;background:#08050ebd;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.friend-filter-overlay.hidden{display:none}
+.friend-filter-sheet{width:min(100%,520px);background:#21182c;color:#fff;border:1px solid #ffffff20;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 42px #0009}
+.friend-filter-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.friend-filter-head small{font-size:10px;letter-spacing:1.4px;color:#c49cff}
+.friend-filter-head h2{font-size:19px;margin:4px 0 0}
+.friend-filter-head>button{width:36px;height:36px;border:0;border-radius:50%;background:#ffffff12;color:#fff;font-size:23px}
+.friend-filter-field{display:grid;gap:8px;margin:14px 0;color:#e8dcef;font-size:12px;font-weight:700}
+.friend-filter-field select,.friend-filter-field input{width:100%;height:44px;border:1px solid #ffffff20;border-radius:13px;background:#30263d;color:#fff;padding:0 12px;font:inherit;font-weight:500;outline:none}
+.friend-filter-field select option{background:#30263d;color:#fff}
+.friend-filter-actions{display:flex;gap:10px;margin-top:22px}
+.friend-filter-actions button{flex:1;min-height:44px;border-radius:14px;border:1px solid #ffffff25;background:#ffffff0d;color:#fff;font-weight:700}
+.friend-filter-actions #friendFilterApply{border:0;background:linear-gradient(100deg,#f36eaa,#9664ee)}
