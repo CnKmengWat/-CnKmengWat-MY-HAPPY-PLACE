@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="phone">
-<header class="top"><button id="menuOpen" class="menu-open" aria-label="បើកម៉ឺនុយ">☰</button><div class="brand"><img class="logo" src="assets/nan-party-play-store-icon.svg" alt="NAN PARTY Logo"><b>NAN PARTY</b></div><div class="top-actions"><button id="bell" aria-label="notifications">♧</button><button id="loginTop">ចូលគណនី</button></div></header>
+<header class="top"><button id="menuOpen" class="menu-open" aria-label="បើកម៉ឺនុយ">☰</button><div class="brand"><img class="logo" src="assets/nan-party-play-store-icon.svg" alt="NAN PARTY Logo"><b>NAN PARTY</b></div><div class="top-actions"><button id="bell" class="notification-bell" aria-label="notifications">🔔<span id="notificationBadge" class="notification-badge hidden">0</span></button><button id="loginTop">ចូលគណនី</button></div></header>
 <main>
 <section id="home" class="page active">
 <div class="page-title"><div><small>សួស្តី មិត្តភក្តិ 💜</small><h1>Audio Party Rooms 🎙️</h1></div><button class="round" id="filterBtn">☷</button></div>
@@ -120,6 +120,11 @@
   <button id="settingsDone" class="primary settings-done">រួចរាល់</button>
  </div>
 </div>
+<div id="notificationOverlay" class="notification-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="notificationTitle">
+ <section class="notification-sheet"><header class="notification-head"><div><small>NAN PARTY</small><h2 id="notificationTitle">🔔 Notification</h2></div><button id="notificationClose" aria-label="បិទ">×</button></header>
+ <div class="notification-toolbar"><span>សកម្មភាពថ្មីៗ</span><button id="notificationRefresh">↻ Refresh</button></div>
+ <div id="notificationList" class="notification-list"><p class="hint">កំពុងទាញ Notification...</p></div>
+ </section></div>
 <div id="toast" class="toast"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script src="config.js"></script><script src="app.js?v=20261129-profile-raised-1"></script>
