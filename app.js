@@ -57,11 +57,13 @@ async function updateVoicePeople(){
  }
  if(!liveRoom)return;
  const visiblePeople=people.slice(0,20);
+ const speakingIds=new Set((liveRoom.activeSpeakers||[]).map(p=>p.identity));
  const occupied=visiblePeople.map(p=>{
   const profile=voiceProfileCache[p.id]||{};
   const name=profile.display_name||(p.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');
   const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());
-  return '<div class="voice-person occupied"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(p.local?'អ្នក':'សមាជិក')+'</small></div>';
+  const speaking=speakingIds.has(p.id);
+  return '<div class="voice-person occupied'+(speaking?' speaking':'')+'"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(speaking?'🔊 កំពុងនិយាយ':(p.local?'អ្នក':'សមាជិក'))+'</small></div>';
  });
  const emptySeats=Array.from({length:Math.max(0,20-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><div class="voice-person-avatar">＋</div><b>កៅអី '+(visiblePeople.length+i+1)+'</b><small>ទំនេរ</small></div>');
  $('voicePeople').innerHTML=occupied.concat(emptySeats).join('');
@@ -79,7 +81,7 @@ async function joinVoiceRoom(roomId,title){
   const {Room,RoomEvent}=liveKitModule;liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;$('voiceAudio').appendChild(audio)}updateVoicePeople()});
   liveRoom.on(RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(el=>el.remove());updateVoicePeople()});
-  liveRoom.on(RoomEvent.ParticipantConnected,updateVoicePeople);liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);
+  liveRoom.on(RoomEvent.ParticipantConnected,updateVoicePeople);liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);liveRoom.on(RoomEvent.ActiveSpeakersChanged,updateVoicePeople);
   liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';});
   $('voiceStatus').textContent='កំពុងភ្ជាប់ទៅបន្ទប់...';
   await liveRoom.connect(data.url,data.token);
