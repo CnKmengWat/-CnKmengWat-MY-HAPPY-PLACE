@@ -946,3 +946,54 @@ body.settings-light-mode .settings-account{background:#f2eafa}
   flex:0 0 auto!important;width:auto!important;min-width:76px!important;
   min-height:36px!important;padding:7px 10px!important;
 }
+
+
+/* NAN PARTY compact bottom controls: round mic/sound + centered inline messages */
+#voicePanel .voice-party-tools{width:100%!important;margin-top:auto!important;padding-top:10px!important}
+#voicePanel .voice-tool-row{
+  display:grid!important;
+  grid-template-columns:44px 44px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  flex-wrap:nowrap!important;
+}
+#voicePanel .voice-mini-btn.voice-round-btn{
+  display:grid!important;place-items:center!important;
+  width:42px!important;min-width:42px!important;max-width:42px!important;
+  height:42px!important;min-height:42px!important;
+  padding:0!important;border-radius:50%!important;
+  font-size:18px!important;line-height:1!important;
+}
+#voicePanel .voice-tool-row #voiceLeave{
+  min-width:64px!important;width:auto!important;
+  min-height:36px!important;padding:7px 10px!important;
+}
+#voicePanel .voice-chat-inline{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:3px!important;min-width:0!important;width:100%!important;
+  max-height:68px!important;min-height:0!important;height:auto!important;
+  margin:0!important;padding:2px 4px!important;overflow-y:auto!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;text-align:center!important;
+}
+#voicePanel .voice-chat-inline .voice-chat-line{
+  display:flex!important;align-items:baseline!important;justify-content:center!important;
+  flex-wrap:wrap!important;gap:4px!important;max-width:100%!important;
+  color:#f1e5ff!important;font-size:10px!important;line-height:1.25!important;
+}
+#voicePanel .voice-chat-inline .voice-chat-name{
+  color:#d9b5ff!important;font-size:9px!important;font-weight:800!important;
+}
+#voicePanel .voice-chat-inline .voice-chat-text{
+  color:#fff!important;font-size:10px!important;overflow-wrap:anywhere!important;
+}
+#voicePanel .voice-chat-inline .voice-chat-line.is-own .voice-chat-name{color:#f0aee0!important}
+@media(max-width:360px){
+  #voicePanel .voice-tool-row{grid-template-columns:40px 40px minmax(0,1fr) auto!important;gap:5px!important}
+  #voicePanel .voice-mini-btn.voice-round-btn{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}
+  #voicePanel .voice-tool-row #voiceLeave{min-width:56px!important;padding:6px 7px!important;font-size:10px!important}
+  #voicePanel .voice-chat-inline .voice-chat-line{font-size:9px!important}
+}
