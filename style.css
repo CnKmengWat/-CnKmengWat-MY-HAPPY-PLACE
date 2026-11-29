@@ -1155,3 +1155,40 @@ body.settings-light-mode .settings-account{background:#f2eafa}
   #voicePanel .voice-chat-inline-form input,
   #voicePanel #voiceChatInput{font-size:12px!important}
 }
+
+
+/* Show sent Party chat messages below the composer instead of hiding the history */
+#voicePanel .voice-tool-row{
+  display:grid!important;
+  grid-template-columns:42px minmax(0,1fr) 42px auto!important;
+  grid-template-rows:38px auto!important;
+  align-items:center!important;
+  column-gap:7px!important;row-gap:5px!important;
+}
+#voicePanel .voice-control-group{display:contents!important}
+#voicePanel #voiceMute{grid-column:1!important;grid-row:1!important}
+#voicePanel #voiceSound{grid-column:3!important;grid-row:1!important}
+#voicePanel #voiceLeave{grid-column:4!important;grid-row:1!important}
+#voicePanel .voice-chat-inline-wrap{display:contents!important}
+#voicePanel .voice-chat-inline-form{
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;width:100%!important;min-width:0!important;
+}
+#voicePanel #voiceChatMessages.voice-chat-inline{
+  display:flex!important;flex-direction:column!important;
+  grid-column:1 / -1!important;grid-row:2!important;
+  width:100%!important;min-width:0!important;
+  height:auto!important;min-height:0!important;max-height:76px!important;
+  overflow-y:auto!important;align-items:flex-start!important;
+  justify-content:flex-start!important;text-align:left!important;
+  padding:3px 7px!important;margin:0!important;
+  background:rgba(20,14,30,.72)!important;
+  border:1px solid rgba(205,167,239,.22)!important;border-radius:10px!important;
+}
+#voicePanel #voiceChatMessages .voice-chat-line{
+  display:flex!important;justify-content:flex-start!important;
+  width:100%!important;text-align:left!important;font-size:10px!important;
+}
+@media(max-width:360px){
+  #voicePanel .voice-tool-row{grid-template-columns:38px minmax(0,1fr) 38px auto!important;column-gap:5px!important}
+}
