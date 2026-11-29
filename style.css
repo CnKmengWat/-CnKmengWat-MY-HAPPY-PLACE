@@ -576,3 +576,20 @@ body{
   #voicePanel .voice-person,#voicePanel .voice-person.occupied,#voicePanel .voice-person.empty-seat{min-height:80px!important}
   #voicePanel .voice-mini-btn{padding:7px 9px!important;font-size:9px!important}
 }
+
+
+/* Party chat: full-width below the voice seats, with compact room controls */
+#voicePanel .voice-tool-row{gap:6px!important;padding:3px 0 7px!important}
+#voicePanel .voice-mini-btn{min-height:30px!important;padding:5px 10px!important;font-size:9px!important;border-radius:18px!important}
+#voicePanel .voice-game-chat-grid{display:flex!important;flex-direction:column!important;gap:10px!important}
+#voicePanel .voice-game-chat-grid>.voice-chat{order:0!important;width:100%!important;min-height:190px!important}
+#voicePanel .voice-game-chat-grid>.voice-game{order:1!important;width:100%!important}
+#voicePanel .voice-game-chat-grid .voice-chat-messages{height:190px!important;min-height:120px!important;overflow-y:auto!important}
+#voicePanel .voice-chat-line{align-items:flex-start!important;gap:8px!important;padding:3px 1px!important}
+#voicePanel .voice-chat-avatar{width:30px!important;height:30px!important;overflow:hidden!important;flex:none!important}
+#voicePanel .voice-chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#voicePanel .voice-chat-copy{display:block!important;min-width:0!important;overflow-wrap:anywhere!important}
+#voicePanel .voice-chat-copy b{font-size:10px!important;color:#e9d6ff!important}
+#voicePanel .voice-chat-copy small{display:block!important;font-size:11px!important;line-height:1.4!important;color:#fff!important}
+#voicePanel .voice-chat-form input{min-height:36px!important;font-size:12px!important}
+#voicePanel .voice-chat-form button{min-width:48px!important}
