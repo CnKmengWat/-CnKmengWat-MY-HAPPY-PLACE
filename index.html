@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="phone">
-<header class="top"><button id="menuOpen" class="menu-open" aria-label="បើកម៉ឺនុយ">☰</button><b class="partychat-header-title">PARTY CHAT</b><div class="brand"><img class="logo" src="assets/nan-party-play-store-icon.svg" alt="NAN PARTY Logo"><b>NAN PARTY</b></div><div class="top-actions"><button id="bell" class="notification-bell" aria-label="notifications">🔔<span id="notificationBadge" class="notification-badge hidden">0</span></button><button id="loginTop">ចូលគណនី</button></div></header>
+<header class="top nan-main-header"><button id="menuOpen" class="menu-open" aria-label="បើកម៉ឺនុយ">☰</button><div class="brand"><img class="logo" src="assets/nan-party-play-store-icon.svg" alt="NAN PARTY Logo"><b>NAN PARTY</b><small>សួស្តី មិត្តភក្តិ 💜</small></div><div class="top-actions"><button id="bell" class="notification-bell" aria-label="Meetbell">🔔<span id="notificationBadge" class="notification-badge hidden">0</span></button><button id="loginTop">ចូលគណនី</button></div></header>
 <main>
 <section id="home" class="page active">
 <div class="page-title"><div><small>សួស្តី មិត្តភក្តិ 💜</small><h1>Audio Party Rooms 🎙️</h1></div><button class="round" id="filterBtn">☷</button></div>
@@ -23,7 +23,15 @@
 
 </section>
 
-<section id="match" class="page worldwide-match-page">
+<section id="meetbell" class="page meetbell-page">
+ <header class="meetbell-top"><button data-page="home" aria-label="ត្រឡប់">‹</button><b>Meetbell</b></header>
+ <div class="meetbell-hero"><div class="meetbell-bell">🔔</div><p><span class="meetbell-dot"></span> កំពុងស្វែងរកមិត្តថ្មីនៅជិតអ្នក</p></div>
+ <section class="meetbell-status"><div><div><b>Meet Bell Status</b><small>Nearby | City-Based Matching</small></div><label class="switch"><input type="checkbox" id="meetBellEnabled" checked><span></span></label></div><div class="meetbell-location"><p>បើក Location ដើម្បីស្វែងរកមិត្តភក្តិនៅជិតអ្នក។</p><button type="button" id="meetBellLocation">Go set</button></div></section>
+ <h2>Match Preferences</h2><label class="meetbell-option">💝 Seeking serious relationship <input type="checkbox" id="meetSerious"></label>
+ <h3>Gender</h3><div class="meetbell-genders"><button type="button" class="selected" data-gender="Male">♂<small>Male</small></button><button type="button" data-gender="Female">♀<small>Female</small></button><button type="button" data-gender="Both">⇄<small>Both</small></button></div>
+ <div class="meetbell-age-head"><b>Age <span id="meetAgeLabel">(21 - 40+)</span></b><button id="meetAgeConfirm" type="button">Confirm</button></div><div class="meetbell-age"><label>Min <input type="range" id="meetAgeMin" min="18" max="40" value="21"></label><label>Max <input type="range" id="meetAgeMax" min="21" max="60" value="40"></label></div>
+ <h2>Privacy setting</h2><label class="meetbell-option meetbell-privacy">Safety distance protection <small>No matches within 100m of me</small><input type="checkbox" id="meetSafety"></label>
+</section><section id="match" class="page worldwide-match-page">
  <header class="match-top"><button class="match-back" data-page="home" aria-label="ត្រឡប់">▢</button><b>OnlineMatch</b><button class="match-close" data-page="home" aria-label="បិទ">×</button></header>
  <div class="match-welcome"><h2>Welcome to Worldwide Link</h2><p>Worldwide Link is matching local and worldwide friends for you now. You can chat across cultures-one conversation at a time. (Set preferred regions in Matching Settings - along with age/gender filters)</p></div>
  <div class="match-art" aria-hidden="true"><div class="match-globe">🌐<span>🇲🇾</span></div><div class="match-person person-one">👩🏽‍🦱</div><div class="match-person person-two">👨🏻‍🦰</div><div class="match-person person-three">👩🏻</div><div class="match-person person-four">👨🏾‍🦱</div><div class="match-phone phone-one">📱</div><div class="match-phone phone-two">📱</div></div>
