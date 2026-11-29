@@ -482,3 +482,17 @@ body{
   #voicePanel .voice-people{gap:8px 5px!important;padding-inline:1px!important}
   #voicePanel .voice-person,#voicePanel .voice-person.empty-seat{min-height:82px!important;padding:7px 2px!important}
 }
+
+
+/* Voice-reactive avatar: keep the seat fixed; scale/glow the avatar with mic level */
+#voicePanel .voice-person.occupied .voice-person-avatar{
+  transform:scale(calc(1 + var(--voice-level, 0) * .2));
+  transition:transform 85ms linear,box-shadow 85ms linear,border-color 85ms linear;
+  will-change:transform;
+}
+#voicePanel .voice-person.occupied.speaking .voice-person-avatar{
+  box-shadow:
+    0 0 0 calc(3px + var(--voice-level, 0) * 7px) rgba(57,229,140,.16),
+    0 0 calc(10px + var(--voice-level, 0) * 24px) rgba(57,229,140,.65)!important;
+  border-color:#39e58c!important;
+}
