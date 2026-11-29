@@ -10,3 +10,91 @@
 
 /* NAN PARTY LiveKit audio room */
 .voice-panel{position:fixed;inset:0;z-index:50;background:#08070dcc;display:grid;place-items:center;padding:18px}.voice-card{width:min(100%,480px);background:#211d2a;border:1px solid #7654a5;border-radius:22px;padding:20px;box-shadow:0 20px 70px #0009}.voice-head{display:flex;justify-content:space-between;align-items:center}.voice-head small{color:#c49cff;font-size:10px;letter-spacing:1.5px}.voice-head h2{font-size:20px;margin:5px 0}.voice-close{border:0;background:#393342;color:#fff;border-radius:50%;width:38px;height:38px;font-size:25px}.voice-status{font-size:12px;color:#d2c2e7;min-height:38px;line-height:1.6}.voice-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}.voice-person{background:#332b40;border-radius:12px;padding:13px 8px;text-align:center;font-size:12px;overflow-wrap:anywhere}.voice-audio{display:none}.voice-controls{display:flex;gap:10px;margin-top:18px}.voice-controls button{flex:1;border:0;border-radius:22px;padding:12px 8px;color:white;font:inherit;font-size:13px}.voice-mute{background:#6947a0}.voice-leave{background:#a83f69}
+
+
+/* NAN PARTY dreamy background theme - all app pages */
+:root{
+  --bg:#151020;
+  --panel:rgba(37,31,53,.78);
+  --panel2:rgba(51,42,72,.82);
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(178,91,191,.23),transparent 34%),
+    radial-gradient(ellipse at 90% 28%,rgba(76,110,190,.22),transparent 36%),
+    linear-gradient(145deg,#090812 0%,#171126 48%,#0d1425 100%);
+  background-attachment:fixed;
+}
+.phone{
+  background:
+    radial-gradient(ellipse at 4% 18%,rgba(192,91,174,.18),transparent 32%),
+    radial-gradient(ellipse at 100% 52%,rgba(77,111,191,.17),transparent 34%),
+    linear-gradient(160deg,rgba(25,18,39,.97),rgba(13,19,34,.98));
+  isolation:isolate;
+}
+.phone:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.48;
+  background:
+    radial-gradient(circle at 82% 12%,rgba(246,117,183,.18) 0 2px,transparent 3px),
+    radial-gradient(circle at 18% 42%,rgba(160,132,255,.16) 0 2px,transparent 3px),
+    radial-gradient(circle at 76% 72%,rgba(114,184,255,.15) 0 2px,transparent 3px);
+  background-size:83px 91px,107px 113px,131px 127px;
+}
+.top{
+  background:rgba(16,13,27,.78);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  backdrop-filter:blur(18px);
+}
+.page{background:transparent}
+.mode-card,.room,.post,.stats,.profile-menu,.auth-card,.real-chat{
+  background:rgba(42,34,58,.76);
+  border:1px solid rgba(255,255,255,.065);
+  box-shadow:0 10px 28px rgba(0,0,0,.13);
+  backdrop-filter:blur(12px);
+}
+.world-card,.room-banner{
+  background:linear-gradient(115deg,rgba(103,62,133,.88),rgba(48,67,111,.82));
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 12px 30px rgba(0,0,0,.18);
+}
+.profile-cover{
+  height:178px;
+  margin:-18px -16px 0;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 18% 28%,rgba(255,143,204,.62),transparent 30%),
+    radial-gradient(ellipse at 83% 20%,rgba(124,151,255,.55),transparent 34%),
+    radial-gradient(ellipse at 60% 100%,rgba(177,105,242,.48),transparent 45%),
+    linear-gradient(130deg,#302047,#242d52 58%,#40264f);
+}
+.profile-cover:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.09) 48%,transparent 72%);
+}
+.profile-avatar{
+  border:4px solid rgba(33,26,48,.96);
+  box-shadow:0 5px 24px rgba(201,105,226,.38);
+}
+.profile-info{
+  background:linear-gradient(180deg,rgba(52,39,72,.28),transparent);
+  border-radius:0 0 18px 18px;
+}
+.bottom-nav{
+  background:rgba(22,18,34,.88);
+  border-top:1px solid rgba(255,255,255,.09);
+  backdrop-filter:blur(20px);
+}
+.conversation{
+  background:rgba(42,34,58,.48);
+  border-radius:13px;
+  margin:6px 0;
+  padding:12px;
+}
