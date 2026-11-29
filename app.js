@@ -52,7 +52,7 @@ async function joinVoiceRoom(roomId,title){
  try{
   const {data:sessionData}=await client.auth.getSession();const accessToken=sessionData.session?.access_token;
   if(!accessToken)throw new Error('សូម Login ម្តងទៀត');
-  const {data,error}=await client.functions.invoke('livekit-token',{body:{roomName:String(roomId)},headers:{Authorization:`Bearer ${accessToken}`}});
+  const {data,error}=await client.functions.invoke('bright-responder',{body:{roomName:String(roomId)},headers:{Authorization:`Bearer ${accessToken}`}});
   if(error)throw error;if(!data?.token||!data?.url)throw new Error(data?.error||'Token ឬ LiveKit URL មិនមាន');
   if(!liveKitModule)liveKitModule=await import('https://cdn.jsdelivr.net/npm/livekit-client@2/+esm');
   const {Room,RoomEvent}=liveKitModule;liveRoom=new Room({adaptiveStream:true,dynacast:true});
