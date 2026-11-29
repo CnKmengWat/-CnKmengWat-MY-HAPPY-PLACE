@@ -1526,3 +1526,6 @@ body.partychat-mode .top .menu-open{position:relative;z-index:2}
 
 /* Add a little breathing room before Create Room in the hamburger menu */
 #makeRoom{margin-top:12px}
+
+/* Keep only the hamburger in the top bar while viewing Chat */
+body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none!important}
