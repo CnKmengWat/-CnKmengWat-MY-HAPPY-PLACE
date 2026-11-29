@@ -22,13 +22,30 @@ function updateNotificationButton(){
 function startNotificationListener(){
  if(!client||!user)return;
  if(notificationChannel)client.removeChannel(notificationChannel);
- notificationChannel=client.channel('nan-party-browser-notifications')
- .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
-  if(!payload.new||payload.new.user_id===user?.id)return;
-  let {data}=await client.from('profiles').select('display_name').eq('id',payload.new.user_id).maybeSingle();
+ const notify=async(title,actorId,body,tag)=>{
+  if(!actorId||actorId===user?.id)return;
+  const {data}=await client.from('profiles').select('display_name').eq('id',actorId).maybeSingle();
   const sender=data?.display_name||'មិត្តភក្តិ';
-  if(!$('notificationOverlay')?.classList.contains('hidden'))loadNotifications();else setNotificationBadge(1);
-  await showBrowserNotification('សារថ្មី · NAN PARTY',sender+': '+String(payload.new.body||'').slice(0,120),'nan-message-'+payload.new.id);
+  if(!$('notificationOverlay')?.classList.contains('hidden'))loadNotifications();
+  else setNotificationBadge(Number($('notificationBadge')?.textContent||0)+1);
+  await showBrowserNotification(title,sender+': '+String(body||'').slice(0,120),tag);
+ };
+ notificationChannel=client.channel('nan-party-browser-notifications')
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
+  const row=payload.new;if(row&&row.user_id!==user?.id)notify('សារថ្មី · NAN PARTY',row.user_id,row.body,'nan-message-'+row.id);
+ })
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'user_follows',filter:'following_id=eq.'+user.id},payload=>{
+  const row=payload.new;if(row)notify('មានមិត្ត Follow អ្នក · NAN PARTY',row.follower_id,'បាន Follow អ្នក','nan-follow-'+row.follower_id);
+ })
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'post_comments'},async payload=>{
+  const row=payload.new;if(!row||row.user_id===user?.id)return;
+  const {data}=await client.from('posts').select('id').eq('id',row.post_id).eq('user_id',user.id).maybeSingle();
+  if(data)notify('មាន Comment ថ្មី · NAN PARTY',row.user_id,'បាន Comment៖ '+String(row.content||''),'nan-comment-'+row.post_id+'-'+row.user_id);
+ })
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'post_likes'},async payload=>{
+  const row=payload.new;if(!row||row.user_id===user?.id)return;
+  const {data}=await client.from('posts').select('id').eq('id',row.post_id).eq('user_id',user.id).maybeSingle();
+  if(data)notify('មាន Like ថ្មី · NAN PARTY',row.user_id,'បាន Like Post របស់អ្នក','nan-like-'+row.post_id+'-'+row.user_id);
  }).subscribe();
 }
 function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav===id));if(id==='messagesPage')loadChats();if(id==='friendsPage')loadFriendSuggestions($('friendSearchInput')?.value.trim()||'');if(id==='discover')loadDatabaseFeed(document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You','discoverFeed');if(id==='partychat')loadDatabaseFeed(document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following','feedList')}
