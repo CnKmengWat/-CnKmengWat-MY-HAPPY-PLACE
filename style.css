@@ -1070,3 +1070,14 @@ body.settings-light-mode .settings-account{background:#f2eafa}
  #voicePanel .voice-chat-inline-form input{height:26px!important;font-size:7px!important;padding:3px 4px!important}
  #voicePanel .voice-chat-inline-form button{height:26px!important;flex-basis:20px!important;width:20px!important}
 }
+
+
+/* Make the Party message field longer, filling the space beside Mic/Sound */
+#voicePanel .voice-chat-inline-wrap{flex:1 1 auto!important;min-width:0!important;width:100%!important;}
+#voicePanel .voice-chat-inline-form{flex:1 1 55%!important;width:auto!important;min-width:0!important;}
+#voicePanel .voice-chat-inline-wrap .voice-chat-inline{flex:1 1 45%!important;min-width:0!important;width:auto!important;}
+#voicePanel .voice-chat-inline-form input{width:100%!important;min-width:0!important;}
+@media(max-width:360px){
+ #voicePanel .voice-chat-inline-form{flex:1 1 55%!important;width:auto!important;}
+ #voicePanel .voice-chat-inline-wrap .voice-chat-inline{flex:1 1 45%!important;}
+}
