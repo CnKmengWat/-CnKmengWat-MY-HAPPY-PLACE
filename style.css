@@ -498,3 +498,81 @@ body{
     0 0 calc(10px + var(--voice-level, 0) * 24px) rgba(57,229,140,.65)!important;
   border-color:#39e58c!important;
 }
+
+ 
+/* NAN PARTY - Litmatch-inspired voice room polish */
+#voicePanel .voice-card{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(132,76,174,.28),transparent 48%),
+    linear-gradient(180deg,#1d1530 0%,#120e1d 55%,#0e0b16 100%)!important;
+}
+#voicePanel .voice-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  padding:7px 3px 12px!important;border-bottom:1px solid rgba(226,198,255,.12)!important;
+}
+#voicePanel .voice-head small{
+  color:#d6a9ff!important;letter-spacing:2px!important;font-size:9px!important;font-weight:800!important;
+}
+#voicePanel .voice-head h2{margin:4px 0 0!important;font-size:19px!important;font-weight:850!important}
+#voicePanel .voice-close{
+  width:34px!important;height:34px!important;border:1px solid rgba(255,255,255,.12)!important;
+  background:rgba(255,255,255,.08)!important;color:#fff!important;font-size:22px!important;
+}
+#voicePanel .voice-status{
+  align-self:center!important;margin:9px 0 2px!important;padding:5px 12px!important;
+  border:1px solid rgba(182,139,230,.2)!important;border-radius:20px!important;
+  background:rgba(115,76,155,.15)!important;color:#d7c5ed!important;font-size:10px!important;
+}
+#voicePanel .voice-people{
+  flex:0 0 auto!important;align-content:start!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px 8px!important;margin:8px 0 12px!important;padding:8px 2px 12px!important;
+  overflow:visible!important;
+}
+#voicePanel .voice-person,#voicePanel .voice-person.occupied{
+  min-height:88px!important;padding:5px 2px!important;gap:6px!important;
+  border:0!important;border-radius:12px!important;background:transparent!important;
+  box-shadow:none!important;transform:none!important;
+}
+#voicePanel .voice-person.occupied .voice-person-avatar{
+  width:clamp(48px,13vw,62px)!important;height:clamp(48px,13vw,62px)!important;
+  border:2px solid rgba(206,169,255,.72)!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.3)!important;
+}
+#voicePanel .voice-person.occupied b{font-size:10px!important;color:#fff!important}
+#voicePanel .voice-person.occupied small{font-size:8px!important;color:#bcaed0!important}
+#voicePanel .voice-person.empty-seat{
+  min-height:88px!important;gap:5px!important;padding:6px 2px!important;
+  border:1px dashed rgba(190,157,220,.16)!important;border-radius:12px!important;
+  background:rgba(255,255,255,.018)!important;
+}
+#voicePanel .voice-person.empty-seat .empty-seat-icon{
+  width:auto!important;height:auto!important;font-size:27px!important;opacity:.7!important;
+}
+#voicePanel .voice-person.empty-seat b{font-size:9px!important;color:#cfc0df!important}
+#voicePanel .voice-person.empty-seat small{font-size:8px!important;color:#8e819e!important}
+#voicePanel .voice-person.occupied.speaking{transform:none!important;animation:none!important}
+#voicePanel .voice-person.occupied.speaking .voice-person-avatar{
+  border-color:#5bf0a2!important;
+  box-shadow:0 0 0 3px rgba(67,236,151,.16),0 0 20px rgba(67,236,151,.55)!important;
+}
+#voicePanel .voice-party-tools{gap:10px!important}
+#voicePanel .voice-tool-row{gap:8px!important;padding:5px 0 9px!important}
+#voicePanel .voice-mini-btn{
+  min-height:38px!important;padding:8px 13px!important;border-radius:22px!important;
+  border:1px solid rgba(206,174,239,.22)!important;background:linear-gradient(135deg,#4c3568,#342644)!important;
+  color:#fff!important;font-size:10px!important;font-weight:750!important;
+}
+#voicePanel .voice-mini-btn.voice-leave{
+  background:linear-gradient(135deg,#a83d67,#762a51)!important;border-color:rgba(255,130,170,.3)!important;
+}
+#voicePanel .voice-game,#voicePanel .voice-chat{
+  border:1px solid rgba(206,174,239,.16)!important;border-radius:16px!important;
+  background:rgba(31,23,45,.86)!important;padding:10px!important;
+}
+#voicePanel .voice-section-title{font-size:11px!important;color:#e3c9ff!important}
+@media(max-width:380px){
+  #voicePanel .voice-people{gap:7px 4px!important}
+  #voicePanel .voice-person,#voicePanel .voice-person.occupied,#voicePanel .voice-person.empty-seat{min-height:80px!important}
+  #voicePanel .voice-mini-btn{padding:7px 9px!important;font-size:9px!important}
+}
