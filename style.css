@@ -388,3 +388,16 @@ body{
 @keyframes partyAvatarIn{from{opacity:0;transform:translateY(7px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes winnerPulse{0%{transform:scale(.97);filter:brightness(1)}45%{transform:scale(1.025);filter:brightness(1.25)}100%{transform:scale(1);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){#voicePanel .voice-person,#voicePanel .voice-game-result,#voicePanel .voice-winner{animation:none}}
+
+
+/* Empty Party seats: simple seat rows, no circular placeholders */
+#voicePanel .voice-person.empty-seat{
+ width:100%!important;aspect-ratio:auto!important;min-height:42px;box-sizing:border-box;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ gap:8px;padding:7px 10px!important;border:1px dashed rgba(196,156,255,.25)!important;
+ border-radius:11px!important;background:rgba(255,255,255,.025)!important;
+}
+#voicePanel .voice-person.empty-seat .voice-person-avatar{display:none!important}
+#voicePanel .voice-person.empty-seat .empty-seat-icon{font-size:19px;line-height:1}
+#voicePanel .voice-person.empty-seat b{font-size:10px;font-weight:700}
+#voicePanel .voice-person.empty-seat small{margin-left:auto;font-size:9px;color:#a99bb9}
