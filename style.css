@@ -1490,3 +1490,25 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 .friend-filter-actions{display:flex;gap:10px;margin-top:22px}
 .friend-filter-actions button{flex:1;min-height:44px;border-radius:14px;border:1px solid #ffffff25;background:#ffffff0d;color:#fff;font-weight:700}
 .friend-filter-actions #friendFilterApply{border:0;background:linear-gradient(100deg,#f36eaa,#9664ee)}
+
+
+/* NAN PARTY · Add Friends refresh */
+.friends-page{padding-bottom:110px!important}
+.friends-hero{position:relative;overflow:hidden;margin:8px 0 27px;padding:22px 18px 18px;border-radius:26px;background:linear-gradient(135deg,#30215f 0%,#6844a4 54%,#b47bd2 100%);color:#fff;box-shadow:0 14px 34px rgba(79,48,130,.22)}
+.friends-hero:before,.friends-hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.09)}
+.friends-hero:before{width:190px;height:190px;right:-75px;top:-95px}.friends-hero:after{width:130px;height:130px;right:70px;bottom:-95px}
+.friends-hero-top,.friends-hero-copy{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.friends-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.72)}
+.friends-close{width:34px;height:34px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:23px;line-height:1}
+.friends-hero-copy{align-items:flex-end;padding:17px 0 21px}.friends-hero-copy h1{margin:0 0 7px;font-size:25px;line-height:1.25;font-weight:850;color:#fff}.friends-hero-copy p{max-width:260px;margin:0;color:rgba(255,255,255,.8);font-size:12px;line-height:1.65}
+.friends-hero-art{flex:0 0 70px;width:70px;height:70px;display:grid;place-items:center;border-radius:23px;background:rgba(255,255,255,.16);font-size:37px;transform:rotate(7deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.friends-search-modern{position:relative;z-index:2;display:flex;align-items:center;gap:8px;margin:0;padding:7px 7px 7px 13px;border:1px solid rgba(255,255,255,.5);border-radius:17px;background:#fff;box-shadow:0 8px 20px rgba(30,16,59,.14)}
+.friends-search-modern>span{font-size:25px;line-height:1;color:#8d78ae}.friends-search-modern input{min-width:0;flex:1;border:0!important;outline:0!important;background:transparent!important;color:#292238!important;box-shadow:none!important;padding:10px 2px!important;font-size:13px}.friends-search-modern input::placeholder{color:#a49caf}
+.friends-search-modern button{flex:0 0 auto;border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,#7952b5,#a66bc9);color:#fff;font-size:12px;font-weight:800;box-shadow:0 4px 10px rgba(112,75,164,.2)}
+.friends-section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 5px}.friends-section-heading small{display:block;margin-bottom:4px;color:#9a82ba;font-size:9px;font-weight:850;letter-spacing:1.8px}.friends-section-heading h2{margin:0;font-size:18px;font-weight:850;color:var(--text,#292238)}.friends-section-heading>span{display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:rgba(164,119,207,.13);font-size:18px}.friends-section-note{margin:0 2px 14px;color:var(--muted,#91899c);font-size:11px}
+.friends-results-modern{display:grid;gap:10px}.friends-results-modern .friend-result{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border:1px solid rgba(143,113,174,.13);border-radius:18px;background:var(--card,#fff);box-shadow:0 5px 16px rgba(42,25,67,.045)}
+.friends-results-modern .friend-result-avatar{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,#e8d9fa,#c7a8e9);color:#62418c;font-size:19px;font-weight:850}.friends-results-modern .friend-result-avatar img{width:100%;height:100%;object-fit:cover}
+.friends-results-modern .friend-result-name{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.friends-results-modern .friend-result-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--text,#292238)}.friends-results-modern .friend-result-name small{font-size:10px;color:var(--muted,#958da0)}
+.friends-results-modern .post-follow{flex:0 0 auto;min-height:34px;padding:0 12px;border:0;border-radius:12px;background:linear-gradient(135deg,#8055b8,#a46cc9);color:#fff;font-size:10px;font-weight:800}.friends-results-modern .post-follow:active{transform:scale(.97)}
+.friends-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:115px;border:1px dashed rgba(143,113,174,.25);border-radius:18px;color:var(--muted,#91899c);font-size:12px}.friends-loading span{font-size:23px}
+@media(min-width:700px){.friends-page{max-width:680px;margin:0 auto}.friends-hero{padding:26px 24px 20px}.friends-hero-copy h1{font-size:29px}}
