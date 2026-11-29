@@ -71,8 +71,16 @@ async function loadDatabaseFeed(tab='For You',containerId='discoverFeed'){
  const box=$(containerId);if(!box)return;
  if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល និងបង្ហោះ Post ពិត។</p>';return}
  box.innerHTML='<p class="hint">កំពុងទាញ Post ពី Database...</p>';
- let {data,error}=await client.from('posts').select('id,user_id,content,image_url,created_at,profiles(display_name,avatar_url),post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
- if(error){box.innerHTML='<p class="hint">ទាញ Post មិនបាន៖ '+escapePostHtml(error.message)+'<br>សូមពិនិត្យថាបាន Run posts_setup.sql ក្នុង Supabase ហើយឬនៅ។</p>';return}
+ let {data,error}=await client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<p class="hint">ទាញ Post មិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
+ const postUserIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))];
+ let profileMap={};
+ if(postUserIds.length){
+  const pr=await client.from('profiles').select('id,display_name,avatar_url').in('id',postUserIds);
+  if(pr.error){box.innerHTML='<p class="hint">ទាញ Profile មិនបាន៖ '+escapePostHtml(pr.error.message)+'</p>';return}
+  profileMap=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
+ }
+ data=(data||[]).map(p=>({...p,profiles:profileMap[p.user_id]||{}}));
  let followingIds=[];
  const f=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
  if(!f.error)followingIds=(f.data||[]).map(x=>x.following_id);
