@@ -915,3 +915,22 @@ body.settings-light-mode .settings-account{background:#f2eafa}
 #profile .stats{padding:16px;margin-top:4px;}
 #profile .profile-menu{margin-top:18px;}
 @media(max-width:380px){#profile .profile-cover{height:205px;}#profile .profile-avatar{width:82px;height:82px;}}
+
+/* Compact party chat placed directly under the mic/sound/leave controls */
+#voicePanel .voice-party-tools{gap:8px!important}
+#voicePanel .voice-chat.voice-chat-only{
+  flex:none!important;min-height:0!important;height:auto!important;
+  padding:8px 10px!important;margin-top:0!important;border-radius:14px!important;
+  gap:4px!important;
+}
+#voicePanel .voice-section-title{font-size:10px!important;margin:0 0 3px!important}
+#voicePanel .voice-chat-messages{
+  height:76px!important;min-height:42px!important;max-height:76px!important;
+  flex:none!important;gap:5px!important;padding:2px!important;margin:0 0 3px!important;
+}
+#voicePanel .voice-chat-avatar{width:22px!important;height:22px!important}
+#voicePanel .voice-chat-bubble{padding:5px 8px!important;font-size:10px!important}
+#voicePanel .voice-chat-form{margin:2px 0 0!important;padding:3px!important;gap:5px!important}
+#voicePanel .voice-chat-form input{padding:6px 9px!important;font-size:10px!important}
+#voicePanel .voice-chat-form button{min-width:48px!important;padding:6px 10px!important;font-size:10px!important}
+
