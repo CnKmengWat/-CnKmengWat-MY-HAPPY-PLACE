@@ -345,3 +345,17 @@ body{
 .coin-history-row{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.045);font-size:10px;color:#ddd}
 .coin-plus{color:#83e6b0}.coin-minus{color:#ff91aa}
 #profileCoinBalance{font:inherit;color:#ffdc86}
+
+
+/* Keep Party coin game and chat side-by-side */
+#voicePanel .voice-game-chat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:stretch;width:100%;min-width:0}
+#voicePanel .voice-game-chat-grid>.voice-game,#voicePanel .voice-game-chat-grid>.voice-chat{min-width:0;width:100%;box-sizing:border-box}
+#voicePanel .voice-game-chat-grid .voice-game-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+#voicePanel .voice-game-chat-grid .voice-coin-balance{font-size:11px;padding:8px 4px;overflow-wrap:anywhere}
+#voicePanel .voice-game-chat-grid .voice-coin-note{font-size:9px}
+#voicePanel .voice-game-chat-grid .voice-chat-form{display:flex;gap:4px;min-width:0}
+#voicePanel .voice-game-chat-grid .voice-chat-form input{width:0;min-width:0;flex:1}
+#voicePanel .voice-game-chat-grid .voice-chat-form button{flex:none;padding:6px 7px}
+#voicePanel .voice-game-chat-grid .voice-chat-messages{height:180px;min-height:100px}
+#voicePanel .voice-game-chat-grid .voice-game{align-self:start}
+#voicePanel .voice-game-chat-grid .voice-chat{display:flex;flex-direction:column}
