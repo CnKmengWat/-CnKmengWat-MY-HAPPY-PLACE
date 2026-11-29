@@ -185,3 +185,18 @@ body{
 .post-actions button{border:0;background:transparent;color:#c9b8e3;font:inherit;font-size:11px;padding:0}
 .post-actions button.liked{color:#ff79ad}
 #discover{padding-bottom:100px}
+
+/* NAN PARTY post comments, share and delete controls */
+.post-actions{align-items:center;flex-wrap:wrap;gap:20px}
+.post-actions button{cursor:pointer}
+.post-delete{border:1px solid rgba(255,110,140,.35);background:rgba(150,48,80,.16);color:#ff9ab4;border-radius:15px;padding:5px 9px;font:inherit;font-size:10px}
+.post-comments{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.09)}
+.post-comments-title{font-size:11px;color:#d7c5ef;margin-bottom:8px}
+.post-comment{display:flex;gap:7px;align-items:flex-start;margin:7px 0;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.post-comment b{color:#d7baff;white-space:nowrap}
+.post-comment span{color:#eee}
+.post-no-comments{font-size:10px;color:#91899d;margin:6px 0}
+.post-comment-form{display:flex;gap:7px;margin-top:10px}
+.post-comment-form input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.15);border-radius:18px;background:rgba(15,12,24,.72);color:#fff;padding:9px 12px;font:inherit;font-size:11px}
+.post-comment-form button{border:0;border-radius:18px;background:linear-gradient(100deg,#e765a7,#805be2);color:#fff;padding:8px 14px;font:inherit;font-size:11px}
+.post-comment-form button:disabled{opacity:.55}
