@@ -2257,3 +2257,26 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel .voice-room-lit .voice-party-tools{
   padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;
 }
+
+
+/* Emoji/sticker picker bottom sheet, inspired by the reference */
+#voicePanel .voice-emoji-picker{
+ position:fixed!important;z-index:100005!important;left:0!important;right:0!important;bottom:0!important;
+ height:56vh!important;max-height:620px!important;min-height:330px!important;
+ box-sizing:border-box!important;padding:12px 10px calc(18px + env(safe-area-inset-bottom))!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ border-radius:28px 28px 0 0!important;border:1px solid rgba(255,255,255,.08)!important;
+ background:#101012!important;color:#f4f4f5!important;
+ box-shadow:0 -14px 44px rgba(0,0,0,.55)!important;
+ display:flex!important;flex-direction:column!important;gap:14px!important;
+}
+#voicePanel .voice-emoji-picker[hidden]{display:none!important}
+#voicePanel .voice-emoji-grip{width:56px!important;height:5px!important;border-radius:9px!important;background:#68686d!important;margin:0 auto 12px!important;flex:0 0 auto!important}
+#voicePanel .voice-emoji-heading{font-size:16px!important;color:#aaa!important;font-weight:500!important;padding:0 2px!important}
+#voicePanel .voice-emoji-heading.all{margin-top:2px!important}
+#voicePanel .voice-emoji-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px 8px!important}
+#voicePanel .voice-sticker{min-width:0!important;min-height:76px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:14px!important;background:transparent!important;color:#fff!important;font-size:43px!important;line-height:1!important;padding:4px!important}
+#voicePanel .voice-sticker:active{background:#ffffff18!important;transform:scale(.94)!important}
+@media(min-width:600px){
+ #voicePanel .voice-emoji-picker{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,560px)!important;border-radius:28px 28px 0 0!important}
+}
