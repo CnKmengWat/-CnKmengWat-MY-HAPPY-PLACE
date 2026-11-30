@@ -133,6 +133,7 @@ async function loadPartyRooms(tab='Following'){
  if(!rooms.length){box.innerHTML='<p class="hint">'+(tab==='Following'?'មិនទាន់មាន Room ពីមិត្តដែលអ្នក Follow ទេ។':'មិនទាន់មាន Party Room ទេ។')+'</p>';return}
  box.innerHTML=rooms.map(r=>roomHtml(['🎙️',r.title,(r.topic||'NAN PARTY')+' · Public',r.id])).join('');
  bindRoomJoins();
+ if(rooms.length)warmVoiceToken(rooms[0].id);
 }
 function renderRooms(){loadRooms()}
 async function loadRooms(){
@@ -150,8 +151,33 @@ async function loadRooms(){
  if($('roomCards'))$('roomCards').innerHTML=rooms.slice(0,2).map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់សាធារណៈទេ។ សូមបង្កើតបន្ទប់មួយសិន។</p>';
  $('allRooms').innerHTML=rooms.map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
  bindRoomJoins();
+ if(rooms.length)warmVoiceToken(rooms[0].id);
 }
 let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,coinBalance=0,currentVoiceRoomLevel=1;
+let voiceTokenCache=new Map();
+async function requestVoiceToken(roomId){
+ const key=String(roomId),cached=voiceTokenCache.get(key);
+ if(cached&&cached.expires>Date.now())return cached.promise;
+ const promise=(async()=>{
+  const [{data:sessionData},sdk]=await Promise.all([
+   client.auth.getSession(),
+   liveKitModule?Promise.resolve(liveKitModule):import('https://cdn.jsdelivr.net/npm/livekit-client@2/+esm').then(mod=>(liveKitModule=mod))
+  ]);
+  const accessToken=sessionData.session?.access_token;
+  if(!accessToken)throw new Error('សូម Login ម្តងទៀត');
+  const result=await client.functions.invoke('livekit-token',{body:{roomName:key},headers:{Authorization:`Bearer ${accessToken}`}});
+  if(result.error)throw result.error;
+  if(!result.data?.token||!result.data?.url)throw new Error(result.data?.error||'Token ឬ LiveKit URL មិនមាន');
+  return {data:result.data,sdk};
+ })();
+ voiceTokenCache.set(key,{expires:Date.now()+45000,promise});
+ promise.catch(()=>{if(voiceTokenCache.get(key)?.promise===promise)voiceTokenCache.delete(key)});
+ return promise;
+}
+function warmVoiceToken(roomId){
+ if(!user||!roomId)return;
+ requestVoiceToken(roomId).catch(error=>console.warn('Party token prefetch failed:',error));
+}
 function voiceSeatLimit(level=currentVoiceRoomLevel){const capacities={1:10,2:10};return capacities[Number(level)]??10}
 function ensureVoicePanel(){
  if($('voicePanel'))return;
@@ -272,14 +298,7 @@ async function joinVoiceRoom(roomId,title){
  currentVoiceRoomId=String(roomId);currentVoiceRoomLevel=1;
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
  ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(roomId).slice(0,12);$('voiceStatus').textContent='កំពុងស្នើសុំ Token...';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
-  // Load the LiveKit SDK while the authenticated room token is being requested.
-  const sdkPromise=liveKitModule?Promise.resolve(liveKitModule):import('https://cdn.jsdelivr.net/npm/livekit-client@2/+esm').then(mod=>(liveKitModule=mod));
-  const sessionPromise=client.auth.getSession();
-  const [{data:sessionData},sdk]=await Promise.all([sessionPromise,sdkPromise]);
-  const accessToken=sessionData.session?.access_token;
-  if(!accessToken)throw new Error('សូម Login ម្តងទៀត');
-  const {data,error}=await client.functions.invoke('livekit-token',{body:{roomName:String(roomId)},headers:{Authorization:`Bearer ${accessToken}`}});
-  if(error)throw error;if(!data?.token||!data?.url)throw new Error(data?.error||'Token ឬ LiveKit URL មិនមាន');
+  const {data,sdk}=await requestVoiceToken(roomId);
   const {Room,RoomEvent}=sdk;liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;audio.muted=voiceSoundMuted;$('voiceAudio').appendChild(audio)}updateVoicePeople()});
   liveRoom.on(RoomEvent.DataReceived,async(payload,participant)=>{try{const item=JSON.parse(new TextDecoder().decode(payload));if(item.type==='sticker'){showVoiceSticker(participant?.identity||item.user_id,item.emoji);return}if(item.type==='chat'){const senderId=participant?.identity;let profile=senderId?voiceProfileCache[senderId]:null;if(senderId&&!profile&&client){const {data}=await client.from('profiles').select('id,display_name,avatar_url').eq('id',senderId).maybeSingle();if(data){voiceProfileCache[senderId]=data;profile=data}}if(profile){item.name=profile.display_name||item.name;item.avatarUrl=profile.avatar_url||item.avatarUrl;item.avatar=(profile.display_name||item.name||'N').slice(0,1).toUpperCase()}voiceChatHistory.push(item);renderVoiceChat();if(senderId!==liveRoom?.localParticipant?.identity)showBrowserNotification('សារ Party ថ្មី · NAN PARTY',(item.name||'មិត្តភក្តិ')+': '+String(item.text||'').slice(0,120),'nan-party-voice-'+(item.created_at||Date.now()))}}catch(e){console.warn('Invalid party message',e)}});
