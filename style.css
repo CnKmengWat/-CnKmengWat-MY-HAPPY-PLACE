@@ -1680,3 +1680,10 @@ body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none
 #feedTabs button[data-feed-tab]{
  flex:0 0 auto;
 }
+
+
+/* Keep hamburger at the far-left of the top header, separate from Party Chat tabs */
+.nan-main-header{position:sticky!important;}
+.nan-main-header>.menu-open{position:absolute!important;left:12px!important;top:50%!important;transform:translateY(-50%)!important;z-index:8!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;}
+#feedTabs{display:flex;align-items:center;gap:clamp(12px,3.5vw,20px);}
+#feedTabs button[data-feed-tab]{flex:0 0 auto;}
