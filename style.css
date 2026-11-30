@@ -2443,3 +2443,9 @@ body.partychat-mode .nan-main-header .partychat-header-title{
  z-index:2!important;bottom:1px!important;left:50%!important;
  padding:2px 6px!important;font-size:9px!important;
 }
+
+
+/* Remove decorative glow around profile sticker/avatar */
+#voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile{
+ box-shadow:none!important;
+}
