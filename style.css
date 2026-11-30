@@ -2330,3 +2330,53 @@ body.partychat-mode .nan-main-header .partychat-header-title{
  background:#fff!important;color:#8d2877!important;font-size:12px!important;font-weight:900!important;
  line-height:1.2!important;box-shadow:0 2px 8px #0007!important;
 }
+
+
+/* Full-profile animated cartoon reactions */
+#voicePanel .voice-person-avatar{isolation:isolate!important}
+#voicePanel .voice-sticker-burst.voice-sticker-full-profile{
+ position:absolute!important;inset:-7px!important;z-index:45!important;
+ width:calc(100% + 14px)!important;height:calc(100% + 14px)!important;
+ box-sizing:border-box!important;border-radius:50%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-direction:column!important;gap:0!important;overflow:visible!important;
+ background:radial-gradient(circle at 40% 28%,#fff8,#ffb6e633 48%,#9b4de9ee 100%)!important;
+ border:2px solid rgba(255,255,255,.9)!important;
+ box-shadow:0 0 0 4px #d77bff55,0 0 24px #e879f9cc!important;
+ transform:scale(.35)!important;
+ animation:nanProfileStickerLaugh 2.35s ease-in-out forwards!important;
+}
+#voicePanel .voice-sticker-full-profile .voice-sticker-burst-art{
+ display:block!important;font-size:clamp(58px,17vw,88px)!important;
+ line-height:1!important;filter:drop-shadow(0 5px 5px #0008)!important;
+ animation:nanCartoonLaugh .34s ease-in-out infinite!important;
+}
+#voicePanel .voice-sticker-full-profile .voice-sticker-burst-label{
+ margin-top:2px!important;max-width:95%!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;white-space:nowrap!important;
+ padding:3px 8px!important;border-radius:14px!important;
+ background:#fff!important;color:#7b237d!important;
+ font-size:clamp(10px,3vw,13px)!important;font-weight:900!important;
+ box-shadow:0 2px 8px #0008!important;
+}
+#voicePanel .voice-sticker-full-profile.sticker-bear-laugh,
+#voicePanel .voice-sticker-full-profile.sticker-chick-wow{
+ background:radial-gradient(circle,#fff9 0%,#ffdc70ee 52%,#ff8bbaee 100%)!important;
+}
+#voicePanel .voice-sticker-full-profile.sticker-bunny-love,
+#voicePanel .voice-sticker-full-profile.sticker-chick-heart{
+ background:radial-gradient(circle,#fff9 0%,#ffb4d9ee 55%,#d65deeee 100%)!important;
+}
+@keyframes nanProfileStickerLaugh{
+ 0%{opacity:0;transform:scale(.25) rotate(-16deg)}
+ 14%{opacity:1;transform:scale(1.16) rotate(8deg)}
+ 25%{transform:scale(1) rotate(-6deg)}
+ 38%{transform:scale(1.08) rotate(5deg)}
+ 52%{transform:scale(1) rotate(-4deg)}
+ 75%{opacity:1;transform:scale(1.02) rotate(0)}
+ 100%{opacity:0;transform:scale(.72) rotate(10deg)}
+}
+@keyframes nanCartoonLaugh{
+ 0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}
+ 50%{transform:translateY(-5px) rotate(5deg) scale(1.08)}
+}
