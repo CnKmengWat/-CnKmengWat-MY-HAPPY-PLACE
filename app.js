@@ -28,12 +28,13 @@ function startNotificationListener(){
   const sender=data?.display_name||'មិត្តភក្តិ';
   if(!$('notificationOverlay')?.classList.contains('hidden'))loadNotifications();
   else setNotificationBadge(Number($('notificationBadge')?.textContent||0)+1);
+  if(String(tag||'').startsWith('nan-follow-'))toast('💜 '+sender+' បាន Add Friend មកអ្នក!');
   await showBrowserNotification(title,sender+': '+String(body||'').slice(0,120),tag);
  };
  notificationChannel=client.channel('nan-party-browser-notifications')
 
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'user_follows',filter:'following_id=eq.'+user.id},payload=>{
-  const row=payload.new;if(row)notify('មានមិត្ត Follow អ្នក · NAN PARTY',row.follower_id,'បាន Follow អ្នក','nan-follow-'+row.follower_id);
+  const row=payload.new;if(row)notify('មានសំណើ Add Friend ថ្មី · NAN PARTY',row.follower_id,'បាន Add Friend មកអ្នក','nan-follow-'+row.follower_id);
  })
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'post_comments'},async payload=>{
   const row=payload.new;if(!row||row.user_id===user?.id)return;
@@ -584,7 +585,7 @@ async function loadNotifications(){
   if(fr.error)throw fr.error;if(pr.error)throw pr.error;
   const posts=pr.data||[],postIds=posts.map(p=>p.id),items=[];
   const actorIds=new Set();
-  (fr.data||[]).forEach(x=>{actorIds.add(x.follower_id);items.push({kind:'follow',actor:x.follower_id,text:'បាន Follow អ្នក',created_at:x.created_at})});
+  (fr.data||[]).forEach(x=>{actorIds.add(x.follower_id);items.push({kind:'follow',actor:x.follower_id,text:'បាន Add Friend មកអ្នក',created_at:x.created_at})});
   if(postIds.length){
    const [cr,lr]=await Promise.all([
     client.from('post_comments').select('user_id,post_id,content,created_at').in('post_id',postIds).neq('user_id',user.id).order('created_at',{ascending:false}).limit(20),
