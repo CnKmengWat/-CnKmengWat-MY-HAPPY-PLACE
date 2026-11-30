@@ -2449,3 +2449,35 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile{
  box-shadow:none!important;
 }
+
+
+/* Match the reference sticker drawer: dark bottom sheet, five columns, no sticker cards */
+#voicePanel .voice-emoji-picker{
+ height:54vh!important;max-height:640px!important;min-height:350px!important;
+ padding:12px 8px calc(18px + env(safe-area-inset-bottom))!important;
+ gap:13px!important;background:#0d0d0f!important;
+}
+#voicePanel .voice-emoji-picker .voice-emoji-heading{
+ color:#77777d!important;font-size:16px!important;font-weight:500!important;
+ padding:0 2px!important;
+}
+#voicePanel .voice-emoji-grid{
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:10px 5px!important;
+}
+#voicePanel .voice-emoji-grid .voice-cartoon-sticker{
+ min-width:0!important;min-height:82px!important;height:82px!important;
+ padding:3px!important;display:grid!important;place-items:center!important;
+ border:0!important;border-radius:12px!important;background:transparent!important;
+ box-shadow:none!important;
+}
+#voicePanel .voice-emoji-grid .voice-cartoon-sticker .voice-sticker-art{
+ width:auto!important;height:auto!important;min-width:0!important;
+ display:block!important;border-radius:0!important;background:transparent!important;
+ font-size:clamp(30px,9vw,43px)!important;line-height:1.12!important;
+ filter:drop-shadow(0 3px 3px #0008)!important;
+}
+#voicePanel .voice-emoji-grid .voice-cartoon-sticker small{display:none!important}
+#voicePanel .voice-emoji-grid .voice-cartoon-sticker:active{
+ background:#ffffff18!important;transform:scale(.92)!important;
+}
