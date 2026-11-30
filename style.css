@@ -2550,3 +2550,8 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .profile-id-copy{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:5px;border:0;background:transparent;cursor:pointer}
 .profile-id-copy img{display:block;width:19px;height:19px;object-fit:contain}
 .profile-id-copy:active{transform:scale(.92)}
+
+#profile.lit-profile .profile-id-row{display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:nowrap}
+#profile.lit-profile .profile-id-row small{display:block;margin:0;color:#b9aec7;font-size:11px;white-space:nowrap}
+#profile.lit-profile .profile-id-copy{flex:0 0 24px;width:24px;height:24px;padding:3px}
+#profile.lit-profile .profile-id-copy img{width:17px;height:17px}
