@@ -161,20 +161,31 @@ function ensureVoicePanel(){
  document.body.appendChild(panel);
  $('voiceChatForm').onsubmit=sendVoiceChatMessage;
  
+ const nanPartyStickers=[
+  {id:'bear-laugh',icon:'🐻',label:'ហាហា'},
+  {id:'bunny-love',icon:'🐰',label:'ស្រឡាញ់'},
+  {id:'chick-wow',icon:'🐥',label:'អស្ចារ្យ!'},
+  {id:'bear-happy',icon:'🐻',label:'សប្បាយចិត្ត'},
+  {id:'bunny-no',icon:'🐰',label:'អត់ទេ'},
+  {id:'chick-what',icon:'🐥',label:'អីគេ?'},
+  {id:'bunny-sad',icon:'🐰',label:'សោកសៅ'},
+  {id:'bear-hug',icon:'🐻',label:'អោបមួយ'},
+  {id:'chick-surprise',icon:'🐥',label:'ភ្ញាក់ផ្អើល'},
+  {id:'bunny-thanks',icon:'🐰',label:'អរគុណ'},
+  {id:'bear-cool',icon:'🐻',label:'ឡូយណាស់'},
+  {id:'chick-heart',icon:'🐥',label:'ថើបមួយ'}
+ ];
+ const stickerButton=st=>'<button type="button" class="voice-sticker voice-cartoon-sticker" data-sticker="'+st.id+'"><span class="voice-sticker-art">'+st.icon+'</span><small>'+st.label+'</small></button>';
  panel.insertAdjacentHTML('beforeend',`<div id="voiceEmojiPicker" class="voice-emoji-picker" hidden>
    <div class="voice-emoji-grip"></div>
-   <div class="voice-emoji-heading">Recently used</div>
-   <div class="voice-emoji-grid recent">
-    ${['🥰','😘','😎','😭','😂','😍','😊','🤗','🥳','😴'].map(e=>'<button type="button" class="voice-sticker" data-emoji="'+e+'">'+e+'</button>').join('')}
-   </div>
-   <div class="voice-emoji-heading all">All stickers</div>
-   <div class="voice-emoji-grid all">
-    ${['🎰','🎲','🎲','✌️','😤','🥺','😁','🙈','🎤','🎵','❤️','🔥','👏','💜','🌹','🎁','🤩','😇','😭','😘','🥰','😜','💋','👍','🙏'].map(e=>'<button type="button" class="voice-sticker" data-emoji="'+e+'">'+e+'</button>').join('')}
-   </div>
+   <div class="voice-emoji-heading">Sticker ប្រើថ្មីៗ</div>
+   <div class="voice-emoji-grid recent">${nanPartyStickers.slice(0,6).map(stickerButton).join('')}</div>
+   <div class="voice-emoji-heading all">Sticker ទាំងអស់</div>
+   <div class="voice-emoji-grid all">${nanPartyStickers.map(stickerButton).join('')}</div>
  </div>`);
  const emojiPicker=$('voiceEmojiPicker');
  $('voiceEmoji').onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;$('voiceEmoji').setAttribute('aria-expanded',String(!emojiPicker.hidden));};
- emojiPicker.addEventListener('click',e=>{const sticker=e.target.closest('[data-emoji]');if(!sticker)return;const emoji=sticker.dataset.emoji;sendVoiceSticker(emoji);emojiPicker.hidden=true;$('voiceEmoji').setAttribute('aria-expanded','false');});
+ emojiPicker.addEventListener('click',e=>{const button=e.target.closest('[data-sticker]');if(!button)return;const sticker=nanPartyStickers.find(item=>item.id===button.dataset.sticker);if(!sticker)return;sendVoiceSticker(sticker);emojiPicker.hidden=true;$('voiceEmoji').setAttribute('aria-expanded','false');});
  $('voiceRoomItem').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎴';input.focus();};$('voiceGift').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎁';input.focus();};
  $('voiceClose').onclick=leaveVoiceRoom;$('voiceMore').onclick=()=>{const menu=$('voiceMoreMenu');const opening=menu.hidden;menu.hidden=!opening;$('voiceMore').setAttribute('aria-expanded',String(opening));};$('voiceMenuLeave').onclick=()=>{ $('voiceMoreMenu').hidden=true;$('voiceMore').setAttribute('aria-expanded','false');leaveVoiceRoom(); };
  $('voiceMute').onclick=async()=>{if(!liveRoom)return;const enabled=!liveRoom.localParticipant.isMicrophoneEnabled;try{await liveRoom.localParticipant.setMicrophoneEnabled(enabled);$('voiceMute').textContent=enabled?'🎤':'🔇';$('voiceMute').title=enabled?'បិទ Mic':'បើក Mic';$('voiceMute').setAttribute('aria-label',$('voiceMute').title);}catch(e){$('voiceStatus').textContent='មិនអាចប្រើ Microphone៖ '+e.message}};
@@ -186,19 +197,23 @@ async function loadCoinBalance(){if(!client||!user)return;const {data,error}=awa
 async function loadCoinHistory(){const box=$('voiceGameHistory');if(!box||!client||!user)return;const {data,error}=await client.from('coin_game_history').select('multiplier,won,coin_change,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5);if(error){box.textContent='ប្រវត្តិ៖ សូម Run SQL';return}box.innerHTML=(data||[]).map(x=>'<div class=\"coin-history-row\"><span>'+(x.won?'🏆 ឈ្នះ':'💔 ចាញ់')+' ×'+x.multiplier+'</span><b class=\"'+(x.coin_change>0?'coin-plus':'coin-minus')+'\">'+(x.coin_change>0?'+':'')+x.coin_change+' 💎</b></div>').join('')||'មិនទាន់មានប្រវត្តិល្បែង';}
 
 function voiceBroadcast(payload){if(!liveRoom)return;try{const bytes=new TextEncoder().encode(JSON.stringify(payload));liveRoom.localParticipant.publishData(bytes,{reliable:true,topic:'nan-party'}).catch(e=>console.warn('Voice data send failed',e));}catch(e){console.warn('Voice data error',e)}}
-function showVoiceSticker(userId,emoji){
+function showVoiceSticker(userId,sticker){
  const seat=[...document.querySelectorAll('#voicePeople .voice-person')].find(el=>el.dataset.voiceUser===String(userId));
  if(!seat)return;
  const avatar=seat.querySelector('.voice-person-avatar');if(!avatar)return;
  const old=avatar.querySelector('.voice-sticker-burst');if(old)old.remove();
- const burst=document.createElement('span');burst.className='voice-sticker-burst';burst.textContent=emoji;burst.setAttribute('aria-label','Party sticker');
- avatar.appendChild(burst);setTimeout(()=>burst.remove(),1900);
+ const item=typeof sticker==='string'?{icon:sticker,label:''}:(sticker||{icon:'✨',label:''});
+ const burst=document.createElement('span');burst.className='voice-sticker-burst';
+ const art=document.createElement('span');art.className='voice-sticker-burst-art';art.textContent=item.icon||'✨';burst.appendChild(art);
+ if(item.label){const caption=document.createElement('small');caption.className='voice-sticker-burst-label';caption.textContent=item.label;burst.appendChild(caption)}
+ burst.setAttribute('aria-label',item.label||'Party sticker');
+ avatar.appendChild(burst);setTimeout(()=>burst.remove(),2100);
 }
-function sendVoiceSticker(emoji){
+function sendVoiceSticker(sticker){
  if(!liveRoom||!liveRoom.localParticipant)return;
  const userId=liveRoom.localParticipant.identity;
- showVoiceSticker(userId,emoji);
- try{const bytes=new TextEncoder().encode(JSON.stringify({type:'sticker',emoji,user_id:userId}));liveRoom.localParticipant.publishData(bytes,{reliable:true,topic:'nan-party'}).catch(e=>console.warn('Sticker send failed',e));}catch(e){console.warn('Sticker send error',e)}
+ showVoiceSticker(userId,sticker);
+ try{const bytes=new TextEncoder().encode(JSON.stringify({type:'sticker',emoji:sticker,user_id:userId}));liveRoom.localParticipant.publishData(bytes,{reliable:true,topic:'nan-party'}).catch(e=>console.warn('Sticker send failed',e));}catch(e){console.warn('Sticker send error',e)}
 }
 function renderVoiceChat(){const box=$('voiceChatMessages');if(!box)return;box.innerHTML=voiceChatHistory.slice(-30).map(item=>{const own=!!(user?.id&&item.user_id===user.id);return '<div class="voice-chat-line '+(own?'is-own':'')+'"><b class="voice-chat-name">'+escapeVoiceText(item.name||'NAN Friend')+'</b><span class="voice-chat-text">'+escapeVoiceText(item.text)+'</span></div>'}).join('');box.scrollTop=box.scrollHeight}
 async function sendVoiceChatMessage(event){event.preventDefault();const input=$('voiceChatInput'),value=input?.value.trim();if(!value||!liveRoom)return;const profile=voiceProfileCache[liveRoom.localParticipant.identity]||{};const item={type:'chat',user_id:user?.id||null,name:profile.display_name||user?.user_metadata?.display_name||'អ្នក',avatar:(profile.display_name||'អ្នក').slice(0,1).toUpperCase(),avatarUrl:profile.avatar_url||null,text:value,created_at:new Date().toISOString()};voiceChatHistory.push(item);renderVoiceChat();voiceBroadcast(item);input.value=''}
