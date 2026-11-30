@@ -308,7 +308,7 @@ async function joinVoiceRoom(roomId,title){
   $('voiceStatus').textContent='';
   await liveRoom.connect(data.url,data.token);
   voiceSoundMuted=!!getSetting('muteSound',false);await liveRoom.localParticipant.setMicrophoneEnabled(!!getSetting('autoMic',true));
-  $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceChatHistory=[];voiceGameScore=0;$('voiceStatus').textContent='បានភ្ជាប់ហើយ! អ្នកអាចនិយាយជាមួយមិត្តភក្តិបាន។';await updateVoicePeople();
+  $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceChatHistory=[];voiceGameScore=0;$('voiceStatus').textContent='';await updateVoicePeople();
  }catch(e){
   let message=e?.message||String(e);
   if(e?.context&&typeof e.context.clone==='function'){
