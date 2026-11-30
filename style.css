@@ -1896,3 +1896,45 @@ body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none
 }
 .chat-login-empty b{font-size:16px;color:#fff}
 .chat-login-empty small{font-size:12px;color:#b8afc7}
+
+
+/* Final single-row header alignment */
+.nan-main-header.nan-header-stacked{
+  display:grid!important;
+  grid-template-columns:40px minmax(0,1fr) 40px!important;
+  grid-template-rows:1fr!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  height:68px!important;
+  min-height:68px!important;
+  padding:0 12px!important;
+}
+.nan-main-header.nan-header-stacked>.menu-open{
+  grid-column:1!important;
+  grid-row:1!important;
+  justify-self:start!important;
+  align-self:center!important;
+  margin:0!important;
+}
+.nan-main-header.nan-header-stacked>.brand{
+  grid-column:2!important;
+  grid-row:1!important;
+  justify-self:center!important;
+  align-self:center!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1.2!important;
+}
+.nan-main-header.nan-header-stacked>.brand b{
+  display:block!important;
+  margin:0!important;
+  line-height:1.2!important;
+  text-align:center!important;
+}
+.nan-main-header.nan-header-stacked>.top-actions{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+  align-self:center!important;
+  margin:0!important;
+}
