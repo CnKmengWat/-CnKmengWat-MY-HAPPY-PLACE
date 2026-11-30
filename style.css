@@ -2555,3 +2555,7 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #profile.lit-profile .profile-id-row small{display:block;margin:0;color:#b9aec7;font-size:11px;white-space:nowrap}
 #profile.lit-profile .profile-id-copy{flex:0 0 24px;width:24px;height:24px;padding:3px}
 #profile.lit-profile .profile-id-copy img{width:17px;height:17px}
+
+/* Match profile copy icon size to the ID text */
+#profile.lit-profile .profile-id-copy{flex:0 0 14px;width:14px;height:14px;padding:0;}
+#profile.lit-profile .profile-id-copy img{width:11px;height:11px;}
