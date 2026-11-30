@@ -2481,3 +2481,41 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel .voice-emoji-grid .voice-cartoon-sticker:active{
  background:#ffffff18!important;transform:scale(.92)!important;
 }
+
+
+/* Profile sticker behaves like a full avatar character, not a small emoji overlay */
+#voicePanel #voicePeople .voice-person-avatar{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+}
+#voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile{
+ position:absolute!important;inset:0!important;z-index:20!important;
+ width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;
+ display:block!important;overflow:hidden!important;border:0!important;border-radius:50%!important;
+ background:#292039!important;box-shadow:none!important;
+ opacity:1!important;transform:none!important;
+ animation:nanDeerStickerAppear .22s ease-out both!important;
+}
+#voicePanel #voicePeople .voice-sticker-full-profile>.voice-sticker-burst-art{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:50%!important;background:transparent!important;
+ font-size:0!important;line-height:0!important;filter:none!important;
+}
+#voicePanel #voicePeople .nan-deer-avatar-sticker{
+ display:block!important;width:100%!important;height:100%!important;
+ overflow:visible!important;transform:scale(1.13)!important;transform-origin:center!important;
+}
+#voicePanel #voicePeople .nan-deer-avatar-sticker .deer-arms{
+ transform-box:fill-box;transform-origin:50% 100%;
+ animation:nanDeerArmsMove .42s ease-in-out infinite alternate;
+}
+#voicePanel #voicePeople .voice-sticker-full-profile .voice-sticker-burst-label{display:none!important}
+@keyframes nanDeerStickerAppear{
+ from{opacity:0;transform:scale(.78)}
+ to{opacity:1;transform:scale(1)}
+}
+@keyframes nanDeerArmsMove{
+ from{transform:rotate(-5deg) translateY(1px)}
+ to{transform:rotate(5deg) translateY(-2px)}
+}
