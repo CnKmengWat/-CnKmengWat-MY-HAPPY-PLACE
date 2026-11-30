@@ -80,15 +80,25 @@ async function loadFriendSuggestions(term=''){
  box.innerHTML=people.map(p=>{
   const name=p.display_name||'NAN Friend';
   const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="">':escapePostHtml(name.slice(0,1).toUpperCase());
-  return '<article class="friend-result"><div class="friend-result-avatar">'+avatar+'</div><div class="friend-result-name"><b>'+escapePostHtml(name)+'</b><small>PROFILE ID: '+escapePostHtml(p.profile_id||'—')+'</small></div><button type="button" class="post-follow" data-follow-user="'+escapePostHtml(p.id)+'">'+(followed.has(p.id)?'Following':'＋ Add Friend')+'</button></article>';
+  return '<article class="friend-result" data-view-profile="'+escapePostHtml(p.id)+'" role="button" tabindex="0" aria-label="មើល Profile '+escapePostHtml(name)+'"><div class="friend-result-avatar">'+avatar+'</div><div class="friend-result-name"><b>'+escapePostHtml(name)+'</b><small>ID: '+escapePostHtml(p.profile_id||'—')+'</small></div><button type="button" class="post-follow" data-follow-user="'+escapePostHtml(p.id)+'">'+(followed.has(p.id)?'Following':'＋ Add Friend')+'</button></article>';
  }).join('');
 }
 $('friendSearchForm').onsubmit=async e=>{e.preventDefault();await loadFriendSuggestions($('friendSearchInput').value.trim())};
 $('friendResults').addEventListener('click',async e=>{
- const button=e.target.closest('[data-follow-user]');if(!button)return;
- await handleFeedAction(e);
- await loadFriendSuggestions($('friendSearchInput').value.trim());
+ const button=e.target.closest('[data-follow-user]');if(button){await handleFeedAction(e);await loadFriendSuggestions($('friendSearchInput').value.trim());return;}
+ const card=e.target.closest('[data-view-profile]');if(card)await openCommunityProfile(card.dataset.viewProfile);
 });
+$('friendResults').addEventListener('keydown',async e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button')){const card=e.target.closest('[data-view-profile]');if(card){e.preventDefault();await openCommunityProfile(card.dataset.viewProfile);}}});
+async function openCommunityProfile(profileUserId){
+ const {data:p,error}=await client.from('profiles').select('*').eq('id',profileUserId).maybeSingle();
+ if(error||!p){toast('មិនអាចបើក Profile បានទេ');return;}
+ let overlay=document.getElementById('communityProfileOverlay');
+ if(!overlay){overlay=document.createElement('div');overlay.id='communityProfileOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:18px';document.body.appendChild(overlay);}
+ const name=escapePostHtml(p.display_name||'NAN Friend');
+ const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':escapePostHtml((p.display_name||'N').slice(0,1).toUpperCase());
+ overlay.innerHTML='<section role="dialog" aria-modal="true" aria-label="Profile" style="width:min(100%,390px);background:var(--card,#fff);color:var(--text,#222);border-radius:22px;padding:22px;text-align:center;position:relative"><button id="communityProfileClose" type="button" aria-label="បិទ" style="position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:28px">×</button><div style="width:104px;height:104px;border-radius:50%;margin:24px auto 12px;background:#8b5cf6;display:flex;align-items:center;justify-content:center;font-size:38px;color:white;overflow:hidden">'+avatar+'</div><h2 style="margin:8px 0">'+name+'</h2><p style="margin:0 0 18px;opacity:.75">PROFILE ID: '+escapePostHtml(p.profile_id||'—')+'</p></section>';
+ overlay.querySelector('#communityProfileClose').onclick=()=>overlay.remove();overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};
+}
 function renderPeople(){ $('people').innerHTML=demoPeople.map(p=>`<div class="person"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('friendStrip').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('stories').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('')}
 function roomHtml(r){
  const roomCode=String(r[4]||'');
