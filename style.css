@@ -2559,3 +2559,8 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 /* Match profile copy icon size to the ID text */
 #profile.lit-profile .profile-id-copy{flex:0 0 14px;width:14px;height:14px;padding:0;}
 #profile.lit-profile .profile-id-copy img{width:11px;height:11px;}
+
+/* Compact Flaticon copy icon beside ROOM ID */
+.voice-id-row{gap:4px!important}
+.voice-id-copy{display:inline-flex;align-items:center;justify-content:center;flex:0 0 14px;width:14px;height:14px;padding:0;border:0;background:transparent;border-radius:0;line-height:1}
+.voice-id-copy img{display:block;width:11px;height:11px;object-fit:contain}
