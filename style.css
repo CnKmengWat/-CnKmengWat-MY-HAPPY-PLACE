@@ -2299,3 +2299,34 @@ body.partychat-mode .nan-main-header .partychat-header-title{
  78%{opacity:1;transform:translate(-50%,-155%) scale(1) rotate(0)}
  100%{opacity:0;transform:translate(-50%,-210%) scale(.82) rotate(5deg)}
 }
+
+
+/* NAN PARTY original cartoon sticker picker with Khmer captions */
+#voicePanel .voice-emoji-picker .voice-emoji-heading{
+ color:#f5eaff!important;font-size:15px!important;font-weight:700!important;
+}
+#voicePanel .voice-emoji-grid.voice-emoji-grid,
+#voicePanel .voice-emoji-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#voicePanel .voice-cartoon-sticker{
+ min-height:106px!important;padding:8px 4px!important;display:flex!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;border:1px solid rgba(255,255,255,.09)!important;
+ border-radius:17px!important;background:linear-gradient(145deg,#282033,#17131f)!important;
+}
+#voicePanel .voice-cartoon-sticker .voice-sticker-art{
+ display:grid!important;place-items:center!important;width:62px!important;height:62px!important;
+ border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#fff8,#fff0 68%)!important;
+ font-size:48px!important;line-height:1!important;filter:drop-shadow(0 4px 4px #0008)!important;
+}
+#voicePanel .voice-cartoon-sticker small{
+ color:#ffe4fb!important;font-size:12px!important;font-weight:700!important;line-height:1.25!important;
+}
+#voicePanel .voice-sticker-burst{
+ display:flex!important;flex-direction:column!important;align-items:center!important;gap:1px!important;
+}
+#voicePanel .voice-sticker-burst-art{font-size:clamp(45px,13vw,68px)!important;line-height:1!important}
+#voicePanel .voice-sticker-burst-label{
+ display:block!important;padding:3px 8px!important;border-radius:12px!important;
+ background:#fff!important;color:#8d2877!important;font-size:12px!important;font-weight:900!important;
+ line-height:1.2!important;box-shadow:0 2px 8px #0007!important;
+}
