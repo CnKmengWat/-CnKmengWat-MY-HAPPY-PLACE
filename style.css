@@ -2529,3 +2529,11 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 /* Keep the three-line room menu at the far right of the bottom toolbar */
 #voicePanel .voice-room-lit .voice-tool-row .voice-more-wrap{margin-left:auto!important;order:99!important;flex:0 0 auto!important;}
 #voicePanel .voice-room-lit .voice-tool-row #voiceMore{margin-left:0!important;}
+
+
+/* Three-dot shortcuts: one by member count and one at far right beside Gifts */
+#voicePanel .voice-more-top{display:flex;align-items:center;justify-content:center;margin-left:4px}
+#voicePanel .voice-more-top .voice-menu-button{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;font-size:20px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#voicePanel .voice-more-bottom{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 30px!important;width:30px!important;margin-left:auto!important}
+#voicePanel .voice-more-bottom .voice-menu-button{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;font-size:20px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#voicePanel .voice-more-bottom .voice-more-menu{top:auto!important;bottom:42px!important;right:0!important}
