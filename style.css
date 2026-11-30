@@ -2423,3 +2423,23 @@ body.partychat-mode .nan-main-header .partychat-header-title{
  0%,100%{transform:translateY(0) rotate(-7deg) scale(1)}
  50%{transform:translateY(-4px) rotate(7deg) scale(1.1)}
 }
+
+
+/* Hard override: make the cartoon itself oversized and fill the avatar circle */
+#voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile{
+ inset:-3px!important;width:calc(100% + 6px)!important;height:calc(100% + 6px)!important;
+ overflow:hidden!important;border-radius:50%!important;padding:0!important;
+ display:grid!important;place-items:center!important;
+ background:radial-gradient(circle at 35% 25%,#fff7d6 0%,#ffc5e7 55%,#a76aff 100%)!important;
+}
+#voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile>.voice-sticker-burst-art{
+ position:absolute!important;inset:-16%!important;width:132%!important;height:132%!important;
+ display:grid!important;place-items:center!important;
+ font-size:clamp(76px,22vw,112px)!important;line-height:1!important;
+ transform:scale(1.22)!important;transform-origin:center!important;
+ animation:nanStickerCharacterLaugh .32s ease-in-out infinite!important;
+}
+#voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile>.voice-sticker-burst-label{
+ z-index:2!important;bottom:1px!important;left:50%!important;
+ padding:2px 6px!important;font-size:9px!important;
+}
