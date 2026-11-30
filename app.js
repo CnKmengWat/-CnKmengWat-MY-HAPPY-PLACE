@@ -203,11 +203,11 @@ function showVoiceSticker(userId,sticker){
  const avatar=seat.querySelector('.voice-person-avatar');if(!avatar)return;
  const old=avatar.querySelector('.voice-sticker-burst');if(old)old.remove();
  const item=typeof sticker==='string'?{icon:sticker,label:''}:(sticker||{icon:'✨',label:''});
- const burst=document.createElement('span');burst.className='voice-sticker-burst';
+ const burst=document.createElement('span');burst.className='voice-sticker-burst voice-sticker-full-profile sticker-'+String(item.id||'default').replace(/[^a-z0-9_-]/gi,'');
  const art=document.createElement('span');art.className='voice-sticker-burst-art';art.textContent=item.icon||'✨';burst.appendChild(art);
  if(item.label){const caption=document.createElement('small');caption.className='voice-sticker-burst-label';caption.textContent=item.label;burst.appendChild(caption)}
  burst.setAttribute('aria-label',item.label||'Party sticker');
- avatar.appendChild(burst);setTimeout(()=>burst.remove(),2100);
+ avatar.appendChild(burst);setTimeout(()=>burst.remove(),2400);
 }
 function sendVoiceSticker(sticker){
  if(!liveRoom||!liveRoom.localParticipant)return;
