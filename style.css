@@ -2380,3 +2380,46 @@ body.partychat-mode .nan-main-header .partychat-header-title{
  0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}
  50%{transform:translateY(-5px) rotate(5deg) scale(1.08)}
 }
+
+
+/* Final: animated cartoon sticker completely covers the round member profile */
+#voicePanel #voicePeople .voice-person-avatar{
+ position:relative!important;overflow:visible!important;isolation:isolate!important;
+}
+#voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile{
+ position:absolute!important;inset:0!important;z-index:99!important;
+ width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+ box-sizing:border-box!important;margin:0!important;padding:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-direction:column!important;overflow:visible!important;border-radius:50%!important;
+ border:2px solid #fff!important;
+ background:radial-gradient(circle at 35% 25%,#fff 0%,#ffe8a8 48%,#f18bc7 100%)!important;
+ box-shadow:0 0 0 3px #f6c8ff,0 0 22px #e879f9!important;
+ animation:nanStickerAvatarFill 2.5s ease-in-out forwards!important;
+}
+#voicePanel #voicePeople .voice-sticker-full-profile .voice-sticker-burst-art{
+ width:100%!important;height:100%!important;display:grid!important;place-items:center!important;
+ font-size:clamp(48px,15vw,76px)!important;line-height:1!important;
+ filter:drop-shadow(0 5px 4px #0008)!important;
+ animation:nanStickerCharacterLaugh .32s ease-in-out infinite!important;
+}
+#voicePanel #voicePeople .voice-sticker-full-profile .voice-sticker-burst-label{
+ position:absolute!important;left:50%!important;bottom:-7px!important;transform:translateX(-50%)!important;
+ max-width:110%!important;white-space:nowrap!important;
+ padding:2px 7px!important;border-radius:12px!important;
+ background:#fff!important;color:#78236f!important;font-size:10px!important;font-weight:900!important;
+ box-shadow:0 2px 8px #0008!important;
+}
+@keyframes nanStickerAvatarFill{
+ 0%{opacity:0;transform:scale(.25) rotate(-18deg)}
+ 12%{opacity:1;transform:scale(1.12) rotate(8deg)}
+ 24%{transform:scale(1) rotate(-7deg)}
+ 38%{transform:scale(1.06) rotate(6deg)}
+ 52%{transform:scale(1) rotate(-5deg)}
+ 78%{opacity:1;transform:scale(1) rotate(0)}
+ 100%{opacity:0;transform:scale(.82) rotate(7deg)}
+}
+@keyframes nanStickerCharacterLaugh{
+ 0%,100%{transform:translateY(0) rotate(-7deg) scale(1)}
+ 50%{transform:translateY(-4px) rotate(7deg) scale(1.1)}
+}
