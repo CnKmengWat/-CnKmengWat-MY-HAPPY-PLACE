@@ -2546,3 +2546,7 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .profile-id-row small{overflow-wrap:anywhere;opacity:.9}
 .profile-id-copy{border:1px solid rgba(190,150,255,.35);border-radius:9px;background:rgba(132,80,190,.18);color:#f5eaff;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
 .profile-id-copy:active{transform:scale(.96)}
+
+.profile-id-copy{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:5px;border:0;background:transparent;cursor:pointer}
+.profile-id-copy img{display:block;width:19px;height:19px;object-fit:contain}
+.profile-id-copy:active{transform:scale(.92)}
