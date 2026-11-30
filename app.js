@@ -211,11 +211,14 @@ function showVoiceSticker(userId,sticker){
  const avatar=seat.querySelector('.voice-person-avatar');if(!avatar)return;
  const old=avatar.querySelector('.voice-sticker-burst');if(old)old.remove();
  const item=typeof sticker==='string'?{icon:sticker,label:''}:(sticker||{icon:'✨',label:''});
- const burst=document.createElement('span');burst.className='voice-sticker-burst voice-sticker-full-profile sticker-'+String(item.id||'default').replace(/[^a-z0-9_-]/gi,'');
- const art=document.createElement('span');art.className='voice-sticker-burst-art';art.textContent=item.icon||'✨';burst.appendChild(art);
- if(item.label){const caption=document.createElement('small');caption.className='voice-sticker-burst-label';caption.textContent=item.label;burst.appendChild(caption)}
+ const burst=document.createElement('span');
+ burst.className='voice-sticker-burst voice-sticker-full-profile sticker-'+String(item.id||'default').replace(/[^a-z0-9_-]/gi,'');
  burst.setAttribute('aria-label',item.label||'Party sticker');
- avatar.appendChild(burst);setTimeout(()=>burst.remove(),2400);
+ const art=document.createElement('span');art.className='voice-sticker-burst-art';
+ art.innerHTML='<svg class="nan-deer-avatar-sticker" viewBox="0 0 100 100" role="img" aria-label="តុក្កតាសត្វក្តាន់កំពុងសើច"><defs><linearGradient id="deerFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe6a2"/><stop offset="1" stop-color="#d99a48"/></linearGradient></defs><path d="M27 35 Q14 22 19 9 Q22 20 29 22 Q25 10 31 3 Q34 18 38 22 M68 35 Q83 22 78 9 Q75 20 68 22 Q72 10 66 3 Q63 18 59 22" fill="none" stroke="#9a6734" stroke-width="5" stroke-linecap="round"/><path d="M18 41 Q5 31 8 18 L24 29 M82 41 Q95 31 92 18 L76 29" fill="#e9a0a0" stroke="#9a6734" stroke-width="3"/><g class="deer-arms"><path d="M24 67 Q10 57 8 38" fill="none" stroke="#ffe0a0" stroke-width="12" stroke-linecap="round"/><path d="M76 67 Q90 54 88 30" fill="none" stroke="#ffe0a0" stroke-width="12" stroke-linecap="round"/><path d="M7 40 L3 17" stroke="#8df06b" stroke-width="7" stroke-linecap="round"/><path d="M89 32 L96 8" stroke="#8df06b" stroke-width="7" stroke-linecap="round"/></g><ellipse cx="50" cy="55" rx="34" ry="38" fill="url(#deerFace)" stroke="#9a6734" stroke-width="2.5"/><path d="M19 43 Q50 27 81 43 L78 53 Q50 45 22 53Z" fill="#211b25"/><path d="M23 44 L43 43 L45 55 L27 55Z M55 43 L77 44 L73 55 L56 55Z" fill="#080a13" stroke="#111" stroke-width="2"/><path d="M28 46 l7 5 M61 46 l7 5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="50" cy="65" rx="5" ry="3.5" fill="#39251d"/><path d="M37 72 Q50 89 64 72 Q52 78 37 72" fill="#6c211d"/><path d="M43 74 Q51 79 59 74" fill="none" stroke="#ff6d8c" stroke-width="4" stroke-linecap="round"/><path d="M38 93 Q50 85 63 93 L67 100 L33 100Z" fill="#48a8e9"/><circle cx="31" cy="65" r="4" fill="#f48c82" opacity=".8"/><circle cx="69" cy="65" r="4" fill="#f48c82" opacity=".8"/></svg>';
+ burst.appendChild(art);
+ avatar.appendChild(burst);
+ setTimeout(()=>{if(burst.isConnected)burst.remove()},3000);
 }
 function sendVoiceSticker(sticker){
  if(!liveRoom||!liveRoom.localParticipant)return;
