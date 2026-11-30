@@ -162,24 +162,32 @@ function ensureVoicePanel(){
  $('voiceChatForm').onsubmit=sendVoiceChatMessage;
  
  const nanPartyStickers=[
-  {id:'bear-laugh',icon:'🐻',label:'ហាហា'},
-  {id:'bunny-love',icon:'🐰',label:'ស្រឡាញ់'},
-  {id:'chick-wow',icon:'🐥',label:'អស្ចារ្យ!'},
-  {id:'bear-happy',icon:'🐻',label:'សប្បាយចិត្ត'},
-  {id:'bunny-no',icon:'🐰',label:'អត់ទេ'},
-  {id:'chick-what',icon:'🐥',label:'អីគេ?'},
-  {id:'bunny-sad',icon:'🐰',label:'សោកសៅ'},
-  {id:'bear-hug',icon:'🐻',label:'អោបមួយ'},
-  {id:'chick-surprise',icon:'🐥',label:'ភ្ញាក់ផ្អើល'},
-  {id:'bunny-thanks',icon:'🐰',label:'អរគុណ'},
-  {id:'bear-cool',icon:'🐻',label:'ឡូយណាស់'},
-  {id:'chick-heart',icon:'🐥',label:'ថើបមួយ'}
+  {id:'deer-kiss',icon:'🦌💕',label:'ថើបមួយ'},
+  {id:'deer-love',icon:'🦌💋',label:'ស្រឡាញ់'},
+  {id:'deer-cheer',icon:'🦌🙌',label:'អបអរ'},
+  {id:'deer-cry',icon:'🦌😭',label:'យំ'},
+  {id:'deer-laugh',icon:'🦌😂',label:'សើច'},
+  {id:'deer-cool',icon:'🦌😎',label:'ឡូយ'},
+  {id:'deer-sleep',icon:'🦌😴',label:'ងងុយ'},
+  {id:'deer-happy',icon:'🦌🥰',label:'រីករាយ'},
+  {id:'deer-cheers',icon:'🦌🥂',label:'ជល់កែវ'},
+  {id:'deer-wow',icon:'🦌😲',label:'ភ្ញាក់ផ្អើល'},
+  {id:'deer-ten',icon:'🎰',label:'សំណាង'},
+  {id:'deer-dice',icon:'🎲',label:'ឡុកឡាក់'},
+  {id:'deer-dice2',icon:'🎲🎲',label:'លេងហ្គេម'},
+  {id:'deer-peace',icon:'✌️',label:'សន្តិភាព'},
+  {id:'deer-angry',icon:'🦌😡',label:'ខឹង'},
+  {id:'deer-shy',icon:'🦌🥺',label:'អៀន'},
+  {id:'deer-mad',icon:'🦌😤',label:'មួម៉ៅ'},
+  {id:'deer-music',icon:'🦌🎤',label:'ច្រៀង'},
+  {id:'deer-heart',icon:'🦌❤️',label:'បេះដូង'},
+  {id:'deer-thanks',icon:'🦌🙏',label:'អរគុណ'}
  ];
- const stickerButton=st=>'<button type="button" class="voice-sticker voice-cartoon-sticker" data-sticker="'+st.id+'"><span class="voice-sticker-art">'+st.icon+'</span><small>'+st.label+'</small></button>';
+ const stickerButton=st=>'<button type="button" class="voice-sticker voice-cartoon-sticker" data-sticker="'+st.id+'" aria-label="'+st.label+'" title="'+st.label+'"><span class="voice-sticker-art">'+st.icon+'</span></button>';
  panel.insertAdjacentHTML('beforeend',`<div id="voiceEmojiPicker" class="voice-emoji-picker" hidden>
    <div class="voice-emoji-grip"></div>
-   <div class="voice-emoji-heading">Sticker ប្រើថ្មីៗ</div>
-   <div class="voice-emoji-grid recent">${nanPartyStickers.slice(0,6).map(stickerButton).join('')}</div>
+   <div class="voice-emoji-heading">ប្រើថ្មីៗ</div>
+   <div class="voice-emoji-grid recent">${nanPartyStickers.slice(0,10).map(stickerButton).join('')}</div>
    <div class="voice-emoji-heading all">Sticker ទាំងអស់</div>
    <div class="voice-emoji-grid all">${nanPartyStickers.map(stickerButton).join('')}</div>
  </div>`);
