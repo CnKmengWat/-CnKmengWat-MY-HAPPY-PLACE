@@ -2239,3 +2239,21 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-name{font-size:12px!important}
   #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-text{font-size:13px!important}
 }
+
+
+/* Full-screen Party Room */
+#voicePanel{
+  inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  padding:0!important;margin:0!important;place-items:stretch!important;
+  background:linear-gradient(160deg,#21143e,#130d29 58%,#100b20)!important;
+}
+#voicePanel .voice-card.voice-room-lit{
+  width:100%!important;max-width:none!important;
+  height:100%!important;max-height:none!important;min-height:100%!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+  padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))!important;
+}
+#voicePanel .voice-room-lit .voice-party-tools{
+  padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;
+}
