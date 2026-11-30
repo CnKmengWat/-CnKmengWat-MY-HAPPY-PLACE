@@ -91,18 +91,19 @@ $('friendResults').addEventListener('click',async e=>{
 });
 function renderPeople(){ $('people').innerHTML=demoPeople.map(p=>`<div class="person"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('friendStrip').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('stories').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('')}
 function roomHtml(r){
+ const roomCode=String(r[4]||'');
  const isPrivate=String(r[2]||'').toLowerCase().includes('private');
  const title=String(r[1]||'NAN PARTY Voice');
  const detail=String(r[2]||'NAN PARTY · Public');
  const art=String(r[0]||'🎙️');
  const joinAttrs=r[3]?'data-room-id="'+escapeVoiceText(r[3])+'"':'data-join="'+escapeVoiceText(title)+'"';
- return `<article class="room voice-room-card"><div class="room-cover ${isPrivate?'private':''}"><span class="room-cover-symbol">${art}</span><span class="room-live-pill">● LIVE</span><div class="room-avatar-stack"><span>${demoPeople[0][0]}</span><span>${demoPeople[1][0]}</span><span>${demoPeople[2][0]}</span></div></div><div class="room-info"><b>${escapeVoiceText(title)}</b><small>🎙️ ${escapeVoiceText(detail)} · ${isPrivate?'Private':'Public'}</small></div><button class="join" ${joinAttrs}>ចូលរួម</button></article>`;
+ return `<article class="room voice-room-card"><div class="room-cover ${isPrivate?'private':''}"><span class="room-cover-symbol">${art}</span><span class="room-live-pill">● LIVE</span><div class="room-avatar-stack"><span>${demoPeople[0][0]}</span><span>${demoPeople[1][0]}</span><span>${demoPeople[2][0]}</span></div></div><div class="room-info"><b>${escapeVoiceText(title)}</b><small>🎙️ ${escapeVoiceText(detail)} · ${isPrivate?'Private':'Public'}${roomCode?' · ROOM ID: '+escapeVoiceText(roomCode):''}</small></div><button class="join" ${joinAttrs}>ចូលរួម</button></article>`;
 }
 async function loadPartyRooms(tab='Following'){
  const box=$('feedList');if(!box)return;
  if(!client){box.innerHTML='<p class="hint">សូមភ្ជាប់គណនីដើម្បីមើល Party Room។</p>';return}
  box.innerHTML='<p class="hint">កំពុងស្វែងរក Party Room...</p>';
- let query=client.from('rooms').select('id,title,topic,room_type,host_id,created_at').eq('room_type','Public').order('created_at',{ascending:false}).limit(100);
+ let query=client.from('rooms').select('id,title,topic,room_type,host_id,room_code,created_at').eq('room_type','Public').order('created_at',{ascending:false}).limit(100);
  const result=await query;
  if(result.error){box.innerHTML='<p class="hint">ទាញ Room មិនបាន៖ '+escapeVoiceText(result.error.message)+'</p>';return}
  let rooms=result.data||[];
@@ -131,7 +132,7 @@ async function loadPartyRooms(tab='Following'){
   rooms=rooms.filter(r=>!followedIds.includes(r.host_id)).sort(()=>Math.random()-.5);
  }
  if(!rooms.length){box.innerHTML='<p class="hint">'+(tab==='Following'?'មិនទាន់មាន Room ពីមិត្តដែលអ្នក Follow ទេ។':'មិនទាន់មាន Party Room ទេ។')+'</p>';return}
- box.innerHTML=rooms.map(r=>roomHtml(['🎙️',r.title,(r.topic||'NAN PARTY')+' · Public',r.id])).join('');
+ box.innerHTML=rooms.map(r=>roomHtml(['🎙️',r.title,(r.topic||'NAN PARTY')+' · Public',r.id,r.room_code])).join('');
  bindRoomJoins();
  if(rooms.length)warmVoiceToken(rooms[0].id);
 }
@@ -142,12 +143,12 @@ async function loadRooms(){
   $('allRooms').innerHTML=demoRooms.map(roomHtml).join('');
   bindRoomJoins();return;
  }
- const {data,error}=await client.from('rooms').select('id,title,topic,room_type,created_at').order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await client.from('rooms').select('id,title,topic,room_type,room_code,created_at').order('created_at',{ascending:false}).limit(50);
  if(error){
   const message='<p class="hint">មិនអាចទាញបន្ទប់បាន៖ '+escapeVoiceText(error.message)+'</p>';
   if($('roomCards'))$('roomCards').innerHTML=message;if($('allRooms'))$('allRooms').innerHTML=message;return;
  }
- const rooms=(data||[]).map(r=>[r.room_type==='Private'?'🔒':'🎙️',r.title,(r.topic||'NAN PARTY')+' · '+r.room_type,r.id]);
+ const rooms=(data||[]).map(r=>[r.room_type==='Private'?'🔒':'🎙️',r.title,(r.topic||'NAN PARTY')+' · '+r.room_type,r.id,r.room_code]);
  if($('roomCards'))$('roomCards').innerHTML=rooms.slice(0,2).map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់សាធារណៈទេ។ សូមបង្កើតបន្ទប់មួយសិន។</p>';
  $('allRooms').innerHTML=rooms.map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
  bindRoomJoins();
@@ -320,10 +321,10 @@ async function updateVoicePeople(){
  }));
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-async function joinVoiceRoom(roomId,title){
+async function joinVoiceRoom(roomId,title,roomCode){
  currentVoiceRoomId=String(roomId);currentVoiceRoomLevel=1;
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
- ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(roomId);$('voiceStatus').textContent='';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
+ ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(roomCode||roomId);$('voiceStatus').textContent='';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
   const {data,sdk}=await requestVoiceToken(roomId);
   const {Room,RoomEvent}=sdk;liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;audio.muted=voiceSoundMuted;$('voiceAudio').appendChild(audio)}updateVoicePeople()});
@@ -360,10 +361,11 @@ function bindRoomJoins(){
   b.dataset.joining='true';b.disabled=true;
   const roomId=b.dataset.roomId;
   const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';
+  const roomCode=(b.closest('.room')?.querySelector('.room-info small')?.textContent.match(/ROOM ID:\s*(\d{8})/)||[])[1]||'';
   // Start voice connection immediately; save membership in parallel without blocking entry.
   const membershipPromise=client.from('room_members').upsert({room_id:roomId,user_id:user.id},{onConflict:'room_id,user_id'});
   try{
-   await joinVoiceRoom(roomId,title);
+   await joinVoiceRoom(roomId,title,roomCode);
    const membership=await membershipPromise;
    if(membership.error)console.warn('Room membership save failed:',membership.error);
   }catch(e){toast('ចូលបន្ទប់មិនបាន៖ '+(e.message||String(e)))}
@@ -527,7 +529,7 @@ $('discoverPostForm').onsubmit=async e=>{e.preventDefault();await publishPost($(
 renderPeople();renderRooms();
 $('makeRoom').onclick=async()=>{$('sideMenu')?.classList.add('hidden');page('rooms');if(!user){page('auth');toast('សូម Login មុនបង្កើតបន្ទប់');return}const {data:owned,error}=await client.from('rooms').select('id,title').eq('host_id',user.id).limit(1);if(error){toast('ពិនិត្យបន្ទប់មិនបាន៖ '+error.message);return}if(owned?.length){$('roomForm').classList.add('hidden');toast('កំពុងចូល Party Room របស់អ្នក...');await joinVoiceRoom(owned[0].id,owned[0].title);return}$('roomMessage').textContent='';$('roomForm').classList.remove('hidden');$('roomTitle').focus()};
 $('cancelRoom').onclick=()=>{$('roomForm').classList.add('hidden');$('roomMessage').textContent=''};
-$('roomForm').onsubmit=async e=>{e.preventDefault();if(!client||!user){$('roomMessage').textContent='សូម Login និងភ្ជាប់ Supabase ជាមុន';return}const title=$('roomTitle').value.trim();const topic=$('roomTopic')?.value.trim()||'';if(!title)return;$('roomMessage').textContent='កំពុងពិនិត្យគណនី...';const {data:owned,error:checkError}=await client.from('rooms').select('id').eq('host_id',user.id).limit(1);if(checkError){$('roomMessage').textContent='ពិនិត្យបន្ទប់មិនបាន៖ '+checkError.message;return}if(owned?.length){$('roomMessage').textContent='គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។';return}$('roomMessage').textContent='កំពុងបង្កើតបន្ទប់...';const {data,error}=await client.from('rooms').insert({host_id:user.id,title,topic,room_type:'Public'}).select('id').single();if(error){$('roomMessage').textContent=error.code==='23505'?'គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។':'បង្កើតមិនបាន៖ '+error.message;return}const {error:memberError}=await client.from('room_members').upsert({room_id:data.id,user_id:user.id},{onConflict:'room_id,user_id'});if(memberError){$('roomMessage').textContent='បានបង្កើតបន្ទប់ ប៉ុន្តែចូលបន្ទប់មិនបាន៖ '+memberError.message;return}$('roomForm').reset();$('roomForm').classList.add('hidden');$('roomMessage').textContent='';toast('បានបង្កើត Room ជោគជ័យ! កំពុងចូលបន្ទប់...');await loadRooms();await joinVoiceRoom(data.id,title)};
+$('roomForm').onsubmit=async e=>{e.preventDefault();if(!client||!user){$('roomMessage').textContent='សូម Login និងភ្ជាប់ Supabase ជាមុន';return}const title=$('roomTitle').value.trim();const topic=$('roomTopic')?.value.trim()||'';if(!title)return;$('roomMessage').textContent='កំពុងពិនិត្យគណនី...';const {data:owned,error:checkError}=await client.from('rooms').select('id').eq('host_id',user.id).limit(1);if(checkError){$('roomMessage').textContent='ពិនិត្យបន្ទប់មិនបាន៖ '+checkError.message;return}if(owned?.length){$('roomMessage').textContent='គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។';return}$('roomMessage').textContent='កំពុងបង្កើតបន្ទប់...';let roomCode=(user.email||'').toLowerCase()==='lonjamnan050@gmail.com'?'86658803':'';if(!roomCode){for(let attempt=0;attempt<12;attempt++){const candidate=String(Math.floor(10000000+Math.random()*90000000));const {data:existing}=await client.from('rooms').select('id').eq('room_code',candidate).maybeSingle();if(!existing){roomCode=candidate;break}}}if(!roomCode){$('roomMessage').textContent='មិនអាចបង្កើត ROOM ID បាន សូមសាកម្ដងទៀត';return}const {data,error}=await client.from('rooms').insert({host_id:user.id,title,topic,room_type:'Public',room_code:roomCode}).select('id,room_code').single();if(error){$('roomMessage').textContent=error.code==='23505'?'គណនីនេះមាន Party Room រួចហើយ។ មួយគណនីអាចបង្កើតបានតែមួយបន្ទប់ប៉ុណ្ណោះ។':'បង្កើតមិនបាន៖ '+error.message;return}const {error:memberError}=await client.from('room_members').upsert({room_id:data.id,user_id:user.id},{onConflict:'room_id,user_id'});if(memberError){$('roomMessage').textContent='បានបង្កើតបន្ទប់ ប៉ុន្តែចូលបន្ទប់មិនបាន៖ '+memberError.message;return}$('roomForm').reset();$('roomForm').classList.add('hidden');$('roomMessage').textContent='';toast('បានបង្កើត Room ជោគជ័យ! កំពុងចូលបន្ទប់...');await loadRooms();await joinVoiceRoom(data.id,title,data.room_code)};
 const filterOverlay=$('friendFilterOverlay');
  function openFriendFilter(){filterOverlay?.classList.remove('hidden')}
  function closeFriendFilter(){filterOverlay?.classList.add('hidden')}
