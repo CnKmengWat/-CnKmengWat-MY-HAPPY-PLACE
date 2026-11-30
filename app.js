@@ -160,7 +160,22 @@ function ensureVoicePanel(){
  const card=panel.querySelector('.voice-card');if(card)card.style.cssText='width:100%;max-width:none;height:100%;max-height:none;min-height:100%;overflow:auto;box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#45266f 0%,transparent 55%),linear-gradient(160deg,#21143e,#130d29 58%,#100b20);color:#fff;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start;';
  document.body.appendChild(panel);
  $('voiceChatForm').onsubmit=sendVoiceChatMessage;
- $('voiceEmoji').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'😊';input.focus();};$('voiceRoomItem').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎴';input.focus();};$('voiceGift').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎁';input.focus();};
+ 
+ panel.insertAdjacentHTML('beforeend',`<div id="voiceEmojiPicker" class="voice-emoji-picker" hidden>
+   <div class="voice-emoji-grip"></div>
+   <div class="voice-emoji-heading">Recently used</div>
+   <div class="voice-emoji-grid recent">
+    ${['🥰','😘','😎','😭','😂','😍','😊','🤗','🥳','😴'].map(e=>'<button type="button" class="voice-sticker" data-emoji="'+e+'">'+e+'</button>').join('')}
+   </div>
+   <div class="voice-emoji-heading all">All stickers</div>
+   <div class="voice-emoji-grid all">
+    ${['🎰','🎲','🎲','✌️','😤','🥺','😁','🙈','🎤','🎵','❤️','🔥','👏','💜','🌹','🎁','🤩','😇','😭','😘','🥰','😜','💋','👍','🙏'].map(e=>'<button type="button" class="voice-sticker" data-emoji="'+e+'">'+e+'</button>').join('')}
+   </div>
+ </div>`);
+ const emojiPicker=$('voiceEmojiPicker');
+ $('voiceEmoji').onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;$('voiceEmoji').setAttribute('aria-expanded',String(!emojiPicker.hidden));};
+ emojiPicker.addEventListener('click',e=>{const sticker=e.target.closest('[data-emoji]');if(!sticker)return;const input=$('voiceChatInput');input.value=(input.value||'')+sticker.dataset.emoji;input.focus();emojiPicker.hidden=true;$('voiceEmoji').setAttribute('aria-expanded','false');});
+ $('voiceRoomItem').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎴';input.focus();};$('voiceGift').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎁';input.focus();};
  $('voiceClose').onclick=leaveVoiceRoom;$('voiceMore').onclick=()=>{const menu=$('voiceMoreMenu');const opening=menu.hidden;menu.hidden=!opening;$('voiceMore').setAttribute('aria-expanded',String(opening));};$('voiceMenuLeave').onclick=()=>{ $('voiceMoreMenu').hidden=true;$('voiceMore').setAttribute('aria-expanded','false');leaveVoiceRoom(); };
  $('voiceMute').onclick=async()=>{if(!liveRoom)return;const enabled=!liveRoom.localParticipant.isMicrophoneEnabled;try{await liveRoom.localParticipant.setMicrophoneEnabled(enabled);$('voiceMute').textContent=enabled?'🎤':'🔇';$('voiceMute').title=enabled?'បិទ Mic':'បើក Mic';$('voiceMute').setAttribute('aria-label',$('voiceMute').title);}catch(e){$('voiceStatus').textContent='មិនអាចប្រើ Microphone៖ '+e.message}};
  $('voiceSound').onclick=()=>{voiceSoundMuted=!voiceSoundMuted;document.querySelectorAll('#voiceAudio audio').forEach(audio=>audio.muted=voiceSoundMuted);$('voiceSound').textContent=voiceSoundMuted?'🔇':'🔊';$('voiceSound').title=voiceSoundMuted?'បើកសំឡេង':'បិទសំឡេង';$('voiceSound').setAttribute('aria-label',$('voiceSound').title);};
