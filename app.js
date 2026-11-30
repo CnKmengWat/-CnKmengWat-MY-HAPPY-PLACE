@@ -97,20 +97,32 @@ async function openCommunityProfile(profileUserId){
  let overlay=document.getElementById('communityProfileOverlay');
  if(!overlay){overlay=document.createElement('div');overlay.id='communityProfileOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:var(--bg,#f7f4fb);color:var(--text,#222);overflow-y:auto';document.body.appendChild(overlay);}
  const name=escapePostHtml(p.display_name||'NAN Friend');
- const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':escapePostHtml((p.display_name||'N').slice(0,1).toUpperCase());
+ const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="Profile">':escapePostHtml((p.display_name||'N').slice(0,1).toUpperCase());
  const cover=p.cover_url||'';
- overlay.innerHTML='<div style="max-width:600px;min-height:100%;margin:auto;background:var(--card,#fff)"><header style="height:54px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid rgba(128,128,128,.2);position:sticky;top:0;background:var(--card,#fff);z-index:2"><button id="communityProfileBack" type="button" aria-label="ត្រឡប់" style="border:0;background:transparent;font-size:28px">‹</button><b>Profile</b></header><div style="height:150px;background:'+(cover?'center/cover url('+JSON.stringify(cover)+')':'linear-gradient(135deg,#56326b,#262e55)')+'"></div><div style="padding:0 20px 24px"><div style="width:104px;height:104px;border-radius:50%;margin-top:-52px;border:4px solid var(--card,#fff);background:#8b5cf6;display:flex;align-items:center;justify-content:center;font-size:38px;color:white;overflow:hidden;position:relative">'+avatar+'</div><h2 style="margin:12px 0 4px">'+name+'</h2><p style="margin:0 0 18px;opacity:.75">PROFILE ID: '+escapePostHtml(p.profile_id||'—')+'</p><div style="display:flex;gap:10px"><button id="communityProfileFollow" type="button" class="primary" style="flex:1">＋ Add Friend</button></div><hr style="margin:22px 0;opacity:.2"><h3>Posts</h3><div id="communityProfilePosts" style="padding:26px 8px;text-align:center;opacity:.7">មិនទាន់មាន Post ទេ</div></div></div>';
+ const [followingCount,followersCount,existingResult]=await Promise.all([
+  client.from('user_follows').select('following_id',{count:'exact',head:true}).eq('follower_id',profileUserId),
+  client.from('user_follows').select('follower_id',{count:'exact',head:true}).eq('following_id',profileUserId),
+  user?client.from('user_follows').select('following_id').eq('follower_id',user.id).eq('following_id',profileUserId).maybeSingle():Promise.resolve({data:null,error:null})
+ ]);
+ let isFollowing=!!existingResult.data;
+ overlay.innerHTML='<section class="page lit-profile community-public-profile" style="display:block;min-height:100vh;max-width:600px;margin:0 auto;padding-bottom:36px"><div style="height:52px;display:flex;align-items:center;padding:0 14px;background:var(--card,#fff);position:sticky;top:0;z-index:5"><button id="communityProfileBack" type="button" aria-label="ត្រឡប់" style="border:0;background:transparent;font-size:28px;padding:0 12px 0 0">‹</button><b>Profile</b></div><div class="profile-cover" style="'+(cover?'background-image:url(&quot;'+escapePostHtml(cover)+'&quot;);background-size:cover;background-position:center;':'')+'"></div><div class="lit-profile-heading"><div class="profile-avatar">'+avatar+'</div><div class="lit-profile-identity"><h1>'+name+'</h1><div class="profile-id-row"><small>ID <span>'+escapePostHtml(p.profile_id||'—')+'</span></small></div><p>✨ Make friends • Share moments • Be happy</p></div></div><div class="lit-profile-actions"><button class="outline" id="communityProfileFollow" type="button">'+(isFollowing?'Following':'＋ Add Friend')+'</button></div><div class="stats lit-profile-stats"><div><b id="communityFollowingCount">'+(followingCount.count||0)+'</b><small>Following</small></div><div><b id="communityFollowersCount">'+(followersCount.count||0)+'</b><small>Followers</small></div><div><b>0</b><small>Visits</small></div></div><div class="lit-post-heading"><b>Posts</b><span>រូបភាព និង Moments</span></div><div id="communityProfilePosts" class="feed-list profile-posts"><div class="lit-empty-post">📷<b>កំពុងទាញ Moments...</b></div></div></section>';
  overlay.querySelector('#communityProfileBack').onclick=()=>overlay.remove();
  const followBtn=overlay.querySelector('#communityProfileFollow');
- const {data:existingFollow}=await client.from('user_follows').select('following_id').eq('follower_id',user.id).eq('following_id',profileUserId).maybeSingle();
- if(existingFollow)followBtn.textContent='Following';
  followBtn.onclick=async()=>{
   if(!user){page('auth');return;}
   followBtn.disabled=true;
-  if(existingFollow){const {error:delError}=await client.from('user_follows').delete().eq('follower_id',user.id).eq('following_id',profileUserId);if(delError)toast('មិនអាច Unfollow បានទេ');else followBtn.textContent='＋ Add Friend';}
-  else{const {error:addError}=await client.from('user_follows').insert({follower_id:user.id,following_id:profileUserId});if(addError)toast('Add Friend មិនបាន៖ '+addError.message);else followBtn.textContent='Following';}
+  if(isFollowing){
+   const {error:delError}=await client.from('user_follows').delete().eq('follower_id',user.id).eq('following_id',profileUserId);
+   if(delError)toast('មិនអាច Unfollow បានទេ');
+   else{isFollowing=false;followBtn.textContent='＋ Add Friend';overlay.querySelector('#communityFollowersCount').textContent=Math.max(0,Number(overlay.querySelector('#communityFollowersCount').textContent)-1);}
+  }else{
+   const {error:addError}=await client.from('user_follows').insert({follower_id:user.id,following_id:profileUserId});
+   if(addError)toast('Add Friend មិនបាន៖ '+addError.message);
+   else{isFollowing=true;followBtn.textContent='Following';overlay.querySelector('#communityFollowersCount').textContent=Number(overlay.querySelector('#communityFollowersCount').textContent)+1;}
+  }
   followBtn.disabled=false;
  };
+ await loadDatabaseFeed('Recent','communityProfilePosts',profileUserId);
 }
 function renderPeople(){ $('people').innerHTML=demoPeople.map(p=>`<div class="person"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('friendStrip').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('stories').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('')}
 function roomHtml(r){
