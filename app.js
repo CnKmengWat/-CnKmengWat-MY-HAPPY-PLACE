@@ -305,7 +305,7 @@ async function joinVoiceRoom(roomId,title){
   liveRoom.on(RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(el=>el.remove());updateVoicePeople()});
   liveRoom.on(RoomEvent.ParticipantConnected,updateVoicePeople);liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);liveRoom.on(RoomEvent.ActiveSpeakersChanged,updateVoicePeople);
   liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';});
-  $('voiceStatus').textContent='កំពុងភ្ជាប់ទៅបន្ទប់...';
+  $('voiceStatus').textContent='';
   await liveRoom.connect(data.url,data.token);
   voiceSoundMuted=!!getSetting('muteSound',false);await liveRoom.localParticipant.setMicrophoneEnabled(!!getSetting('autoMic',true));
   $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceChatHistory=[];voiceGameScore=0;$('voiceStatus').textContent='បានភ្ជាប់ហើយ! អ្នកអាចនិយាយជាមួយមិត្តភក្តិបាន។';await updateVoicePeople();
