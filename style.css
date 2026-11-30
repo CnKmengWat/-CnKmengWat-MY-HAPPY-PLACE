@@ -1989,3 +1989,37 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   font-size:22px!important;
 }
 #voicePanel .voice-chat-inline-form{flex:1 1 auto!important;width:100%!important;min-width:0!important}
+
+
+/* Frameless voice toolbar: remove outlines, borders and boxed backgrounds */
+#voicePanel .voice-tool-row .voice-control-group .voice-round-btn,
+#voicePanel .voice-tool-row #voiceGift,
+#voicePanel .voice-chat-inline-form,
+#voicePanel .voice-chat-inline-form input,
+#voicePanel .voice-chat-inline-form button{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#voicePanel .voice-tool-row .voice-control-group .voice-round-btn{
+  background:transparent!important;
+  border-radius:50%!important;
+}
+#voicePanel .voice-chat-inline-form{
+  background:transparent!important;
+  border-radius:0!important;
+}
+#voicePanel .voice-chat-inline-form input{
+  background:transparent!important;
+  border-radius:0!important;
+}
+#voicePanel .voice-chat-inline-form input:focus,
+#voicePanel .voice-chat-inline-form button:focus,
+#voicePanel .voice-tool-row button:focus-visible{
+  outline:0!important;
+  box-shadow:none!important;
+}
+#voicePanel .voice-chat-inline-form button{
+  background:transparent!important;
+  border-radius:0!important;
+}
