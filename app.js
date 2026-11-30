@@ -153,7 +153,7 @@ async function loadRooms(){
  bindRoomJoins();
  if(rooms.length)warmVoiceToken(rooms[0].id);
 }
-let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,coinBalance=0,currentVoiceRoomLevel=1;
+let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,coinBalance=0,currentVoiceRoomLevel=1,myVoiceSeatIndex=0;
 let voiceTokenCache=new Map();
 async function requestVoiceToken(roomId){
  const key=String(roomId),cached=voiceTokenCache.get(key);
@@ -279,19 +279,29 @@ async function updateVoicePeople(){
  }
  if(!liveRoom)return;
  const seatLimit=voiceSeatLimit();
- const visiblePeople=people.slice(0,seatLimit);
+ const remotePeople=people.filter(p=>!p.local).slice(0,seatLimit-1);
+ const localPerson=people.find(p=>p.local);
+ const seatPeople=Array(seatLimit).fill(null);
+ if(localPerson)seatPeople[Math.max(0,Math.min(seatLimit-1,myVoiceSeatIndex))]=localPerson;
+ let remoteIndex=0;
+ for(let i=0;i<seatLimit&&remoteIndex<remotePeople.length;i++){if(!seatPeople[i])seatPeople[i]=remotePeople[remoteIndex++];}
  const speakerLevels=new Map((liveRoom.activeSpeakers||[]).map(p=>[p.identity,Math.max(0,Math.min(1,Number(p.audioLevel)||0))]));
- const occupied=visiblePeople.map(p=>{
+ const seatsHtml=seatPeople.map((p,index)=>{
+  if(!p)return '<button type="button" class="voice-person empty-seat" data-empty-seat="'+index+'" aria-label="ជ្រើសរើសកៅអីនេះ"><span class="empty-seat-icon">🪑</span><b>Join</b></button>';
   const profile=voiceProfileCache[p.id]||{};
   const name=profile.display_name||(p.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');
   const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());
   const speaking=speakerLevels.has(p.id);
-  const level=speakerLevels.get(p.id)||0;
   return '<div class="voice-person occupied'+(speaking?' speaking':'')+'" data-voice-user="'+escapeVoiceText(p.id)+'"><div class="voice-person-avatar">'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(p.local?'អ្នក':'សមាជិក')+'</small></div>';
  });
- const emptySeats=Array.from({length:Math.max(0,seatLimit-visiblePeople.length)},(_,i)=>'<div class="voice-person empty-seat"><span class="empty-seat-icon">🪑</span><b>Join</b><small>កៅអី '+(visiblePeople.length+i+1)+'</small></div>');
  if($('voiceSeatLevel'))$('voiceSeatLevel').textContent='ROOM LEVEL '+currentVoiceRoomLevel+' · '+seatLimit+' កៅអី';
- $('voicePeople').innerHTML=occupied.concat(emptySeats).join('');
+ $('voicePeople').innerHTML=seatsHtml.join('');
+ $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',()=>{
+  const next=Number(seat.dataset.emptySeat);
+  if(!Number.isInteger(next)||next<0||next>=seatLimit)return;
+  myVoiceSeatIndex=next;
+  updateVoicePeople();
+ }));
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title){
