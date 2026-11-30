@@ -2280,3 +2280,22 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 @media(min-width:600px){
  #voicePanel .voice-emoji-picker{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,560px)!important;border-radius:28px 28px 0 0!important}
 }
+
+
+/* Animated sticker floats above the member's profile avatar */
+#voicePanel .voice-person-avatar{position:relative!important;overflow:visible!important}
+#voicePanel .voice-sticker-burst{
+ position:absolute!important;z-index:30!important;left:50%!important;top:48%!important;
+ display:block!important;pointer-events:none!important;white-space:nowrap!important;
+ font-size:clamp(42px,12vw,64px)!important;line-height:1!important;
+ filter:drop-shadow(0 5px 8px rgba(0,0,0,.5))!important;
+ transform:translate(-50%,-50%) scale(.35) rotate(-12deg)!important;
+ animation:nanPartyStickerFloat 1.8s cubic-bezier(.2,.75,.25,1) forwards!important;
+}
+@keyframes nanPartyStickerFloat{
+ 0%{opacity:0;transform:translate(-50%,-20%) scale(.3) rotate(-14deg)}
+ 16%{opacity:1;transform:translate(-50%,-75%) scale(1.18) rotate(7deg)}
+ 34%{transform:translate(-50%,-95%) scale(1) rotate(-4deg)}
+ 78%{opacity:1;transform:translate(-50%,-155%) scale(1) rotate(0)}
+ 100%{opacity:0;transform:translate(-50%,-210%) scale(.82) rotate(5deg)}
+}
