@@ -297,7 +297,7 @@ function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 async function joinVoiceRoom(roomId,title){
  currentVoiceRoomId=String(roomId);currentVoiceRoomLevel=1;
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
- ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(roomId).slice(0,12);$('voiceStatus').textContent='កំពុងស្នើសុំ Token...';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
+ ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(roomId).slice(0,12);$('voiceStatus').textContent='';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
   const {data,sdk}=await requestVoiceToken(roomId);
   const {Room,RoomEvent}=sdk;liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;audio.muted=voiceSoundMuted;$('voiceAudio').appendChild(audio)}updateVoicePeople()});
