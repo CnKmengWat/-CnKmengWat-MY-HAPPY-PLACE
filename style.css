@@ -1687,3 +1687,65 @@ body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none
 .nan-main-header>.menu-open{position:absolute!important;left:12px!important;top:50%!important;transform:translateY(-50%)!important;z-index:8!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;}
 #feedTabs{display:flex;align-items:center;gap:clamp(12px,3.5vw,20px);}
 #feedTabs button[data-feed-tab]{flex:0 0 auto;}
+
+
+/* NAN PARTY top bar: menu left, title centered, notification bell right */
+.nan-main-header{
+  position:sticky!important;
+  top:0!important;
+  height:72px!important;
+  min-height:72px!important;
+  padding:0 58px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.nan-main-header>.menu-open{
+  position:absolute!important;
+  left:12px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  z-index:8!important;
+  display:grid!important;
+  place-items:center!important;
+  width:40px!important;
+  height:40px!important;
+  min-width:40px!important;
+  flex:0 0 40px!important;
+}
+.nan-main-header>.brand{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:max-content!important;
+  gap:2px!important;
+  text-align:center!important;
+}
+.nan-main-header .brand b{
+  position:static!important;
+  left:auto!important;
+  transform:none!important;
+  text-align:center!important;
+}
+.nan-main-header .brand small{text-align:center!important;}
+.nan-main-header>.top-actions{
+  position:absolute!important;
+  right:12px!important;
+  left:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  display:flex!important;
+  align-items:center!important;
+}
+.nan-main-header .top-actions .notification-bell{
+  display:grid!important;
+  place-items:center!important;
+  width:40px!important;
+  height:40px!important;
+}
+.nan-main-header .top-actions button:last-child{display:none!important;}
