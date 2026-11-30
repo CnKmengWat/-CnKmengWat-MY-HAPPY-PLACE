@@ -2539,3 +2539,10 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel .voice-more-bottom{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 30px!important;width:30px!important;margin-left:auto!important}
 #voicePanel .voice-more-bottom .voice-menu-button{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;font-size:20px!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #voicePanel .voice-more-bottom .voice-more-menu{top:auto!important;bottom:42px!important;right:0!important}
+
+
+/* Copyable account PROFILE ID beneath profile identity */
+.profile-id-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px;color:#d8c7ef;font-size:12px}
+.profile-id-row small{overflow-wrap:anywhere;opacity:.9}
+.profile-id-copy{border:1px solid rgba(190,150,255,.35);border-radius:9px;background:rgba(132,80,190,.18);color:#f5eaff;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.profile-id-copy:active{transform:scale(.96)}
