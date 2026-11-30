@@ -56,8 +56,9 @@ async function loadFriendSuggestions(term=''){
  const box=$('friendResults');if(!box)return;
  if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីស្វែងរកមិត្តភក្តិ។</p>';return}
  box.innerHTML='<p class="hint">កំពុងស្វែងរក...</p>';
- let query=client.from('profiles').select('*').neq('id',user.id).order('display_name',{ascending:true}).limit(100);
+ let query=client.from('profiles').select('*').order('display_name',{ascending:true}).limit(100);
  if(term){const clean=term.trim();if(/^\d{8}$/.test(clean))query=query.eq('profile_id',clean);else query=query.eq('profile_id','__NO_MATCH__');}
+ else {query=query.neq('id',user.id);}
  const {data,error}=await query;
  if(error){box.innerHTML='<p class="hint">ស្វែងរកមិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
  let people=data||[];
