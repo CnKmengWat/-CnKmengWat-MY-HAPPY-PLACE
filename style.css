@@ -1971,3 +1971,21 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel .voice-more-menu{position:absolute;z-index:100002;right:0;top:46px;min-width:116px;padding:5px;border:1px solid rgba(196,156,255,.25);border-radius:12px;background:#241a35;box-shadow:0 10px 28px #0008}
 #voicePanel .voice-more-menu[hidden]{display:none!important}
 #voicePanel .voice-more-menu button{width:100%;border:0;border-radius:8px;padding:10px 13px;background:rgba(168,63,105,.2);color:#ffd7e4;text-align:left;font:inherit;font-size:13px}
+
+
+/* Voice room: adjacent Mic/Sound controls and a frameless Gift icon */
+#voicePanel .voice-control-group{display:flex!important;align-items:center!important;gap:6px!important}
+#voicePanel .voice-tool-row #voiceGift{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  border-radius:0!important;
+  width:28px!important;
+  min-width:28px!important;
+  max-width:28px!important;
+  height:38px!important;
+  padding:0!important;
+  font-size:22px!important;
+}
+#voicePanel .voice-chat-inline-form{flex:1 1 auto!important;width:100%!important;min-width:0!important}
