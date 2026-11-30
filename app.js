@@ -325,7 +325,10 @@ async function joinVoiceRoom(roomId,title){
 async function leaveVoiceRoom(){if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
 function bindRoomJoins(){
  document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើតបន្ទប់សាធារណៈ ឬ Refresh បញ្ជីបន្ទប់សិន'));
- document.querySelectorAll('[data-room-id]').forEach(b=>b.onclick=async()=>{
+ document.querySelectorAll('[data-room-id]').forEach(b=>{
+  // Begin requesting this room's token as soon as the user touches the Join button.
+  b.onpointerdown=()=>{if(user&&b.dataset.roomId)warmVoiceToken(b.dataset.roomId)};
+  b.onclick=async()=>{
   if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
   if(b.dataset.joining==='true')return;
   b.dataset.joining='true';b.disabled=true;
@@ -339,6 +342,7 @@ function bindRoomJoins(){
    if(membership.error)console.warn('Room membership save failed:',membership.error);
   }catch(e){toast('ចូលបន្ទប់មិនបាន៖ '+(e.message||String(e)))}
   finally{b.dataset.joining='false';b.disabled=false}
+  };
  });
 }
 function escapePostHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
