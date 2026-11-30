@@ -2524,3 +2524,8 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel .voice-lit-header .voice-more-wrap{position:relative!important;flex:0 0 auto!important;margin-left:2px!important}
 #voicePanel .voice-lit-header .voice-menu-button{width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:#ffffff18!important;color:#fff!important;font-size:21px!important;padding:0!important}
 #voicePanel .voice-lit-header .voice-more-menu{top:44px!important;bottom:auto!important;right:0!important}
+
+
+/* Keep the three-line room menu at the far right of the bottom toolbar */
+#voicePanel .voice-room-lit .voice-tool-row .voice-more-wrap{margin-left:auto!important;order:99!important;flex:0 0 auto!important;}
+#voicePanel .voice-room-lit .voice-tool-row #voiceMore{margin-left:0!important;}
