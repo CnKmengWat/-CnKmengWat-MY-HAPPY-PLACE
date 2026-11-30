@@ -1938,3 +1938,14 @@ body.messages-mode .top .brand,body.messages-mode .top .top-actions{display:none
   align-self:center!important;
   margin:0!important;
 }
+
+
+/* Keep the shared NAN PARTY header visible on the Chat page */
+body.messages-mode .nan-main-header .brand{
+  display:flex!important;
+  visibility:visible!important;
+}
+body.messages-mode .nan-main-header .top-actions{
+  display:flex!important;
+  visibility:visible!important;
+}
