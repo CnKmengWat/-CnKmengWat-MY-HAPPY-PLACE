@@ -475,7 +475,37 @@ async function uploadAvatar(file){if(!client||!file)return null;if(!file.type.st
 $('avatarFile').onchange=()=>{const f=$('avatarFile').files[0];if(!f)return;const img=$('avatarPreview');img.src=URL.createObjectURL(f);img.classList.remove('hidden')};
 $('editProfileCover').onclick=()=>{if(!user){page('auth');return}const pick=document.createElement('input');pick.type='file';pick.accept='image/*';pick.onchange=async()=>{try{await uploadProfileCover(pick.files[0]);toast('បានប្តូរ Background Profile ហើយ')}catch(e){toast('បញ្ហា៖ '+e.message)}};pick.click()};
 $('editProfile').onclick=()=>{if(!user){page('auth');return}const pick=document.createElement('input');pick.type='file';pick.accept='image/*';pick.onchange=async()=>{try{await uploadAvatar(pick.files[0]);toast('បានប្តូររូប Profile ហើយ')}catch(e){toast('បញ្ហា៖ '+e.message)}};pick.click()};
-$('authForm').onsubmit=async e=>{e.preventDefault();if(!client){$('authMessage').textContent='សូមកំណត់ Supabase URL និង anon key ក្នុង config.js ជាមុន។';return}let email=$('email').value.trim(),password=$('password').value;$('authMessage').textContent='កំពុងដំណើរការ...';let r=mode==='signup'?await client.auth.signUp({email,password,options:{data:{display_name:$('displayName').value.trim()||email.split('@')[0]}}}):await client.auth.signInWithPassword({email,password});if(r.error){$('authMessage').textContent=r.error.message;return}if(mode==='signup'&&!r.data.session){$('authMessage').textContent='បានចុះឈ្មោះ! សូមពិនិត្យអ៊ីមែលដើម្បីបញ្ជាក់។ បន្ទាប់ពី Login អ្នកអាចចុច កែ Profile ដើម្បីដាក់រូប។';return}user=r.data.user;await ensureProfile();if(mode==='signup'&&$('avatarFile').files[0]){try{await uploadAvatar($('avatarFile').files[0])}catch(err){$('authMessage').textContent='គណនីបានបង្កើត ប៉ុន្តែរូបមិនទាន់ Upload៖ '+err.message+'។ អ្នកអាចដាក់រូបក្រោយ Login បាន។'}}updateProfile();page('profile');toast('បានចូលគណនីជោគជ័យ!')};
+$('authForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!client){$('authMessage').textContent='មិនអាចភ្ជាប់ Supabase បានទេ។ សូម Refresh App ហើយសាកម្ដងទៀត។';return}
+ const submit=$('authSubmit'),email=$('email').value.trim(),password=$('password').value,action=mode;
+ submit.disabled=true;submit.textContent='កំពុងដំណើរការ...';$('authMessage').textContent='កំពុងពិនិត្យគណនី...';
+ try{
+  const r=action==='signup'
+   ?await client.auth.signUp({email,password,options:{data:{display_name:$('displayName').value.trim()||email.split('@')[0]}}})
+   :await client.auth.signInWithPassword({email,password});
+  if(r.error)throw r.error;
+  if(action==='signup'&&!r.data.session){
+   $('authMessage').textContent='បានបង្កើតគណនីហើយ។ សូមពិនិត្យអ៊ីមែល រួចចុចបញ្ជាក់ មុនចូលគណនី។';
+   return;
+  }
+  user=r.data.user;
+  updateProfile();
+  page('profile');
+  $('authMessage').textContent='បានចូលគណនីជោគជ័យ!';
+  toast('បានចូលគណនីជោគជ័យ!');
+  ensureProfile().catch(err=>console.warn('Profile initialization failed:',err));
+  if(action==='signup'&&$('avatarFile').files[0]){
+   try{await uploadAvatar($('avatarFile').files[0])}
+   catch(err){$('authMessage').textContent='ចូលគណនីបានហើយ ប៉ុន្តែរូប Profile មិនទាន់ Upload៖ '+err.message}
+  }
+ }catch(err){
+  const message=err?.message||'មានបញ្ហាក្នុងការចូលគណនី។ សូមសាកម្ដងទៀត។';
+  $('authMessage').textContent=message==='Invalid login credentials'?'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។':message==='Email not confirmed'?'អ៊ីមែលមិនទាន់បានបញ្ជាក់ទេ។ សូមពិនិត្យ Inbox ឬ Spam។':message;
+ }finally{
+  submit.disabled=false;submit.textContent=mode==='login'?'ចូលគណនី':'បង្កើតគណនី';
+ }
+};
 async function loadChats(){if(!client||!user){$('friendStrip').classList.add('hidden');$('conversationList').innerHTML='<div class="chat-login-empty"><div class="chat-login-icon">💬</div><b>NAN PARTY Chat</b><small>សូម Login ដើម្បីប្រើ Chat</small></div>';return}$('friendStrip').classList.remove('hidden');$('conversationList').innerHTML='<div class="conversation"><div class="face">🌐</div><div><b>បន្ទប់សាររួម</b><small>ចុចដើម្បីចូលរួមជជែក</small></div><button id="openGlobalChat">បើក</button></div>';$('openGlobalChat').onclick=()=>{$('realChat').classList.remove('hidden');$('conversationList').classList.add('hidden');loadMessages()}}
 $('backChats').onclick=()=>{$('realChat').classList.add('hidden');$('conversationList').classList.remove('hidden')};
 async function loadMessages(){let box=$('messages');if(!client||!user)return;box.innerHTML='<p class="hint">កំពុងទាញសារ...</p>';let {data,error}=await client.from('messages').select('id,user_id,body,created_at,profiles(display_name)').order('created_at').limit(80);if(error){box.textContent=error.message;return}box.innerHTML='';(data||[]).forEach(addMessage);if(channel)await client.removeChannel(channel);channel=client.channel('nan-party-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{let {data:r}=await client.from('messages').select('id,user_id,body,created_at,profiles(display_name)').eq('id',payload.new.id).single();if(r)addMessage(r)}).subscribe()}
