@@ -272,12 +272,15 @@ async function joinVoiceRoom(roomId,title){
  currentVoiceRoomId=String(roomId);currentVoiceRoomLevel=1;
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
  ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(roomId).slice(0,12);$('voiceStatus').textContent='កំពុងស្នើសុំ Token...';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
-  const {data:sessionData}=await client.auth.getSession();const accessToken=sessionData.session?.access_token;
+  // Load the LiveKit SDK while the authenticated room token is being requested.
+  const sdkPromise=liveKitModule?Promise.resolve(liveKitModule):import('https://cdn.jsdelivr.net/npm/livekit-client@2/+esm').then(mod=>(liveKitModule=mod));
+  const sessionPromise=client.auth.getSession();
+  const [{data:sessionData},sdk]=await Promise.all([sessionPromise,sdkPromise]);
+  const accessToken=sessionData.session?.access_token;
   if(!accessToken)throw new Error('សូម Login ម្តងទៀត');
   const {data,error}=await client.functions.invoke('livekit-token',{body:{roomName:String(roomId)},headers:{Authorization:`Bearer ${accessToken}`}});
   if(error)throw error;if(!data?.token||!data?.url)throw new Error(data?.error||'Token ឬ LiveKit URL មិនមាន');
-  if(!liveKitModule)liveKitModule=await import('https://cdn.jsdelivr.net/npm/livekit-client@2/+esm');
-  const {Room,RoomEvent}=liveKitModule;liveRoom=new Room({adaptiveStream:true,dynacast:true});
+  const {Room,RoomEvent}=sdk;liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;audio.muted=voiceSoundMuted;$('voiceAudio').appendChild(audio)}updateVoicePeople()});
   liveRoom.on(RoomEvent.DataReceived,async(payload,participant)=>{try{const item=JSON.parse(new TextDecoder().decode(payload));if(item.type==='sticker'){showVoiceSticker(participant?.identity||item.user_id,item.emoji);return}if(item.type==='chat'){const senderId=participant?.identity;let profile=senderId?voiceProfileCache[senderId]:null;if(senderId&&!profile&&client){const {data}=await client.from('profiles').select('id,display_name,avatar_url').eq('id',senderId).maybeSingle();if(data){voiceProfileCache[senderId]=data;profile=data}}if(profile){item.name=profile.display_name||item.name;item.avatarUrl=profile.avatar_url||item.avatarUrl;item.avatar=(profile.display_name||item.name||'N').slice(0,1).toUpperCase()}voiceChatHistory.push(item);renderVoiceChat();if(senderId!==liveRoom?.localParticipant?.identity)showBrowserNotification('សារ Party ថ្មី · NAN PARTY',(item.name||'មិត្តភក្តិ')+': '+String(item.text||'').slice(0,120),'nan-party-voice-'+(item.created_at||Date.now()))}}catch(e){console.warn('Invalid party message',e)}});
   liveRoom.on(RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(el=>el.remove());updateVoicePeople()});
@@ -307,11 +310,14 @@ function bindRoomJoins(){
   if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
   if(b.dataset.joining==='true')return;
   b.dataset.joining='true';b.disabled=true;
+  const roomId=b.dataset.roomId;
+  const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';
+  // Start voice connection immediately; save membership in parallel without blocking entry.
+  const membershipPromise=client.from('room_members').upsert({room_id:roomId,user_id:user.id},{onConflict:'room_id,user_id'});
   try{
-   const {error}=await client.from('room_members').upsert({room_id:b.dataset.roomId,user_id:user.id},{onConflict:'room_id,user_id'});
-   if(error)throw error;
-   const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';
-   await joinVoiceRoom(b.dataset.roomId,title);
+   await joinVoiceRoom(roomId,title);
+   const membership=await membershipPromise;
+   if(membership.error)console.warn('Room membership save failed:',membership.error);
   }catch(e){toast('ចូលបន្ទប់មិនបាន៖ '+(e.message||String(e)))}
   finally{b.dataset.joining='false';b.disabled=false}
  });
