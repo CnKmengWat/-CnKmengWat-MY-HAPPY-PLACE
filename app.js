@@ -93,11 +93,22 @@ async function openCommunityProfile(profileUserId){
  const {data:p,error}=await client.from('profiles').select('*').eq('id',profileUserId).maybeSingle();
  if(error||!p){toast('មិនអាចបើក Profile បានទេ');return;}
  let overlay=document.getElementById('communityProfileOverlay');
- if(!overlay){overlay=document.createElement('div');overlay.id='communityProfileOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:18px';document.body.appendChild(overlay);}
+ if(!overlay){overlay=document.createElement('div');overlay.id='communityProfileOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:var(--bg,#f7f4fb);color:var(--text,#222);overflow-y:auto';document.body.appendChild(overlay);}
  const name=escapePostHtml(p.display_name||'NAN Friend');
  const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':escapePostHtml((p.display_name||'N').slice(0,1).toUpperCase());
- overlay.innerHTML='<section role="dialog" aria-modal="true" aria-label="Profile" style="width:min(100%,390px);background:var(--card,#fff);color:var(--text,#222);border-radius:22px;padding:22px;text-align:center;position:relative"><button id="communityProfileClose" type="button" aria-label="បិទ" style="position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:28px">×</button><div style="width:104px;height:104px;border-radius:50%;margin:24px auto 12px;background:#8b5cf6;display:flex;align-items:center;justify-content:center;font-size:38px;color:white;overflow:hidden">'+avatar+'</div><h2 style="margin:8px 0">'+name+'</h2><p style="margin:0 0 18px;opacity:.75">PROFILE ID: '+escapePostHtml(p.profile_id||'—')+'</p></section>';
- overlay.querySelector('#communityProfileClose').onclick=()=>overlay.remove();overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};
+ const cover=p.cover_url||'';
+ overlay.innerHTML='<div style="max-width:600px;min-height:100%;margin:auto;background:var(--card,#fff)"><header style="height:54px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid rgba(128,128,128,.2);position:sticky;top:0;background:var(--card,#fff);z-index:2"><button id="communityProfileBack" type="button" aria-label="ត្រឡប់" style="border:0;background:transparent;font-size:28px">‹</button><b>Profile</b></header><div style="height:150px;background:'+(cover?'center/cover url('+JSON.stringify(cover)+')':'linear-gradient(135deg,#56326b,#262e55)')+'"></div><div style="padding:0 20px 24px"><div style="width:104px;height:104px;border-radius:50%;margin-top:-52px;border:4px solid var(--card,#fff);background:#8b5cf6;display:flex;align-items:center;justify-content:center;font-size:38px;color:white;overflow:hidden;position:relative">'+avatar+'</div><h2 style="margin:12px 0 4px">'+name+'</h2><p style="margin:0 0 18px;opacity:.75">PROFILE ID: '+escapePostHtml(p.profile_id||'—')+'</p><div style="display:flex;gap:10px"><button id="communityProfileFollow" type="button" class="primary" style="flex:1">＋ Add Friend</button></div><hr style="margin:22px 0;opacity:.2"><h3>Posts</h3><div id="communityProfilePosts" style="padding:26px 8px;text-align:center;opacity:.7">មិនទាន់មាន Post ទេ</div></div></div>';
+ overlay.querySelector('#communityProfileBack').onclick=()=>overlay.remove();
+ const followBtn=overlay.querySelector('#communityProfileFollow');
+ const {data:existingFollow}=await client.from('user_follows').select('following_id').eq('follower_id',user.id).eq('following_id',profileUserId).maybeSingle();
+ if(existingFollow)followBtn.textContent='Following';
+ followBtn.onclick=async()=>{
+  if(!user){page('auth');return;}
+  followBtn.disabled=true;
+  if(existingFollow){const {error:delError}=await client.from('user_follows').delete().eq('follower_id',user.id).eq('following_id',profileUserId);if(delError)toast('មិនអាច Unfollow បានទេ');else followBtn.textContent='＋ Add Friend';}
+  else{const {error:addError}=await client.from('user_follows').insert({follower_id:user.id,following_id:profileUserId});if(addError)toast('Add Friend មិនបាន៖ '+addError.message);else followBtn.textContent='Following';}
+  followBtn.disabled=false;
+ };
 }
 function renderPeople(){ $('people').innerHTML=demoPeople.map(p=>`<div class="person"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('friendStrip').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('');$('stories').innerHTML=demoPeople.map(p=>`<div class="story"><div class="face">${p[0]}</div>${p[1]}</div>`).join('')}
 function roomHtml(r){
