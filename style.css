@@ -1949,3 +1949,17 @@ body.messages-mode .nan-main-header .top-actions{
   display:flex!important;
   visibility:visible!important;
 }
+
+
+/* Party Chat uses the same shared top header as the Chat page */
+body.partychat-mode .nan-main-header .brand{
+  display:flex!important;
+  visibility:visible!important;
+}
+body.partychat-mode .nan-main-header .top-actions{
+  display:flex!important;
+  visibility:visible!important;
+}
+body.partychat-mode .nan-main-header .partychat-header-title{
+  display:none!important;
+}
