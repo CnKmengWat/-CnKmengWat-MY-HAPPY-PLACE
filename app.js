@@ -137,17 +137,17 @@ async function loadPartyRooms(tab='Following'){
 function renderRooms(){loadRooms()}
 async function loadRooms(){
  if(!client){
-  $('roomCards').innerHTML=demoRooms.slice(0,2).map(roomHtml).join('');
+  if($('roomCards'))$('roomCards').innerHTML=demoRooms.slice(0,2).map(roomHtml).join('');
   $('allRooms').innerHTML=demoRooms.map(roomHtml).join('');
   bindRoomJoins();return;
  }
  const {data,error}=await client.from('rooms').select('id,title,topic,room_type,created_at').order('created_at',{ascending:false}).limit(50);
  if(error){
   const message='<p class="hint">មិនអាចទាញបន្ទប់បាន៖ '+escapeVoiceText(error.message)+'</p>';
-  $('roomCards').innerHTML=message;$('allRooms').innerHTML=message;return;
+  if($('roomCards'))$('roomCards').innerHTML=message;if($('allRooms'))$('allRooms').innerHTML=message;return;
  }
  const rooms=(data||[]).map(r=>[r.room_type==='Private'?'🔒':'🎙️',r.title,(r.topic||'NAN PARTY')+' · '+r.room_type,r.id]);
- $('roomCards').innerHTML=rooms.slice(0,2).map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់សាធារណៈទេ។ សូមបង្កើតបន្ទប់មួយសិន។</p>';
+ if($('roomCards'))$('roomCards').innerHTML=rooms.slice(0,2).map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់សាធារណៈទេ។ សូមបង្កើតបន្ទប់មួយសិន។</p>';
  $('allRooms').innerHTML=rooms.map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
  bindRoomJoins();
 }
@@ -407,11 +407,11 @@ $('profilePosts').addEventListener('click',handleFeedAction);
 $('profilePosts').addEventListener('submit',handleFeedCommentSubmit);
 document.querySelectorAll('[data-discover-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-discover-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadDatabaseFeed(b.dataset.discoverTab,'discoverFeed')}));
 document.querySelectorAll('[data-feed-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-feed-tab]').forEach(x=>x.classList.toggle('selected',x===b));loadPartyRooms(b.dataset.feedTab)}));
-$('createPost').onclick=()=>openPostComposer('post');
+$('createPost')?.addEventListener('click',()=>openPostComposer('post'));
 $('createDiscoverPost').onclick=()=>openPostComposer('discover');
-$('cancelPost').onclick=()=>$('postForm').classList.add('hidden');
+$('cancelPost')?.addEventListener('click',()=>$('postForm')?.classList.add('hidden'));
 $('cancelDiscoverPost').onclick=()=>$('discoverPostForm').classList.add('hidden');
-$('postForm').onsubmit=async e=>{e.preventDefault();await publishPost($('postContent').value,$('postImage').files[0],$('postMessage'))};
+$('postForm')?.addEventListener('submit',async e=>{e.preventDefault();await publishPost($('postContent')?.value||'',$('postImage')?.files?.[0],$('postMessage'))});
 $('discoverPostForm').onsubmit=async e=>{e.preventDefault();await publishPost($('discoverPostContent').value,$('discoverPostImage').files[0],$('discoverPostMessage'))};
 renderPeople();renderRooms();
 $('makeRoom').onclick=async()=>{$('sideMenu')?.classList.add('hidden');page('rooms');if(!user){page('auth');toast('សូម Login មុនបង្កើតបន្ទប់');return}const {data:owned,error}=await client.from('rooms').select('id,title').eq('host_id',user.id).limit(1);if(error){toast('ពិនិត្យបន្ទប់មិនបាន៖ '+error.message);return}if(owned?.length){$('roomForm').classList.add('hidden');toast('កំពុងចូល Party Room របស់អ្នក...');await joinVoiceRoom(owned[0].id,owned[0].title);return}$('roomMessage').textContent='';$('roomForm').classList.remove('hidden');$('roomTitle').focus()};
@@ -425,7 +425,7 @@ const filterOverlay=$('friendFilterOverlay');
  filterOverlay?.addEventListener('click',e=>{if(e.target===filterOverlay)closeFriendFilter()});
  $('friendFilterApply')?.addEventListener('click',async()=>{closeFriendFilter();await loadFriendSuggestions($('friendSearchInput')?.value.trim()||'')});
  $('friendFilterReset')?.addEventListener('click',()=>{['friendFilterGender','friendFilterAge','friendFilterCountry'].forEach(id=>{const el=$(id);if(el)el.value='';});});
- $('searchBtn').onclick=()=>{page('friendsPage');$('friendSearchInput')?.focus()};
+ $('searchBtn')?.addEventListener('click',()=>{page('friendsPage');$('friendSearchInput')?.focus()});
 function notificationSeenAt(){try{return Number(localStorage.getItem('nan_party_notifications_seen')||0)}catch(e){return 0}}
 function setNotificationBadge(count){const b=$('notificationBadge');if(!b)return;b.textContent=count>99?'99+':String(count);b.classList.toggle('hidden',!count)}
 function openNotifications(){if(!user){page('auth');toast('សូម Login ដើម្បីមើល Notification');return}try{localStorage.setItem('nan_party_notifications_seen',String(Date.now()))}catch(e){}setNotificationBadge(0);$('notificationOverlay').classList.remove('hidden');loadNotifications()}
@@ -549,5 +549,5 @@ $('settingsNotifications').onclick=async()=>{
 applySettings();
 $('logoutBtn').onclick=async()=>{if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
 if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await ensureProfile();updateProfile();startNotificationListener()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile();startNotificationListener();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}else if(user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;updateProfile();page('auth')}})}
-else {$('loginTop').textContent='ចូលគណនី';}
+else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
 })();
