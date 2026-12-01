@@ -579,7 +579,7 @@ function renderPostCards(items,followingIds=[]){
 async function loadDatabaseFeed(tab='For You',containerId='discoverFeed',onlyUserId=null){
  const box=$(containerId);if(!box)return;
  if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល និងបង្ហោះ Post ពិត។</p>';return}
- box.innerHTML='<p class="hint">កំពុងទាញ Post ពី Database...</p>';
+ box.innerHTML=containerId==='profilePosts'?'':'<p class="hint">កំពុងទាញ Post ពី Database...</p>';
  let postQuery=client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
  if(onlyUserId)postQuery=postQuery.eq('user_id',onlyUserId);
  let {data,error}=await postQuery;
