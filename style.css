@@ -3259,3 +3259,29 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   background:rgba(33,23,47,.96)!important;
   backdrop-filter:blur(16px)!important;
 }
+
+
+/* NANORA: consistent circular ring around every account profile avatar */
+#profile .profile-avatar,
+.community-public-profile .profile-avatar,
+.settings-account-avatar,
+.nav-profile-avatar,
+.post-head .face,
+#messagesPage .conversation .face{
+  border-radius:50%!important;
+  outline:2px solid #e77bc5!important;
+  outline-offset:2px!important;
+  overflow:hidden!important;
+}
+#profile .profile-avatar img,
+.community-public-profile .profile-avatar img,
+.settings-account-avatar img,
+.nav-profile-avatar img,
+.post-head .face img,
+#messagesPage .conversation .face img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  border-radius:50%!important;
+  display:block!important;
+}
