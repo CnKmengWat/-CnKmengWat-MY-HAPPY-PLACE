@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f7f6"><meta name="description" content="NANORA - Meet friends, chat and party">
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=20261202-nanora-litmatch-room">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=20261202-account-location">
 <title>NANORA</title>
 </head>
 <body>
@@ -119,6 +119,7 @@
   <div class="settings-account"><div class="settings-account-avatar" id="settingsAvatar">N</div><div><b id="settingsName">NAN Friend</b><small id="settingsEmail">គណនី NANORA</small></div></div>
   <div class="settings-group"><h3>🔔 Notifications</h3><div class="settings-row"><span><b>ការជូនដំណឹង</b><small>អនុញ្ញាតឱ្យ Browser ផ្ញើ Notification</small></span><button id="settingsNotifications" class="settings-action">បើក</button></div></div>
   <div class="settings-group"><h3>🎙️ Voice & Sound</h3><label class="settings-row"><span><b>បើក Mic ពេលចូល Party</b><small>អាចបិទ Mic ដោយដៃបានគ្រប់ពេល</small></span><input id="settingAutoMic" type="checkbox" checked></label><label class="settings-row"><span><b>បិទសំឡេងដំបូង</b><small>ចូលបន្ទប់ដោយសំឡេងបិទ</small></span><input id="settingMuteSound" type="checkbox"></label></div>
+  <div class="settings-group"><h3>📍 Location</h3><label class="settings-row"><span><b>អនុញ្ញាត Location សម្រាប់គណនីនេះ</b><small id="settingLocationStatus">បានបិទសម្រាប់គណនីនេះ</small></span><input id="settingAccountLocation" type="checkbox"></label></div>
   <div class="settings-group"><h3>🎨 Appearance</h3><label class="settings-row"><span><b>Light Mode</b><small>ប្ដូររូបរាងផ្ទាំងកម្មវិធី</small></span><input id="settingLightMode" type="checkbox"></label></div>
   <div class="settings-group"><h3>🔐 Privacy & Security</h3><div class="settings-row"><span><b>សុវត្ថិភាពគណនី</b><small>កុំចែករំលែកពាក្យសម្ងាត់ ឬ Token របស់អ្នក</small></span><span class="settings-tag">សុវត្ថិភាព</span></div></div>
   <div class="settings-group"><h3>ℹ️ Help & About</h3><div class="settings-row"><span><b>NANORA</b><small>ជួបមិត្តថ្មី • ជជែក • ចែករំលែកភាពសប្បាយ</small></span><span class="settings-tag">v1.0</span></div></div>
@@ -149,6 +150,6 @@
  </section></div>
 <div id="friendFilterOverlay" class="friend-filter-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="friendFilterTitle"><section class="friend-filter-sheet"><header class="friend-filter-head"><div><small>NANORA</small><h2 id="friendFilterTitle">☷ Filter មិត្តភក្តិ</h2></div><button id="friendFilterClose" aria-label="បិទ">×</button></header><label class="friend-filter-field"><span>ភេទ</span><select id="friendFilterGender"><option value="">ទាំងអស់</option><option value="male">ប្រុស</option><option value="female">ស្រី</option><option value="other">ផ្សេងៗ</option></select></label><label class="friend-filter-field"><span>អាយុ</span><select id="friendFilterAge"><option value="">គ្រប់អាយុ</option><option value="18-24">18–24</option><option value="25-30">25–30</option><option value="31-40">31–40</option><option value="41+">41+</option></select></label><label class="friend-filter-field"><span>ប្រទេស</span><input id="friendFilterCountry" type="text" placeholder="ឧ. Cambodia"></label><div class="friend-filter-actions"><button id="friendFilterReset" type="button">សម្អាត</button><button id="friendFilterApply" type="button">បង្ហាញលទ្ធផល</button></div></section></div><div id="toast" class="toast"></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script src="config.js"></script><script src="app.js?v=20261202-profile-voice-party"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script src="config.js"></script><script src="app.js?v=20261202-account-location"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});</script>
 </body></html>
