@@ -3535,3 +3535,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .community-profile-sheet .community-profile-actions button:disabled{
  opacity:.6!important;filter:saturate(.7)!important;
 }
+
+.community-profile-moderation{padding:4px 8px 10px}
+.community-profile-sheet .community-profile-moderation button{
+ width:100%;min-height:42px;border:1px solid rgba(239,95,130,.3);
+ border-radius:14px;background:linear-gradient(110deg,#fff0f3,#ffe0e8);
+ color:#b4234b;font-weight:800
+}
+.community-profile-sheet .community-profile-moderation button:disabled{opacity:.55}
