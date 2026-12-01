@@ -4122,3 +4122,17 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 #profile.lit-profile .lit-post-heading span{color:#cbb6dc!important}
 #profile.lit-profile .profile-posts{margin:0 14px!important}
 @media(max-width:380px){#profile.lit-profile .profile-avatar{width:82px!important;height:82px!important;min-width:82px!important}#profile.lit-profile .lit-profile-identity h1{font-size:20px!important}#profile.lit-profile .profile-cover{height:198px!important}}
+
+
+/* NANORA identity details — refined name, ID and bio */
+#profile.lit-profile .lit-profile-heading{gap:15px!important;align-items:center!important;margin-top:-51px!important}
+#profile.lit-profile .profile-avatar{width:100px!important;height:100px!important;min-width:100px!important;border:4px solid #171020!important;outline:2px solid rgba(231,184,255,.95)!important;box-shadow:0 0 0 6px rgba(195,125,242,.13),0 12px 30px rgba(0,0,0,.42)!important}
+#profile.lit-profile .lit-profile-identity{padding:8px 0 2px!important}
+#profile.lit-profile .lit-profile-identity h1{font-size:26px!important;line-height:1.12!important;letter-spacing:.35px!important;margin:0 0 8px!important;text-shadow:0 3px 18px rgba(208,143,255,.28)!important}
+#profile.lit-profile .profile-id-row{width:max-content!important;max-width:100%!important;gap:8px!important;padding:5px 9px 5px 10px!important;margin:0 0 9px!important;border:1px solid rgba(221,180,255,.22)!important;border-radius:11px!important;background:linear-gradient(100deg,rgba(157,103,204,.22),rgba(255,255,255,.055))!important}
+#profile.lit-profile .profile-id-row small{font-size:11px!important;letter-spacing:.25px!important;color:#d8c6e9!important}
+#profile.lit-profile .profile-id-row small span{font-size:12px!important;letter-spacing:1.2px!important;color:#fff!important}
+#profile.lit-profile .profile-id-copy{width:23px!important;height:23px!important;border-radius:7px!important;background:rgba(255,255,255,.12)!important}
+#profile.lit-profile #profileBioText{max-width:255px!important;font-size:12px!important;line-height:1.55!important;font-weight:550!important;color:#f4eafa!important;margin:0 0 9px!important}
+#profile.lit-profile .profile-member-badge{padding:5px 10px!important;border-color:rgba(229,185,255,.35)!important;background:linear-gradient(100deg,rgba(155,91,210,.34),rgba(222,105,175,.24))!important;box-shadow:inset 0 1px rgba(255,255,255,.08),0 4px 14px rgba(125,74,167,.12)!important}
+@media(max-width:380px){#profile.lit-profile .lit-profile-heading{gap:11px!important;margin-top:-45px!important}#profile.lit-profile .profile-avatar{width:86px!important;height:86px!important;min-width:86px!important}#profile.lit-profile .lit-profile-identity h1{font-size:22px!important}#profile.lit-profile #profileBioText{font-size:11px!important}}
