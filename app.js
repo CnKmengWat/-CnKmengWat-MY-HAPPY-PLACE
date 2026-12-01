@@ -991,13 +991,38 @@ function applySettings(){
  if($('settingMuteSound'))$('settingMuteSound').checked=!!getSetting('muteSound',false);
  if($('settingLightMode'))$('settingLightMode').checked=light;
 }
+function accountLocationEnabled(){return user?.user_metadata?.location_enabled===true}
+function updateLocationSettingUI(){
+ const toggle=$('settingAccountLocation');
+ const status=$('settingLocationStatus');
+ if(toggle)toggle.checked=accountLocationEnabled();
+ if(status)status.textContent=accountLocationEnabled()?'បានបើកសម្រាប់គណនីនេះ':'បានបិទសម្រាប់គណនីនេះ';
+}
+async function setAccountLocationEnabled(enabled){
+ if(!user||!client)return;
+ if(enabled){
+  if(!navigator.geolocation){toast('Browser នេះមិនគាំទ្រ Location');updateLocationSettingUI();return}
+  navigator.geolocation.getCurrentPosition(async()=>{
+   const {data,error}=await client.auth.updateUser({data:{location_enabled:true}});
+   if(error){toast('រក្សាការកំណត់មិនបាន៖ '+error.message);updateLocationSettingUI();return}
+   user=data.user||user;updateLocationSettingUI();toast('បានបើក Location សម្រាប់គណនីនេះ 💜');
+  },err=>{
+   updateLocationSettingUI();
+   toast(err.code===1?'សូមអនុញ្ញាត Location ក្នុង Browser Settings។':'មិនអាចទទួល Location បានទេ');
+  },{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+ }else{
+  const {data,error}=await client.auth.updateUser({data:{location_enabled:false}});
+  if(error){toast('រក្សាការកំណត់មិនបាន៖ '+error.message);updateLocationSettingUI();return}
+  user=data.user||user;updateLocationSettingUI();toast('បានបិទ Location សម្រាប់គណនីនេះ');
+ }
+}
 function openSettings(){
  if(!user){page('auth');toast('សូម Login មុនបើក Settings');return}
  $('settingsName').textContent=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';
  $('settingsEmail').textContent=user.email||'';
  const av=user.user_metadata?.avatar_url;
  $('settingsAvatar').innerHTML=av?'<img src="'+escapeVoiceText(av)+'" alt="">':escapeVoiceText(($('settingsName').textContent||'N').slice(0,1).toUpperCase());
- updateNotificationButton();applySettings();$('settingsOverlay').classList.remove('hidden');
+ updateNotificationButton();applySettings();updateLocationSettingUI();$('settingsOverlay').classList.remove('hidden');
 }
 $('settingsBtn').onclick=openSettings;
 $('settingsProfileBtn').onclick=openSettings;
@@ -1007,6 +1032,7 @@ $('settingsOverlay').addEventListener('click',e=>{if(e.target===$('settingsOverl
 $('settingAutoMic').onchange=e=>saveSetting('autoMic',e.target.checked);
 $('settingMuteSound').onchange=e=>saveSetting('muteSound',e.target.checked);
 $('settingLightMode').onchange=e=>{saveSetting('lightMode',e.target.checked);applySettings()};
+$('settingAccountLocation').onchange=e=>setAccountLocationEnabled(e.target.checked);
 $('settingsNotifications').onclick=async()=>{
  if(!('Notification'in window)){toast('Browser នេះមិនគាំទ្រ Notification');return}
  if(Notification.permission==='denied'){toast('សូមបើក Notification ក្នុង Chrome Site settings');updateNotificationButton();return}
