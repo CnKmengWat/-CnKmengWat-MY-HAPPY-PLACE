@@ -3923,3 +3923,44 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 }
 .bottom-nav .nav{color:#b9acc8!important}
 .bottom-nav .nav.selected{color:#ff83b8!important}
+
+
+/* NANORA bottom navigation pages — eliminate white page surfaces */
+#home.page,#partychat.page,#discover.page,#messagesPage.page{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(178,92,180,.18),transparent 38%),
+    radial-gradient(ellipse at 88% 35%,rgba(83,111,186,.16),transparent 42%),
+    linear-gradient(160deg,#21152f 0%,#171426 52%,#100f1b 100%)!important;
+  color:#f8f3fc!important;
+  min-height:100%!important;
+}
+#home.page *,#partychat.page *,#discover.page *,#messagesPage.page *{
+  scrollbar-color:#76558d #171426;
+}
+#home.page .mode-card,#home.page .world-card,#home.page .room-card,
+#partychat.page .feed-list>.room-card,#partychat.page .feed-list>.room,
+#partychat.page .feed-list>article,#partychat.page .feed-list>div,
+#discover.page .story-card,#discover.page .post-card,#discover.page .feed-list>article,
+#discover.page .feed-list>.post,#discover.page .feed-list>.feed-card,
+#messagesPage.page .conversation-list>.conversation,
+#messagesPage.page .conversation-list>.chat-conversation-row{
+  background:linear-gradient(145deg,rgba(67,48,86,.96),rgba(34,29,51,.98))!important;
+  color:#f8f3fc!important;
+  border:1px solid rgba(204,169,229,.2)!important;
+}
+#home.page .mode-card b,#home.page .world-card b,
+#partychat.page .feed-list b,#discover.page .feed-list b,
+#messagesPage.page .conversation-list b{color:#fff!important}
+#home.page .mode-card small,#home.page .world-card small,
+#partychat.page .feed-list small,#discover.page .feed-list small,
+#messagesPage.page .conversation-list small{color:#d0c1dc!important}
+.bottom-nav{
+  background:linear-gradient(100deg,rgba(42,27,61,.99),rgba(48,29,57,.99),rgba(29,32,57,.99))!important;
+  border-top:1px solid rgba(221,181,245,.24)!important;
+}
+.bottom-nav .nav{color:#c8b5d8!important}
+.bottom-nav .nav.selected{
+  color:#ff9bc8!important;
+  background:linear-gradient(135deg,rgba(177,89,170,.22),rgba(244,126,169,.16))!important;
+  border-radius:14px!important;
+}
