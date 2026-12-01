@@ -2808,21 +2808,46 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .voice-role-admin .voice-role-badge,.voice-role-badge.voice-role-admin{background:#553c79;color:#f0dcff;border:1px solid #a77cdb}
 .voice-role-member .voice-role-badge,.voice-role-badge.voice-role-member{background:#ffffff12;color:#d8cde4;border:1px solid #ffffff18}
 
-/* Mic status badge over each voice-room profile avatar */
-#voicePanel .voice-room-lit .voice-person-avatar{position:relative!important;overflow:visible!important}
-#voicePanel .voice-mic-status{position:absolute!important;right:-4px!important;bottom:-3px!important;z-index:25!important;width:19px!important;height:19px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#145d45!important;border:2px solid #24183d!important;font-size:10px!important;line-height:1!important;box-shadow:0 2px 6px #0008!important}
-#voicePanel .voice-mic-status.is-muted{background:#9f3548!important;color:#fff!important}
-
-/* Remove decorative frame around profile avatars in Voice Room */
-#voicePanel .voice-room-lit .voice-person-avatar{
+/* NAN PARTY: frameless circular avatars with visible live mic status */
+#voicePanel .voice-person-avatar{
+  position:relative!important;
+  overflow:visible!important;
   border:0!important;
   outline:0!important;
   box-shadow:none!important;
   background:transparent!important;
+  isolation:isolate!important;
 }
-#voicePanel .voice-room-lit .voice-person-avatar img{
+#voicePanel .voice-person-avatar>img{
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
   border:0!important;
   outline:0!important;
   box-shadow:none!important;
   border-radius:50%!important;
+}
+#voicePanel .voice-person-avatar>.voice-mic-status{
+  position:absolute!important;
+  right:-3px!important;
+  bottom:-3px!important;
+  z-index:30!important;
+  width:18px!important;
+  height:18px!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:0!important;
+  border-radius:50%!important;
+  background:#145d45!important;
+  border:2px solid #24183d!important;
+  font-size:10px!important;
+  line-height:1!important;
+  box-shadow:0 2px 6px #0008!important;
+}
+#voicePanel .voice-person-avatar>.voice-mic-status.is-muted{
+  background:#a52f45!important;
+  color:#fff!important;
 }
