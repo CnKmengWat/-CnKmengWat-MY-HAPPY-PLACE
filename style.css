@@ -2801,3 +2801,9 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .admin-room-tools>div{display:flex;gap:8px;margin-top:10px}.admin-room-tools button{flex:1}
 .admin-room-tools button[data-room-action="kick"]{background:#a83f55}
 .admin-dashboard .hint{color:#d2c2e3;font-size:12px}
+
+/* Verified voice-room role badges */
+.voice-role-badge{display:inline-flex!important;align-items:center;justify-content:center;width:max-content;max-width:100%;margin:3px auto 0;padding:3px 7px;border-radius:999px;font-size:9px!important;line-height:1.2;font-weight:900;letter-spacing:.35px}
+.voice-role-owner .voice-role-badge,.voice-role-badge.voice-role-owner{background:linear-gradient(100deg,#765018,#d8a943);color:#fff4c8;border:1px solid #f0c86a}
+.voice-role-admin .voice-role-badge,.voice-role-badge.voice-role-admin{background:#553c79;color:#f0dcff;border:1px solid #a77cdb}
+.voice-role-member .voice-role-badge,.voice-role-badge.voice-role-member{background:#ffffff12;color:#d8cde4;border:1px solid #ffffff18}
