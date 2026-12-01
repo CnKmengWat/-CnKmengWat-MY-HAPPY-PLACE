@@ -123,3 +123,14 @@ begin
  insert into public.app_admins(user_id,role) values(owner_id,'super_admin')
  on conflict(user_id) do update set role='super_admin';
 end $$;
+
+-- Enable realtime delivery for Kick/Mute actions. Safe to rerun.
+do $$
+begin
+ if not exists (
+  select 1 from pg_publication_tables
+  where pubname='supabase_realtime' and schemaname='public' and tablename='room_moderation'
+ ) then
+  alter publication supabase_realtime add table public.room_moderation;
+ end if;
+end $$;
