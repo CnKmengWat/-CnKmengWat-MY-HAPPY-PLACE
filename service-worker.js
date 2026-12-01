@@ -1,4 +1,4 @@
-const CACHE='nan-party-v23';
+const CACHE='nan-party-v24';
 const ASSETS=['./','./index.html','./style.css','./app.js','./config.js','./manifest.json'];
 
 self.addEventListener('install', event => {
