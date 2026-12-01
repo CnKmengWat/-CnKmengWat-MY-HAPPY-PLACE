@@ -415,6 +415,14 @@ async function joinVoiceRoom(roomId,title,roomCode){
   liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';if(client&&user&&currentVoiceRoomId)client.from('room_members').delete().eq('room_id',currentVoiceRoomId).eq('user_id',user.id).then(({error})=>{if(error)console.warn('Disconnected membership cleanup failed:',error)});});
   $('voiceStatus').textContent='';
   await liveRoom.connect(data.url,data.token);
+  if(moderationChannel)await client.removeChannel(moderationChannel);
+  moderationChannel=client.channel('nan-room-moderation-'+roomId)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'room_moderation',filter:'room_id=eq.'+roomId},async payload=>{
+    const action=payload.new;if(!action||action.user_id!==user?.id)return;
+    if(action.action==='kick'){toast('អ្នកត្រូវបាន Kick ចេញពី Party Room');await leaveVoiceRoom();return}
+    if(action.action==='mute'){try{await liveRoom?.localParticipant.setMicrophoneEnabled(false);$('voiceMute').textContent='🔇';$('voiceStatus').textContent='Admin បាន Mute Mic របស់អ្នក'}catch(e){console.warn('Admin mute failed',e)}}
+    if(action.action==='unmute'){$('voiceStatus').textContent='Admin បាន Unmute អ្នក។ អ្នកអាចបើក Mic វិញបាន';}
+   }).subscribe();
   voiceSoundMuted=!!getSetting('muteSound',false);await liveRoom.localParticipant.setMicrophoneEnabled(!!getSetting('autoMic',true));
   $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceGameScore=0;$('voiceStatus').textContent='';await updateVoicePeople();
  }catch(e){
@@ -431,7 +439,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
   console.error('NAN PARTY voice error',e);
  }
 }
-async function leaveVoiceRoom(){const leavingRoomId=currentVoiceRoomId;if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}if(client&&user&&leavingRoomId){const {error}=await client.from('room_members').delete().eq('room_id',leavingRoomId).eq('user_id',user.id);if(error)console.warn('Room member leave cleanup failed:',error)}currentVoiceRoomId=null;$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
+async function leaveVoiceRoom(){const leavingRoomId=currentVoiceRoomId;if(moderationChannel){try{await client.removeChannel(moderationChannel)}catch(e){}moderationChannel=null}if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}if(client&&user&&leavingRoomId){const {error}=await client.from('room_members').delete().eq('room_id',leavingRoomId).eq('user_id',user.id);if(error)console.warn('Room member leave cleanup failed:',error)}currentVoiceRoomId=null;$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
 function bindRoomJoins(){
  document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើតបន្ទប់សាធារណៈ ឬ Refresh បញ្ជីបន្ទប់សិន'));
  document.querySelectorAll('[data-room-id]').forEach(b=>{
