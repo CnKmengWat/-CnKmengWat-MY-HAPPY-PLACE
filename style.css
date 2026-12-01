@@ -3838,3 +3838,47 @@ body,.phone{color:var(--nanora-white)}
  background:linear-gradient(135deg,#fffafd,#f5d9eb 52%,#d6c5f6)!important;
  color:#57416d!important;
 }
+
+ 
+/* NANORA bright pastel theme: luminous lavender, pink, sky blue, mint, peach and pearl */
+:root{
+ --bg:#fff8fd;--panel:#ffffff;--panel2:#fff0f8;--muted:#786d83;
+ --purple:#a77bff;--pink:#ff8fbd;
+ --nanora-lilac:#eee5ff;--nanora-pink:#ffe2ef;--nanora-blue:#e0f3ff;
+ --nanora-mint:#ddfff2;--nanora-peach:#fff0df;--nanora-pearl:#fffafd;
+}
+body{background:#f5edff!important;color:#493b58!important}
+.phone{background:linear-gradient(160deg,#fffafd 0%,#f8f0ff 48%,#fff1f7 100%)!important;color:#493b58!important}
+.top,.bottom-nav{background:rgba(255,255,255,.94)!important;color:#493b58!important;border-color:#eadcf7!important;box-shadow:0 4px 20px rgba(151,111,190,.08)}
+.brand,.page-title h1,.section-row h2,.voice-head h2{color:#59416e!important}
+.page-title small,.muted,.person{color:#8d789d!important}
+.mode-card,.room,.post,.stats,.profile-menu,.auth-card,.real-chat,.voice-room-card{
+ background:linear-gradient(145deg,#fff 0%,#fff7fc 58%,#f4efff 100%)!important;
+ color:#574765!important;border:1px solid #eadcf7!important;
+ box-shadow:0 7px 22px rgba(164,126,201,.10)!important;
+}
+.mode-card:nth-child(3n+1){background:linear-gradient(145deg,#fff,#ffeaf3)!important}
+.mode-card:nth-child(3n+2){background:linear-gradient(145deg,#fff,#e9f7ff)!important}
+.mode-card:nth-child(3n){background:linear-gradient(145deg,#fff,#f0eaff)!important}
+.world-card{background:linear-gradient(105deg,#f7d9ed,#e5dcff 52%,#d9f2ff)!important;color:#57416e!important;box-shadow:0 8px 22px rgba(174,132,207,.14)}
+.world-card small{color:#78658c!important}
+.top-actions button,.round{background:linear-gradient(140deg,#ffe5f1,#e9e0ff 58%,#dff3ff)!important;color:#654c7d!important;border:1px solid #e8d8f4!important}
+.bottom-nav button{color:#8b789b!important}
+.bottom-nav button.active,.tabs button.selected{color:#a05bd2!important}
+.tabs button{color:#887694}
+.tabs button.selected{border-bottom-color:#d98abd!important}
+.primary,.join,.composer button,.submit-btn{
+ background:linear-gradient(105deg,#ffb8d5 0%,#e5c8ff 48%,#bdeaff 100%)!important;
+ color:#503c65!important;box-shadow:0 6px 18px rgba(198,145,215,.2)!important;
+}
+input,textarea,select,.search-box,.composer input{
+ background:#fff!important;color:#574765!important;border:1px solid #e8d9f2!important;
+}
+input::placeholder,textarea::placeholder{color:#b3a2bf!important}
+.profile-avatar,.face{border-color:#fff!important;box-shadow:0 0 0 2px #ead8f6}
+.emoji.pink{background:#ffe0ed!important;color:#e65d9b!important}
+.emoji.mint{background:#dcfff1!important;color:#27a985!important}
+.emoji.violet{background:#eee3ff!important;color:#9361d9!important}
+/* Keep voice rooms dark and immersive while brightening the surrounding NANORA app */
+#voicePanel .voice-card.voice-room-lit,
+#voicePanel .voice-card.voice-room-nan-special{color:#fff!important}
