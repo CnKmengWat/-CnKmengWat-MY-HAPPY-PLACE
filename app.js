@@ -113,7 +113,7 @@ async function openCommunityProfile(profileUserId){
  overlay.querySelector('#communityProfileBack').onclick=()=>overlay.remove();
  overlay.querySelector('#communityProfileCopy').onclick=async()=>{try{await navigator.clipboard.writeText(profileId);toast('បាន Copy Profile ID');}catch(e){const field=document.createElement('textarea');field.value=profileId;document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();toast('បាន Copy Profile ID');}};
  overlay.querySelector('#communityProfileMore').onclick=()=>toast('NAN PARTY 💜');
- overlay.querySelector('#communityProfileMessage').onclick=()=>{overlay.remove();page('messagesPage');};
+ overlay.querySelector('#communityProfileMessage').onclick=()=>{if(!user){overlay.remove();page('auth');toast('សូម Login មុនប្រើ Chat');return;}overlay.remove();page('messagesPage');$('conversationList').classList.add('hidden');$('realChat').classList.remove('hidden');$('chatTitle').textContent='NAN PARTY Chat';loadMessages();};
  overlay.querySelectorAll('[data-community-tab]').forEach(tab=>tab.onclick=()=>{
   overlay.querySelectorAll('[data-community-tab]').forEach(x=>x.classList.toggle('selected',x===tab));
   const key=tab.dataset.communityTab;
