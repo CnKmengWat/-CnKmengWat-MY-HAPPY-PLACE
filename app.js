@@ -608,8 +608,11 @@ async function loadProfilePosts(){
 }
 async function refreshFeeds(){
  const discoverTab=document.querySelector('[data-discover-tab].selected')?.dataset.discoverTab||'For You';
- const feedTab=document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following';
- await Promise.all([loadDatabaseFeed(discoverTab,'discoverFeed'),loadDatabaseFeed(feedTab,'feedList'),loadProfilePosts()]);
+ await Promise.all([loadDatabaseFeed(discoverTab,'discoverFeed'),loadProfilePosts()]);
+ if($('partychat')?.classList.contains('active')){
+  const partyTab=document.querySelector('[data-feed-tab].selected')?.dataset.feedTab||'Following';
+  await loadPartyRooms(partyTab);
+ }
 }
 function openPostComposer(prefix='post'){
  if(!user){page('auth');toast('សូម Login មុនបង្ហោះ Post');return}
