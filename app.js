@@ -397,7 +397,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
  const {data:roomInfo,error:roomInfoError}=await client.from('rooms').select('host_id,title,topic,room_type,room_code').eq('id',roomId).maybeSingle();
  if(roomInfoError||!roomInfo){toast('រកព័ត៌មានម្ចាស់ Room មិនឃើញទេ');return}
- const hostId=roomInfo.host_id;currentVoiceHostId=hostId;const {data:hostProfile}=await client.from('profiles').select('profile_id').eq('id',hostId).maybeSingle();currentVoiceDisplayId=String(hostProfile?.profile_id||roomInfo.room_code||roomCode||'—');
+ const hostId=roomInfo.host_id;currentVoiceHostId=hostId;currentVoiceDisplayId=String(roomInfo.room_code||roomCode||'—');
  if(user.id!==hostId){
   const {data:hostMember,error:hostMemberError}=await client.from('room_members').select('user_id').eq('room_id',roomId).eq('user_id',hostId).maybeSingle();
   if(hostMemberError){toast('ពិនិត្យស្ថានភាពម្ចាស់ Room មិនបាន');return}
