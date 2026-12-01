@@ -279,7 +279,11 @@ function ensureVoicePanel(){
   $('voiceEditRoomSheet').hidden=false;
   $('voiceEditRoomId').textContent=String(currentVoiceRoomId||'—');
   $('voiceEditRoomName').value=$('voiceRoomTitle').textContent||'';
+  $('voiceEditRules').value='';
   $('voiceEditLevelValue').textContent='Level '+currentVoiceRoomLevel;
+  const {data:roomData,error:roomLoadError}=await client.from('rooms').select('title,rules').eq('id',currentVoiceRoomId).maybeSingle();
+  if(roomLoadError){toast('ទាញ Party Rules មិនបាន៖ '+roomLoadError.message);return}
+  if(roomData){$('voiceEditRoomName').value=roomData.title||$('voiceEditRoomName').value;$('voiceEditRules').value=roomData.rules||'';}
   $('voiceEditFollowersCount').textContent='…';$('voiceEditFollowersAvatars').innerHTML='';
   const {data:followers,error}=await client.from('user_follows').select('follower_id').eq('following_id',currentVoiceHostId).limit(12);
   if(error){$('voiceEditFollowersCount').textContent='0';return}
@@ -295,12 +299,13 @@ function ensureVoicePanel(){
  $('voiceEditRulesSend').onclick=()=>{const rules=$('voiceEditRules').value.trim();if(!rules){toast('សូមសរសេរ Party Rules ជាមុន');return}$('voiceChatInput').value=rules;$('voiceChatForm').requestSubmit();closeEditRoom();};
  $('voiceEditLevelView').onclick=()=>toast('Party Level '+currentVoiceRoomLevel+' · កៅអី '+voiceSeatLimit(currentVoiceRoomLevel));
  $('voiceEditRoomSubmit').onclick=async()=>{
-  const title=$('voiceEditRoomName').value.trim();if(!title){toast('សូមដាក់ Party Name');return}
+  const title=$('voiceEditRoomName').value.trim();const rules=$('voiceEditRules').value.trim();
+  if(!title){toast('សូមដាក់ Party Name');return}
   const submit=$('voiceEditRoomSubmit');submit.disabled=true;
-  const {error}=await client.from('rooms').update({title}).eq('id',currentVoiceRoomId).eq('host_id',user.id);
+  const {error}=await client.from('rooms').update({title,rules}).eq('id',currentVoiceRoomId).eq('host_id',user.id);
   submit.disabled=false;
-  if(error){toast('កែ Party មិនបាន៖ '+error.message);return}
-  $('voiceRoomTitle').textContent=title;closeEditRoom();toast('បានរក្សាទុក Party Name ហើយ');
+  if(error){toast('រក្សាទុក Party មិនបាន៖ '+error.message);return}
+  $('voiceRoomTitle').textContent=title;closeEditRoom();toast('បានរក្សាទុក Party Name និង Rules ហើយ');
   await loadRooms();
  };$('voiceMenuRules').onclick=()=>{$('voiceMoreMenu').hidden=true;$('voiceMoreTop').setAttribute('aria-expanded','false');$('voiceRulesModal').hidden=false;};$('voiceRulesClose').onclick=closeVoiceRules;$('voiceRulesOk').onclick=closeVoiceRules;$('voiceRulesModal').addEventListener('click',e=>{if(e.target===$('voiceRulesModal'))closeVoiceRules();});const leaveFromMenu=menuId=>{ $(menuId).hidden=true;['voiceMore','voiceMoreTop'].forEach(id=>{const button=$(id);if(button)button.setAttribute('aria-expanded','false');});leaveVoiceRoom(); };$('voiceMenuLeave').onclick=()=>leaveFromMenu('voiceMoreMenu');$('voiceMenuLeaveBottom').onclick=()=>leaveFromMenu('voiceMoreMenuBottom');
  $('voiceMute').onclick=async()=>{if(!liveRoom)return;const enabled=!liveRoom.localParticipant.isMicrophoneEnabled;try{await liveRoom.localParticipant.setMicrophoneEnabled(enabled);$('voiceMute').textContent=enabled?'🎤':'🔇';$('voiceMute').title=enabled?'បិទ Mic':'បើក Mic';$('voiceMute').setAttribute('aria-label',$('voiceMute').title);}catch(e){$('voiceStatus').textContent='មិនអាចប្រើ Microphone៖ '+e.message}};
