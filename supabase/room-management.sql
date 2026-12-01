@@ -65,10 +65,11 @@ begin
  elsif exists(select 1 from public.room_admins where room_id=target_room_id and user_id=actor) then actor_role:='admin';
  else raise exception 'Only room owner or admin can do this'; end if;
 
- if target_user_id=host then raise exception 'Cannot moderate the room owner'; end if;
- if exists(select 1 from public.room_admins where room_id=target_room_id and user_id=target_user_id) then target_role:='admin'; else target_role:='member'; end if;
- if actor_role='admin' and target_role='admin' then raise exception 'Admins cannot moderate other admins'; end if;
-
+ if moderation_action in ('kick','mute','unmute','ban','unban','promote_admin','remove_admin') then
+   if target_user_id=host then raise exception 'Cannot moderate the room owner'; end if;
+   if exists(select 1 from public.room_admins where room_id=target_room_id and user_id=target_user_id) then target_role:='admin'; else target_role:='member'; end if;
+   if actor_role='admin' and target_role='admin' then raise exception 'Admins cannot moderate other admins'; end if;
+ end if;
  if moderation_action in ('promote_admin','remove_admin') and actor_role<>'owner' then raise exception 'Only owner can manage admins'; end if;
  if moderation_action in ('kick','mute','unmute','ban') then
    if target_user_id=actor then raise exception 'Cannot moderate yourself'; end if;
