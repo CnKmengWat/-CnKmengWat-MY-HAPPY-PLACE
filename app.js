@@ -189,7 +189,7 @@ async function loadRooms(){
  bindRoomJoins();
  if(rooms.length)warmVoiceToken(rooms[0].id);
 }
-let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,currentVoiceHostId=null,coinBalance=0,currentVoiceRoomLevel=1,myVoiceSeatIndex=0;
+let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,currentVoiceHostId=null,currentVoiceDisplayId=null,coinBalance=0,currentVoiceRoomLevel=1,myVoiceSeatIndex=0;
 let voiceTokenCache=new Map();
 async function requestVoiceToken(roomId){
  const key=String(roomId),cached=voiceTokenCache.get(key);
@@ -224,7 +224,7 @@ function ensureVoicePanel(){
  panel.addEventListener('click',async event=>{
   const button=event.target.closest('[data-copy-voice-id]');
   if(!button)return;
-  const value=button.dataset.copyVoiceId==='room'?currentVoiceRoomId:user?.id;
+  const value=button.dataset.copyVoiceId==='room'?currentVoiceDisplayId:user?.user_metadata?.profile_id;
   if(!value){toast('ID មិនទាន់មានទេ');return}
   try{
    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(String(value));
@@ -277,7 +277,7 @@ function ensureVoicePanel(){
   $('voiceMoreMenu').hidden=true;$('voiceMoreTop').setAttribute('aria-expanded','false');
   if(user?.id!==currentVoiceHostId){toast('មានតែម្ចាស់ Party ប៉ុណ្ណោះអាច Edit Room បាន');return}
   $('voiceEditRoomSheet').hidden=false;
-  $('voiceEditRoomId').textContent=String(currentVoiceRoomId||'—');
+  $('voiceEditRoomId').textContent=String(currentVoiceDisplayId||'—');
   $('voiceEditRoomName').value=$('voiceRoomTitle').textContent||'';
   $('voiceEditRules').value='';
   $('voiceEditLevelValue').textContent='Level '+currentVoiceRoomLevel;
@@ -295,7 +295,7 @@ function ensureVoicePanel(){
  $('voiceMenuEditRoom').onclick=openEditRoom;
  $('voiceEditRoomClose').onclick=closeEditRoom;
  $('voiceEditRoomSheet').addEventListener('click',e=>{if(e.target===$('voiceEditRoomSheet'))closeEditRoom()});
- $('voiceEditRoomCopy').onclick=async()=>{try{await navigator.clipboard.writeText(String(currentVoiceRoomId));toast('Party ID បាន Copy ហើយ')}catch(e){toast('Copy មិនបាន')}};
+ $('voiceEditRoomCopy').onclick=async()=>{try{await navigator.clipboard.writeText(String(currentVoiceDisplayId||''));toast('Party ID បាន Copy ហើយ')}catch(e){toast('Copy មិនបាន')}};
  $('voiceEditRulesSend').onclick=()=>{const rules=$('voiceEditRules').value.trim();if(!rules){toast('សូមសរសេរ Party Rules ជាមុន');return}$('voiceChatInput').value=rules;$('voiceChatForm').requestSubmit();closeEditRoom();};
  $('voiceEditLevelView').onclick=()=>toast('Party Level '+currentVoiceRoomLevel+' · កៅអី '+voiceSeatLimit(currentVoiceRoomLevel));
  $('voiceEditRoomSubmit').onclick=async()=>{
@@ -397,7 +397,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
  const {data:roomInfo,error:roomInfoError}=await client.from('rooms').select('host_id,title,topic,room_type,room_code').eq('id',roomId).maybeSingle();
  if(roomInfoError||!roomInfo){toast('រកព័ត៌មានម្ចាស់ Room មិនឃើញទេ');return}
- const hostId=roomInfo.host_id;currentVoiceHostId=hostId;
+ const hostId=roomInfo.host_id;currentVoiceHostId=hostId;const {data:hostProfile}=await client.from('profiles').select('profile_id').eq('id',hostId).maybeSingle();currentVoiceDisplayId=String(hostProfile?.profile_id||roomInfo.room_code||roomCode||'—');
  if(user.id!==hostId){
   const {data:hostMember,error:hostMemberError}=await client.from('room_members').select('user_id').eq('room_id',roomId).eq('user_id',hostId).maybeSingle();
   if(hostMemberError){toast('ពិនិត្យស្ថានភាពម្ចាស់ Room មិនបាន');return}
@@ -405,7 +405,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
  }
  const {error:memberError}=await client.from('room_members').upsert({room_id:roomId,user_id:user.id},{onConflict:'room_id,user_id'});
  if(memberError){toast('ចូលសមាជិក Room មិនបាន៖ '+memberError.message);return}
- ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(roomCode||roomId);$('voiceStatus').textContent='';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
+ ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(currentVoiceDisplayId||'—');$('voiceStatus').textContent='';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
   const {data,sdk}=await requestVoiceToken(roomId);
   const {Room,RoomEvent}=sdk;liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;audio.muted=voiceSoundMuted;$('voiceAudio').appendChild(audio)}updateVoicePeople()});
