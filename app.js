@@ -296,7 +296,7 @@ function ensureVoicePanel(){
  $('voiceEditRoomClose').onclick=closeEditRoom;
  $('voiceEditRoomSheet').addEventListener('click',e=>{if(e.target===$('voiceEditRoomSheet'))closeEditRoom()});
  $('voiceEditRoomCopy').onclick=async()=>{try{await navigator.clipboard.writeText(String(currentVoiceDisplayId||''));toast('Party ID បាន Copy ហើយ')}catch(e){toast('Copy មិនបាន')}};
- $('voiceEditRulesSend').onclick=()=>{const rules=$('voiceEditRules').value.trim();if(!rules){toast('សូមសរសេរ Party Rules ជាមុន');return}$('voiceChatInput').value=rules;$('voiceChatForm').requestSubmit();closeEditRoom();};
+ $('voiceEditRulesSend').onclick=()=>{const rules=$('voiceEditRules').value.trim();if(!rules){toast('សូមសរសេរ Party Rules ជាមុន');return}const item={type:'rules',event_id:'rules:'+currentVoiceRoomId+':'+Date.now(),text:'📜 PARTY CHAT RULES:\n'+rules,created_at:new Date().toISOString()};voiceChatHistory.push(item);renderVoiceChat();voiceBroadcast(item);closeEditRoom();toast('បានផ្ញើ Party Rules ជាប្រអប់ហើយ');};
  $('voiceEditLevelView').onclick=()=>toast('Party Level '+currentVoiceRoomLevel+' · កៅអី '+voiceSeatLimit(currentVoiceRoomLevel));
  $('voiceEditRoomSubmit').onclick=async()=>{
   const title=$('voiceEditRoomName').value.trim();const rules=$('voiceEditRules').value.trim();
