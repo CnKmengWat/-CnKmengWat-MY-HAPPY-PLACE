@@ -3193,12 +3193,15 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .community-profile-sheet .community-profile-top b{color:#49345f!important;font-size:14px;letter-spacing:.3px}
 .community-profile-sheet .community-profile-top button{color:#7855a0!important}
 .community-profile-sheet .community-profile-cover{
-  background:
+  background-color:#eadcff!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+  box-shadow:inset 0 -28px 40px rgba(111,76,147,.12)!important;
+}
+.community-profile-sheet .community-profile-cover:not(.has-cover){
+  background-image:
     radial-gradient(circle at 15% 20%,rgba(255,255,255,.72),transparent 30%),
     radial-gradient(circle at 85% 18%,rgba(222,197,255,.9),transparent 34%),
     linear-gradient(135deg,#eadcff 0%,#f7e9ff 48%,#d9d3ff 100%)!important;
-  background-size:cover!important;background-position:center!important;
-  box-shadow:inset 0 -28px 40px rgba(111,76,147,.12)!important;
 }
 .community-profile-sheet .profile-avatar{
   border:4px solid #fff!important;outline:2px solid #d9c3f2!important;
