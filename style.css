@@ -3544,9 +3544,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .community-profile-sheet .community-profile-moderation button:disabled{opacity:.55}
 
-/* NANORA Room Management controls */
-.community-profile-sheet .community-profile-moderation{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 8px 14px}
-.community-profile-sheet .community-profile-role-label{grid-column:1/-1;font-size:12px;font-weight:800;color:#76628f;padding:2px 3px}
-.community-profile-sheet .community-profile-moderation button{min-height:40px;padding:8px 10px;border:1px solid rgba(140,110,180,.18);border-radius:12px;background:linear-gradient(120deg,#f4edff,#fff);color:#5d3e83;font-weight:800;font-size:12px}
-.community-profile-sheet .community-profile-moderation button[data-room-action="kick"],.community-profile-sheet .community-profile-moderation button[data-room-action="ban"]{background:linear-gradient(120deg,#fff0f3,#ffe0e8);color:#b4234b}
-.community-profile-sheet .community-profile-moderation button:disabled{opacity:.5}
+/* NANORA Room roles + refined moderation panel */
+.community-profile-sheet .community-profile-admin-badge{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;margin-left:6px;padding:4px 8px;border-radius:999px;background:linear-gradient(110deg,#e8dcff,#d9efff);color:#61428c;font-size:10px;line-height:1;font-weight:900;letter-spacing:.35px;white-space:nowrap}
+.community-profile-sheet .community-profile-admin-badge.owner{background:linear-gradient(110deg,#fff0c9,#ffe2a6);color:#8a5a16}
+.community-profile-sheet .community-profile-moderation{display:block;margin:14px 0 12px;padding:13px;border:1px solid #e9e2f2;border-radius:18px;background:linear-gradient(145deg,#fbf9ff,#f5f7fc);box-shadow:0 8px 24px rgba(65,48,94,.07)}
+.community-profile-sheet .community-profile-role-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 11px;padding:0 2px;color:#4d4560;font-size:13px;font-weight:900}
+.community-profile-sheet .community-profile-role-label small{padding:4px 8px;border-radius:999px;background:#eee7fa;color:#72539a;font-size:10px;font-weight:900}
+.community-profile-sheet .community-profile-moderation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.community-profile-sheet .community-profile-moderation-grid button{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:7px;min-width:0;min-height:55px;padding:8px 10px;border:1px solid #e8e2f0;border-radius:13px;background:#fff;color:#514363;text-align:left;box-shadow:0 2px 6px rgba(45,35,65,.035)}
+.community-profile-sheet .community-profile-moderation-grid button>span{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#f1ebfa;font-size:16px}
+.community-profile-sheet .community-profile-moderation-grid button b{font-size:12px;line-height:1.2;font-weight:900}
+.community-profile-sheet .community-profile-moderation-grid button small{margin-top:2px;color:#92889e;font-size:10px;line-height:1.2}
+.community-profile-sheet .community-profile-moderation-grid button[data-room-action="kick"],.community-profile-sheet .community-profile-moderation-grid button[data-room-action="ban"]{border-color:#f5dce2;background:#fffafb;color:#b4234b}
+.community-profile-sheet .community-profile-moderation-grid button[data-room-action="kick"]>span,.community-profile-sheet .community-profile-moderation-grid button[data-room-action="ban"]>span{background:#ffedf1}
+.community-profile-sheet .community-profile-admin-tools{margin-top:9px;padding-top:9px;border-top:1px solid #e8e2f0}
+.community-profile-sheet .community-profile-admin-tools button{width:100%;min-height:39px;border:1px solid #e2d6f2;border-radius:12px;background:linear-gradient(100deg,#eee5ff,#e4f2ff);color:#60418a;font-size:12px;font-weight:900}
+.community-profile-sheet .community-profile-moderation button:disabled{opacity:.5;cursor:wait}
+@media(max-width:360px){.community-profile-sheet .community-profile-moderation-grid button{padding:7px 8px;grid-template-columns:26px 1fr}.community-profile-sheet .community-profile-moderation-grid button>span{width:26px;height:26px}}
