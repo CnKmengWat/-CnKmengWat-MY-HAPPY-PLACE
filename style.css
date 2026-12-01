@@ -3566,3 +3566,94 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   box-shadow:none!important;
   border-radius:50%!important;
 }
+
+
+/* NANORA room member profile — bottom sheet */
+.community-profile-sheet-overlay{
+  display:flex!important;
+  align-items:flex-end!important;
+  justify-content:center!important;
+  padding:12px 0 0!important;
+  background:rgba(8,5,16,.72)!important;
+  backdrop-filter:blur(5px)!important;
+}
+.community-profile-sheet{
+  width:100%!important;
+  max-width:600px!important;
+  max-height:88dvh!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  border-radius:26px 26px 0 0!important;
+  padding:0 16px calc(24px + env(safe-area-inset-bottom))!important;
+  background:#171321!important;
+  box-shadow:0 -14px 45px rgba(0,0,0,.35)!important;
+  animation:nanProfileSheetUp .24s ease-out both;
+}
+.community-profile-sheet .community-profile-top{
+  position:sticky!important;
+  top:0!important;
+  z-index:12!important;
+  margin:0 -16px!important;
+  padding:0 18px!important;
+  border-radius:26px 26px 0 0!important;
+  background:rgba(23,19,33,.96)!important;
+}
+.community-profile-sheet .community-profile-cover{
+  height:178px!important;
+  min-height:178px!important;
+  margin:0 -16px!important;
+  width:calc(100% + 32px)!important;
+  border-radius:0 0 22px 22px!important;
+  background-size:cover!important;
+  background-position:center!important;
+}
+.community-profile-sheet .community-profile-main{
+  margin:0 -16px!important;
+  padding:0 16px 22px!important;
+  min-height:0!important;
+  border-radius:22px 22px 0 0!important;
+  background:#21182e!important;
+  color:#fff!important;
+}
+.community-profile-sheet .lit-profile-heading{
+  margin-top:-48px!important;
+}
+.community-profile-sheet .lit-profile-identity h1{color:#fff!important}
+.community-profile-sheet .profile-id-row small,
+.community-profile-sheet .community-profile-bio{color:#c9bdd8!important}
+.community-profile-sheet .community-profile-actions{
+  display:flex!important;
+  gap:10px!important;
+  padding:14px 5px 8px!important;
+}
+.community-profile-sheet .community-profile-actions button{
+  flex:1!important;
+  min-height:43px!important;
+  border-radius:22px!important;
+  font-weight:800!important;
+}
+.community-profile-sheet #communityProfileFollow{
+  background:linear-gradient(135deg,#b96be9,#8150c8)!important;
+  color:#fff!important;
+  border:0!important;
+}
+.community-profile-sheet #communityProfileMessage{
+  background:#38284a!important;
+  color:#fff!important;
+  border:1px solid #ffffff20!important;
+}
+.community-profile-sheet .lit-profile-stats,
+.community-profile-sheet .community-profile-tabs,
+.community-profile-sheet .community-profile-about{
+  color:#fff!important;
+}
+@keyframes nanProfileSheetUp{
+  from{transform:translateY(36px);opacity:.65}
+  to{transform:translateY(0);opacity:1}
+}
+@media(max-width:380px){
+  .community-profile-sheet{max-height:91dvh!important}
+  .community-profile-sheet .community-profile-cover{height:155px!important;min-height:155px!important}
+}
