@@ -3505,3 +3505,30 @@ body{
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
  outline:2px solid #9ca8b8!important;
 }
+
+
+/* NANORA profile Follow / Message action buttons */
+.community-profile-sheet .community-profile-actions{
+ display:grid!important;grid-template-columns:1fr 1fr!important;gap:11px!important;
+ padding:15px 8px 9px!important;
+}
+.community-profile-sheet .community-profile-actions button{
+ min-height:46px!important;border-radius:15px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;font-size:13px!important;font-weight:800!important;
+ letter-spacing:.1px!important;transition:transform .16s ease,filter .16s ease!important;
+ box-shadow:0 5px 15px rgba(60,65,75,.09)!important;
+}
+.community-profile-sheet .community-profile-actions button:active{transform:scale(.97)!important}
+.community-profile-sheet .community-profile-actions #communityProfileFollow{
+ color:#343b43!important;border:1px solid #dce5ed!important;
+ background:linear-gradient(115deg,#e2e8ef 0%,#dceafa 35%,#e1f0e5 72%,#f3eadc 100%)!important;
+}
+.community-profile-sheet .community-profile-actions #communityProfileMessage{
+ color:#fff!important;border:1px solid #454851!important;
+ background:linear-gradient(115deg,#555b66 0%,#454851 55%,#34363d 100%)!important;
+ box-shadow:0 6px 16px rgba(52,54,61,.18)!important;
+}
+.community-profile-sheet .community-profile-actions button:disabled{
+ opacity:.6!important;filter:saturate(.7)!important;
+}
