@@ -2754,3 +2754,169 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 
 
 /* Admin Dashboard removed from NANORA interface */
+
+
+/* NANORA room member public profile — bottom sheet */
+.community-profile-sheet-overlay{
+  animation:communityProfileBackdropIn .18s ease-out both;
+  overscroll-behavior:contain;
+}
+.community-profile-sheet{
+  position:relative;
+  width:min(100%,600px)!important;
+  max-height:88dvh!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:0 16px max(28px,env(safe-area-inset-bottom))!important;
+  border-radius:26px 26px 0 0!important;
+  background:#171321!important;
+  color:#fff!important;
+  box-shadow:0 -18px 60px #0008;
+  animation:communityProfileSheetUp .28s cubic-bezier(.2,.8,.2,1) both;
+  scrollbar-width:thin;
+}
+.community-profile-sheet:before{
+  content:"";
+  display:block;
+  width:42px;
+  height:4px;
+  border-radius:99px;
+  margin:9px auto 5px;
+  background:#ffffff55;
+}
+.community-profile-sheet .community-profile-top{
+  position:sticky;
+  top:0;
+  z-index:8;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:48px;
+  margin:0 -16px;
+  padding:0 14px;
+  background:#171321f2;
+  border-bottom:1px solid #ffffff12;
+  backdrop-filter:blur(14px);
+}
+.community-profile-sheet .community-profile-top button{
+  border:0;
+  background:transparent;
+  color:#fff;
+  font-size:26px;
+  line-height:1;
+  padding:6px 9px;
+}
+.community-profile-sheet .community-profile-cover{
+  display:block;
+  height:clamp(130px,24vh,190px);
+  margin:0 -16px;
+  border-radius:0 0 20px 20px;
+  background:
+    radial-gradient(circle at 80% 15%,#ed8bc955,transparent 36%),
+    linear-gradient(135deg,#603d78,#37305f 55%,#273b63);
+  background-size:cover;
+  background-position:center;
+  box-shadow:inset 0 -35px 50px #17132166;
+}
+.community-profile-sheet .community-profile-main{
+  position:relative;
+  z-index:1;
+}
+.community-profile-sheet .lit-profile-heading{
+  display:flex;
+  align-items:flex-end;
+  gap:14px;
+  min-height:104px;
+  margin-top:-48px;
+  padding:0 8px;
+  text-align:left;
+}
+.community-profile-sheet .profile-avatar{
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 0 96px;
+  width:96px;
+  height:96px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border-radius:50%;
+  border:4px solid #21182f;
+  outline:2px solid #d98bd4;
+  background:linear-gradient(145deg,#f078b9,#9366e8 70%,#4d68c7);
+  color:#fff;
+  font-size:34px;
+  font-weight:800;
+  box-shadow:0 4px 18px #0008;
+}
+.community-profile-sheet .profile-avatar img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+}
+.community-profile-sheet .lit-profile-identity{
+  min-width:0;
+  flex:1;
+  padding:0 0 7px!important;
+  color:#fff!important;
+}
+.community-profile-sheet .lit-profile-identity h1{
+  margin:0;
+  color:#fff!important;
+  font-size:20px;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.community-profile-sheet .profile-id-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-top:6px;
+}
+.community-profile-sheet .profile-id-row small{
+  color:#d6c8e2!important;
+  font-size:12px;
+}
+.community-profile-sheet .profile-id-row button{
+  border:0;
+  padding:2px 5px;
+  background:transparent;
+  color:#fff;
+}
+.community-profile-sheet .community-profile-actions{
+  display:flex;
+  gap:10px;
+  padding:16px 8px 8px;
+}
+.community-profile-sheet .community-profile-actions button{
+  flex:1;
+  min-height:43px;
+  border:1px solid #d99be555;
+  border-radius:22px;
+  background:linear-gradient(105deg,#e96eae,#8d65e8);
+  color:#fff;
+  font-weight:750;
+}
+.community-profile-sheet .community-profile-actions button:disabled{
+  opacity:.65;
+}
+.community-profile-sheet .community-profile-bio{
+  margin:8px 8px 14px;
+  color:#e8dced;
+  font-size:13px;
+}
+@keyframes communityProfileBackdropIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes communityProfileSheetUp{
+  from{transform:translateY(100%);opacity:.85}
+  to{transform:translateY(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .community-profile-sheet-overlay,.community-profile-sheet{animation:none!important}
+}
