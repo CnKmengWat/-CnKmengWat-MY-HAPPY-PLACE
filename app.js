@@ -212,7 +212,7 @@ async function loadRooms(){
  bindRoomJoins();
  if(rooms.length)warmVoiceToken(rooms[0].id);
 }
-let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,currentVoiceHostId=null,currentVoiceDisplayId=null,coinBalance=0,currentVoiceRoomLevel=1,myVoiceSeatIndex=0;
+let liveRoom=null,liveKitModule=null,currentVoiceRoomId=null,currentVoiceHostId=null,currentVoiceDisplayId=null,coinBalance=0,currentVoiceRoomLevel=1,myVoiceSeatIndex=0;const voiceSeatAssignments=new Map();
 let voiceTokenCache=new Map();
 async function requestVoiceToken(roomId){
  const key=String(roomId),cached=voiceTokenCache.get(key);
@@ -379,6 +379,7 @@ function showVoiceWinner(item){
   feed.prepend(card);while(feed.children.length>5)feed.lastElementChild.remove();
  }
 }
+async function broadcastVoiceSeat(){if(!liveRoom||!liveRoom.localParticipant)return;const item={type:'seat_move',user_id:liveRoom.localParticipant.identity,seat_index:myVoiceSeatIndex};voiceSeatAssignments.set(item.user_id,item.seat_index);try{await liveRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(item)),{reliable:true});}catch(e){console.warn('Seat position broadcast failed',e)}}
 async function updateVoicePeople(){
  if(!liveRoom)return;
  const people=[{id:liveRoom.localParticipant.identity,local:true,participant:liveRoom.localParticipant},...Array.from(liveRoom.remoteParticipants.values()).map(p=>({id:p.identity,local:false,participant:p}))];if($('voiceMemberCount'))$('voiceMemberCount').textContent=String(people.length);
@@ -399,12 +400,15 @@ async function updateVoicePeople(){
  }
  if(!liveRoom)return;
  const seatLimit=voiceSeatLimit();
+ myVoiceSeatIndex=Math.max(0,Math.min(seatLimit-1,myVoiceSeatIndex));
  const remotePeople=people.filter(p=>!p.local).slice(0,seatLimit-1);
  const localPerson=people.find(p=>p.local);
  const seatPeople=Array(seatLimit).fill(null);
- if(localPerson)seatPeople[Math.max(0,Math.min(seatLimit-1,myVoiceSeatIndex))]=localPerson;
+ if(localPerson)seatPeople[myVoiceSeatIndex]=localPerson;
+ const assignedIds=new Set();
+ remotePeople.forEach(person=>{const saved=Number(voiceSeatAssignments.get(person.id));if(Number.isInteger(saved)&&saved>=0&&saved<seatLimit&&!seatPeople[saved]){seatPeople[saved]=person;assignedIds.add(person.id);}});
  let remoteIndex=0;
- for(let i=0;i<seatLimit&&remoteIndex<remotePeople.length;i++){if(!seatPeople[i])seatPeople[i]=remotePeople[remoteIndex++];}
+ for(let i=0;i<seatLimit&&remoteIndex<remotePeople.length;i++){if(!seatPeople[i]){while(remoteIndex<remotePeople.length&&assignedIds.has(remotePeople[remoteIndex].id))remoteIndex++;if(remoteIndex<remotePeople.length){const person=remotePeople[remoteIndex++];seatPeople[i]=person;voiceSeatAssignments.set(person.id,i);assignedIds.add(person.id);}}}
  const speakerLevels=new Map((liveRoom.activeSpeakers||[]).map(p=>[p.identity,Math.max(0,Math.min(1,Number(p.audioLevel)||0))]));
  const seatsHtml=seatPeople.map((p,index)=>{
   if(!p)return '<button type="button" class="voice-person empty-seat" data-empty-seat="'+index+'" aria-label="ជ្រើសរើសកៅអីនេះ"><span class="empty-seat-icon">🪑</span><b>Join</b></button>';
@@ -438,16 +442,17 @@ async function updateVoicePeople(){
    if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();const profileUserId=seat.dataset.voiceUser;if(profileUserId)await openCommunityProfile(profileUserId);}
   });
  });
- $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',()=>{
+ $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',async()=>{
   const next=Number(seat.dataset.emptySeat);
   if(!Number.isInteger(next)||next<0||next>=seatLimit)return;
   myVoiceSeatIndex=next;
+  await broadcastVoiceSeat();
   updateVoicePeople();
  }));
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title,roomCode){
- voicePreviousSpeakers=new Set();
+ voicePreviousSpeakers=new Set();voiceSeatAssignments.clear();myVoiceSeatIndex=0;
  currentVoiceRoomId=String(roomId);currentVoiceRoomLevel=1;
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
  const {data:roomInfo,error:roomInfoError}=await client.from('rooms').select('host_id,title,topic,room_type,room_code').eq('id',roomId).maybeSingle();
@@ -464,12 +469,12 @@ async function joinVoiceRoom(roomId,title,roomCode){
   const {data,sdk}=await requestVoiceToken(roomId);
   const {Room,RoomEvent}=sdk;liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;audio.setAttribute('playsinline','');audio.muted=false;audio.volume=1;$('voiceAudio').appendChild(audio);audio.play().catch(()=>{$('voiceStatus').textContent='ចុច 🔊 ដើម្បីអនុញ្ញាតឱ្យស្តាប់សំឡេង';});}updateVoicePeople()});
-  liveRoom.on(RoomEvent.DataReceived,async(payload,participant)=>{try{const item=JSON.parse(new TextDecoder().decode(payload));if(item.type==='sticker'){showVoiceSticker(participant?.identity||item.user_id,item.emoji);return}if(item.type==='welcome'||item.type==='rules'){if(!item.event_id||voiceSystemEventIds.has(item.event_id))return;voiceSystemEventIds.add(item.event_id);voiceChatHistory.push(item);renderVoiceChat();return}if(item.type==='chat'){const senderId=participant?.identity;let profile=senderId?voiceProfileCache[senderId]:null;if(senderId&&!profile&&client){const {data}=await client.from('profiles').select('id,display_name,avatar_url').eq('id',senderId).maybeSingle();if(data){voiceProfileCache[senderId]=data;profile=data}}if(profile){item.name=profile.display_name||item.name;item.avatarUrl=profile.avatar_url||item.avatarUrl;item.avatar=(profile.display_name||item.name||'N').slice(0,1).toUpperCase()}voiceChatHistory.push(item);renderVoiceChat();if(senderId!==liveRoom?.localParticipant?.identity)showBrowserNotification('សារ Party ថ្មី · NANORA',(item.name||'មិត្តភក្តិ')+': '+String(item.text||'').slice(0,120),'nan-party-voice-'+(item.created_at||Date.now()))}}catch(e){console.warn('Invalid party message',e)}});
+  liveRoom.on(RoomEvent.DataReceived,async(payload,participant)=>{try{const item=JSON.parse(new TextDecoder().decode(payload));if(item.type==='seat_move'&&item.user_id&&Number.isInteger(Number(item.seat_index))){voiceSeatAssignments.set(String(item.user_id),Number(item.seat_index));updateVoicePeople();return}if(item.type==='sticker'){showVoiceSticker(participant?.identity||item.user_id,item.emoji);return}if(item.type==='welcome'||item.type==='rules'){if(!item.event_id||voiceSystemEventIds.has(item.event_id))return;voiceSystemEventIds.add(item.event_id);voiceChatHistory.push(item);renderVoiceChat();return}if(item.type==='chat'){const senderId=participant?.identity;let profile=senderId?voiceProfileCache[senderId]:null;if(senderId&&!profile&&client){const {data}=await client.from('profiles').select('id,display_name,avatar_url').eq('id',senderId).maybeSingle();if(data){voiceProfileCache[senderId]=data;profile=data}}if(profile){item.name=profile.display_name||item.name;item.avatarUrl=profile.avatar_url||item.avatarUrl;item.avatar=(profile.display_name||item.name||'N').slice(0,1).toUpperCase()}voiceChatHistory.push(item);renderVoiceChat();if(senderId!==liveRoom?.localParticipant?.identity)showBrowserNotification('សារ Party ថ្មី · NANORA',(item.name||'មិត្តភក្តិ')+': '+String(item.text||'').slice(0,120),'nan-party-voice-'+(item.created_at||Date.now()))}}catch(e){console.warn('Invalid party message',e)}});
   liveRoom.on(RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(el=>el.remove());updateVoicePeople()});if(RoomEvent.TrackMuted)liveRoom.on(RoomEvent.TrackMuted,updateVoicePeople);if(RoomEvent.TrackUnmuted)liveRoom.on(RoomEvent.TrackUnmuted,updateVoicePeople);
-  liveRoom.on(RoomEvent.ParticipantConnected,async participant=>{updateVoicePeople();if(user?.id!==currentVoiceHostId||!participant?.identity||voiceWelcomedParticipants.has(participant.identity))return;voiceWelcomedParticipants.add(participant.identity);try{const {data:profile}=await client.from('profiles').select('display_name').eq('id',participant.identity).maybeSingle();const guestName=profile?.display_name||'មិត្តភក្តិ';const roomName=$('voiceRoomTitle')?.textContent||'NANORA';const joinedAt=Date.now();const item={type:'welcome',event_id:participant.identity+':welcome:'+joinedAt,text:'🎉 Welcome to '+roomName+"'s Room, "+guestName+'! 💜',created_at:new Date().toISOString()};const rules={type:'rules',event_id:participant.identity+':rules:'+joinedAt,text:'📜 PARTY CHAT RULES\n💜 គោរពសមាជិកទាំងអស់។\n🚫 ហាមជេរប្រមាថ ឬរំខានអ្នកដទៃ។\n🚫 ហាម Spam និងផ្សព្វផ្សាយដោយគ្មានការអនុញ្ញាត។\n🔒 កុំចែករំលែកព័ត៌មានឯកជនរបស់អ្នកដទៃ។\n🤝 សូមរក្សាបរិយាកាសរួសរាយ និងសុវត្ថិភាព។',created_at:new Date().toISOString()};for(const message of [item,rules]){voiceSystemEventIds.add(message.event_id);voiceChatHistory.push(message);voiceBroadcast(message)}renderVoiceChat()}catch(e){console.warn('Room welcome message failed',e)}});liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);liveRoom.on(RoomEvent.ActiveSpeakersChanged,updateVoicePeople);
+  liveRoom.on(RoomEvent.ParticipantConnected,async participant=>{updateVoicePeople();broadcastVoiceSeat();if(user?.id!==currentVoiceHostId||!participant?.identity||voiceWelcomedParticipants.has(participant.identity))return;voiceWelcomedParticipants.add(participant.identity);try{const {data:profile}=await client.from('profiles').select('display_name').eq('id',participant.identity).maybeSingle();const guestName=profile?.display_name||'មិត្តភក្តិ';const roomName=$('voiceRoomTitle')?.textContent||'NANORA';const joinedAt=Date.now();const item={type:'welcome',event_id:participant.identity+':welcome:'+joinedAt,text:'🎉 Welcome to '+roomName+"'s Room, "+guestName+'! 💜',created_at:new Date().toISOString()};const rules={type:'rules',event_id:participant.identity+':rules:'+joinedAt,text:'📜 PARTY CHAT RULES\n💜 គោរពសមាជិកទាំងអស់។\n🚫 ហាមជេរប្រមាថ ឬរំខានអ្នកដទៃ។\n🚫 ហាម Spam និងផ្សព្វផ្សាយដោយគ្មានការអនុញ្ញាត។\n🔒 កុំចែករំលែកព័ត៌មានឯកជនរបស់អ្នកដទៃ។\n🤝 សូមរក្សាបរិយាកាសរួសរាយ និងសុវត្ថិភាព។',created_at:new Date().toISOString()};for(const message of [item,rules]){voiceSystemEventIds.add(message.event_id);voiceChatHistory.push(message);voiceBroadcast(message)}renderVoiceChat()}catch(e){console.warn('Room welcome message failed',e)}});liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);liveRoom.on(RoomEvent.ActiveSpeakersChanged,updateVoicePeople);
   liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';if(client&&user&&currentVoiceRoomId)client.from('room_members').delete().eq('room_id',currentVoiceRoomId).eq('user_id',user.id).then(({error})=>{if(error)console.warn('Disconnected membership cleanup failed:',error)});});
   $('voiceStatus').textContent='';
-  await liveRoom.connect(data.url,data.token);
+  await liveRoom.connect(data.url,data.token);await broadcastVoiceSeat();
   if(moderationChannel)await client.removeChannel(moderationChannel);
   moderationChannel=client.channel('nan-room-moderation-'+roomId)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'room_moderation',filter:'room_id=eq.'+roomId},async payload=>{
