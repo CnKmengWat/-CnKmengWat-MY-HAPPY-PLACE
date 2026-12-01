@@ -3036,3 +3036,127 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .community-public-profile .community-profile-actions{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:18px!important;width:100%!important;padding:14px 5px 3px!important}
 .community-public-profile .community-profile-actions #communityProfileFollow{flex:0 0 auto!important;min-width:126px!important;margin:0!important}
 .community-public-profile .community-profile-actions #communityProfileMessage{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:112px!important;margin:0!important;background:#fff!important;color:#7b39c9!important;border:1px solid #d8c0f5!important;box-shadow:none!important}
+
+
+/* NAN PARTY private chat — Litmatch-inspired inbox refresh */
+#messagesPage{
+  min-height:calc(100dvh - 72px)!important;
+  padding:0 16px 92px!important;
+  background:linear-gradient(180deg,#fffaff 0%,#f8f1ff 100%)!important;
+  color:#30213e!important;
+}
+#messagesPage:before{
+  content:"Messages";
+  display:block;
+  margin:0 -16px 8px!important;
+  padding:22px 19px 15px!important;
+  color:#342044!important;
+  font-size:25px!important;
+  font-weight:850!important;
+  letter-spacing:-.5px!important;
+  background:#fffaff!important;
+}
+#messagesPage .friend-strip{display:none!important}
+#messagesPage .conversation-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  margin:0 -5px!important;
+  padding:0 5px 18px!important;
+  background:transparent!important;
+}
+#messagesPage .conversation{
+  display:flex!important;
+  align-items:center!important;
+  gap:13px!important;
+  width:100%!important;
+  min-height:82px!important;
+  padding:12px 3px!important;
+  border:0!important;
+  border-bottom:1px solid #eadff2!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#30213e!important;
+  text-align:left!important;
+}
+#messagesPage .conversation .face{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 54px!important;
+  width:54px!important;
+  height:54px!important;
+  margin:0!important;
+  overflow:hidden!important;
+  border:2px solid #fff!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#f2b9e9,#a98cf4)!important;
+  color:#fff!important;
+  font-size:19px!important;
+  box-shadow:0 2px 9px #76508a22!important;
+}
+#messagesPage .conversation .face img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;
+}
+#messagesPage .conversation>span:nth-child(2){
+  display:block!important;flex:1!important;min-width:0!important;
+}
+#messagesPage .conversation b{
+  display:block!important;margin:0!important;color:#332044!important;
+  font-size:14px!important;font-weight:800!important;line-height:1.35!important;
+}
+#messagesPage .conversation small{
+  display:block!important;margin-top:5px!important;overflow:hidden!important;
+  color:#8c7c98!important;font-size:12px!important;line-height:1.35!important;
+  white-space:nowrap!important;text-overflow:ellipsis!important;
+}
+#messagesPage .chat-login-empty{
+  margin:24px 0!important;padding:34px 22px!important;border:1px solid #eadcf5!important;
+  border-radius:22px!important;background:#fff!important;color:#4c385c!important;
+  box-shadow:0 8px 28px #7e52a00d!important;text-align:center!important;
+}
+#messagesPage .chat-login-empty b{display:block;margin:10px 0 6px!important;color:#3a2450!important;font-size:16px!important}
+#messagesPage .chat-login-empty small{color:#887895!important;font-size:12px!important;line-height:1.6!important}
+#messagesPage .real-chat{
+  position:fixed!important;z-index:15!important;inset:0!important;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  margin:0!important;padding:0 14px calc(12px + env(safe-area-inset-bottom))!important;
+  border:0!important;border-radius:0!important;background:#fbf7ff!important;color:#30213e!important;
+}
+#messagesPage .real-chat.hidden{display:none!important}
+#messagesPage .chat-head{
+  flex:0 0 auto!important;align-items:center!important;gap:13px!important;
+  margin:0 -14px!important;padding:13px 15px!important;
+  border-bottom:1px solid #eadff2!important;background:#fff!important;
+}
+#messagesPage .chat-head button{color:#6f3ca1!important;font-size:30px!important;line-height:1!important}
+#messagesPage .chat-head b{color:#30213e!important;font-size:16px!important;font-weight:800!important}
+#messagesPage .messages{
+  flex:1 1 auto!important;height:auto!important;min-height:0!important;
+  overflow:auto!important;padding:16px 3px!important;background:transparent!important;
+}
+#messagesPage .bubble{
+  width:fit-content!important;max-width:82%!important;margin:9px 0!important;
+  padding:11px 14px!important;border:1px solid #eadcf5!important;
+  border-radius:18px 18px 18px 5px!important;background:#fff!important;
+  color:#45334f!important;font-size:13px!important;line-height:1.5!important;
+  box-shadow:0 2px 8px #79519a0b!important;
+}
+#messagesPage .bubble.mine{
+  margin-left:auto!important;border:0!important;
+  border-radius:18px 18px 5px 18px!important;
+  background:linear-gradient(135deg,#a96be8,#8050ce)!important;color:#fff!important;
+}
+#messagesPage .composer{
+  flex:0 0 auto!important;gap:9px!important;padding:10px 0 4px!important;
+  border-top:1px solid #eadff2!important;background:#fbf7ff!important;
+}
+#messagesPage .composer input{
+  min-height:46px!important;padding:12px 16px!important;border:1px solid #e5d6f0!important;
+  border-radius:24px!important;background:#fff!important;color:#30213e!important;
+}
+#messagesPage .composer button{
+  width:46px!important;height:46px!important;flex:0 0 46px!important;padding:0!important;
+  border:0!important;border-radius:50%!important;background:linear-gradient(135deg,#a96be8,#8050ce)!important;
+  color:#fff!important;font-size:18px!important;
+}
+#messagesPage #chatMessage{color:#b34d75!important;font-size:11px!important}
