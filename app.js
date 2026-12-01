@@ -338,6 +338,41 @@ function ensureVoicePanel(){
 
 }
 let voiceProfileCache={},voiceRoleCache={},voiceRoleRoomId=null,voiceSoundMuted=false,voiceGameScore=0,voiceChatHistory=[],voiceWelcomedParticipants=new Set(),voiceSystemEventIds=new Set();
+let voiceAlertAudioContext=null,voicePreviousSpeakers=new Set();
+function unlockVoiceAlertAudio(){
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  if(!voiceAlertAudioContext)voiceAlertAudioContext=new AudioContextClass();
+  if(voiceAlertAudioContext.state==='suspended')voiceAlertAudioContext.resume().catch(()=>{});
+ }catch(error){console.warn('Voice alert audio unavailable:',error)}
+}
+function playVoiceSpeakingAlert(){
+ try{
+  if(!voiceAlertAudioContext||voiceAlertAudioContext.state!=='running')return;
+  const ctx=voiceAlertAudioContext,now=ctx.currentTime;
+  const oscillator=ctx.createOscillator(),gain=ctx.createGain();
+  oscillator.type='sine';
+  oscillator.frequency.setValueAtTime(720,now);
+  oscillator.frequency.exponentialRampToValueAtTime(980,now+0.075);
+  oscillator.frequency.exponentialRampToValueAtTime(760,now+0.16);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(0.075,now+0.018);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+0.19);
+  oscillator.connect(gain);gain.connect(ctx.destination);
+  oscillator.start(now);oscillator.stop(now+0.2);
+ }catch(error){console.warn('Voice speaking alert failed:',error)}
+}
+function handleVoiceActiveSpeakersChanged(){
+ if(!liveRoom)return;
+ const current=new Set((liveRoom.activeSpeakers||[]).map(p=>p.identity).filter(Boolean));
+ const localId=liveRoom.localParticipant?.identity;
+ for(const id of current){
+  if(id!==localId&&!voicePreviousSpeakers.has(id))playVoiceSpeakingAlert();
+ }
+ voicePreviousSpeakers=current;
+ updateVoicePeople();
+}
 async function loadCoinBalance(){if(!client||!user)return;const {data,error}=await client.from('coin_wallets').select('balance').eq('user_id',user.id).maybeSingle();if(error){if($('voiceCoinBalance'))$('voiceCoinBalance').textContent='កាក់៖ សូម Run SQL';return}coinBalance=Number(data?.balance??100);if($('voiceCoinBalance'))$('voiceCoinBalance').textContent='💰 កាក់របស់អ្នក៖ '+coinBalance.toLocaleString();if($('profileCoinBalance'))$('profileCoinBalance').textContent='💎 '+coinBalance.toLocaleString()+' កាក់';}
 async function loadCoinHistory(){const box=$('voiceGameHistory');if(!box||!client||!user)return;const {data,error}=await client.from('coin_game_history').select('multiplier,won,coin_change,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5);if(error){box.textContent='ប្រវត្តិ៖ សូម Run SQL';return}box.innerHTML=(data||[]).map(x=>'<div class=\"coin-history-row\"><span>'+(x.won?'🏆 ឈ្នះ':'💔 ចាញ់')+' ×'+x.multiplier+'</span><b class=\"'+(x.coin_change>0?'coin-plus':'coin-minus')+'\">'+(x.coin_change>0?'+':'')+x.coin_change+' 💎</b></div>').join('')||'មិនទាន់មានប្រវត្តិល្បែង';}
 
@@ -446,6 +481,7 @@ async function updateVoicePeople(){
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title,roomCode){
+ unlockVoiceAlertAudio();voicePreviousSpeakers=new Set();
  currentVoiceRoomId=String(roomId);currentVoiceRoomLevel=1;
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
  const {data:roomInfo,error:roomInfoError}=await client.from('rooms').select('host_id,title,topic,room_type,room_code').eq('id',roomId).maybeSingle();
@@ -464,7 +500,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;audio.setAttribute('playsinline','');audio.muted=false;audio.volume=1;$('voiceAudio').appendChild(audio);audio.play().catch(()=>{$('voiceStatus').textContent='ចុច 🔊 ដើម្បីអនុញ្ញាតឱ្យស្តាប់សំឡេង';});}updateVoicePeople()});
   liveRoom.on(RoomEvent.DataReceived,async(payload,participant)=>{try{const item=JSON.parse(new TextDecoder().decode(payload));if(item.type==='sticker'){showVoiceSticker(participant?.identity||item.user_id,item.emoji);return}if(item.type==='welcome'||item.type==='rules'){if(!item.event_id||voiceSystemEventIds.has(item.event_id))return;voiceSystemEventIds.add(item.event_id);voiceChatHistory.push(item);renderVoiceChat();return}if(item.type==='chat'){const senderId=participant?.identity;let profile=senderId?voiceProfileCache[senderId]:null;if(senderId&&!profile&&client){const {data}=await client.from('profiles').select('id,display_name,avatar_url').eq('id',senderId).maybeSingle();if(data){voiceProfileCache[senderId]=data;profile=data}}if(profile){item.name=profile.display_name||item.name;item.avatarUrl=profile.avatar_url||item.avatarUrl;item.avatar=(profile.display_name||item.name||'N').slice(0,1).toUpperCase()}voiceChatHistory.push(item);renderVoiceChat();if(senderId!==liveRoom?.localParticipant?.identity)showBrowserNotification('សារ Party ថ្មី · NANORA',(item.name||'មិត្តភក្តិ')+': '+String(item.text||'').slice(0,120),'nan-party-voice-'+(item.created_at||Date.now()))}}catch(e){console.warn('Invalid party message',e)}});
   liveRoom.on(RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(el=>el.remove());updateVoicePeople()});if(RoomEvent.TrackMuted)liveRoom.on(RoomEvent.TrackMuted,updateVoicePeople);if(RoomEvent.TrackUnmuted)liveRoom.on(RoomEvent.TrackUnmuted,updateVoicePeople);
-  liveRoom.on(RoomEvent.ParticipantConnected,async participant=>{updateVoicePeople();if(user?.id!==currentVoiceHostId||!participant?.identity||voiceWelcomedParticipants.has(participant.identity))return;voiceWelcomedParticipants.add(participant.identity);try{const {data:profile}=await client.from('profiles').select('display_name').eq('id',participant.identity).maybeSingle();const guestName=profile?.display_name||'មិត្តភក្តិ';const roomName=$('voiceRoomTitle')?.textContent||'NANORA';const joinedAt=Date.now();const item={type:'welcome',event_id:participant.identity+':welcome:'+joinedAt,text:'🎉 Welcome to '+roomName+"'s Room, "+guestName+'! 💜',created_at:new Date().toISOString()};const rules={type:'rules',event_id:participant.identity+':rules:'+joinedAt,text:'📜 PARTY CHAT RULES\n💜 គោរពសមាជិកទាំងអស់។\n🚫 ហាមជេរប្រមាថ ឬរំខានអ្នកដទៃ។\n🚫 ហាម Spam និងផ្សព្វផ្សាយដោយគ្មានការអនុញ្ញាត។\n🔒 កុំចែករំលែកព័ត៌មានឯកជនរបស់អ្នកដទៃ។\n🤝 សូមរក្សាបរិយាកាសរួសរាយ និងសុវត្ថិភាព។',created_at:new Date().toISOString()};for(const message of [item,rules]){voiceSystemEventIds.add(message.event_id);voiceChatHistory.push(message);voiceBroadcast(message)}renderVoiceChat()}catch(e){console.warn('Room welcome message failed',e)}});liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);liveRoom.on(RoomEvent.ActiveSpeakersChanged,updateVoicePeople);
+  liveRoom.on(RoomEvent.ParticipantConnected,async participant=>{updateVoicePeople();if(user?.id!==currentVoiceHostId||!participant?.identity||voiceWelcomedParticipants.has(participant.identity))return;voiceWelcomedParticipants.add(participant.identity);try{const {data:profile}=await client.from('profiles').select('display_name').eq('id',participant.identity).maybeSingle();const guestName=profile?.display_name||'មិត្តភក្តិ';const roomName=$('voiceRoomTitle')?.textContent||'NANORA';const joinedAt=Date.now();const item={type:'welcome',event_id:participant.identity+':welcome:'+joinedAt,text:'🎉 Welcome to '+roomName+"'s Room, "+guestName+'! 💜',created_at:new Date().toISOString()};const rules={type:'rules',event_id:participant.identity+':rules:'+joinedAt,text:'📜 PARTY CHAT RULES\n💜 គោរពសមាជិកទាំងអស់។\n🚫 ហាមជេរប្រមាថ ឬរំខានអ្នកដទៃ។\n🚫 ហាម Spam និងផ្សព្វផ្សាយដោយគ្មានការអនុញ្ញាត។\n🔒 កុំចែករំលែកព័ត៌មានឯកជនរបស់អ្នកដទៃ។\n🤝 សូមរក្សាបរិយាកាសរួសរាយ និងសុវត្ថិភាព។',created_at:new Date().toISOString()};for(const message of [item,rules]){voiceSystemEventIds.add(message.event_id);voiceChatHistory.push(message);voiceBroadcast(message)}renderVoiceChat()}catch(e){console.warn('Room welcome message failed',e)}});liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);liveRoom.on(RoomEvent.ActiveSpeakersChanged,handleVoiceActiveSpeakersChanged);
   liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';if(client&&user&&currentVoiceRoomId)client.from('room_members').delete().eq('room_id',currentVoiceRoomId).eq('user_id',user.id).then(({error})=>{if(error)console.warn('Disconnected membership cleanup failed:',error)});});
   $('voiceStatus').textContent='';
   await liveRoom.connect(data.url,data.token);
