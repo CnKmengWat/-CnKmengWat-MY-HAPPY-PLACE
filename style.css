@@ -3234,3 +3234,28 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   box-shadow:0 5px 15px #a35bd744!important;
 }
 #messagesPage #chatMessage{color:#ff9bbd!important}
+
+
+/* NAN PARTY private chat — soft purple night-sky background */
+#messagesPage .real-chat{
+  background:
+    radial-gradient(circle at 12% 18%,rgba(198,126,255,.15) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 82% 28%,rgba(255,157,213,.13) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 38% 68%,rgba(143,164,255,.12) 0 1.5px,transparent 2.5px),
+    radial-gradient(ellipse at 8% 12%,rgba(143,83,190,.22),transparent 38%),
+    radial-gradient(ellipse at 95% 78%,rgba(80,91,170,.20),transparent 42%),
+    linear-gradient(155deg,#21172f 0%,#171322 58%,#21172f 100%)!important;
+  background-size:73px 89px,101px 113px,127px 109px,auto,auto,auto!important;
+}
+#messagesPage .messages{
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(157,112,204,.08),transparent 68%)!important;
+}
+#messagesPage .chat-head{
+  background:rgba(43,30,59,.94)!important;
+  backdrop-filter:blur(16px)!important;
+}
+#messagesPage .composer{
+  background:rgba(33,23,47,.96)!important;
+  backdrop-filter:blur(16px)!important;
+}
