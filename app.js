@@ -285,17 +285,17 @@ function ensureVoicePanel(){
   if(roomLoadError){toast('ទាញ Party Rules មិនបាន៖ '+roomLoadError.message);return}
   if(roomData){$('voiceEditRoomName').value=roomData.title||$('voiceEditRoomName').value;$('voiceEditRules').value=roomData.rules||$('voiceEditRules').value;}
   $('voiceEditFollowersCount').textContent='…';$('voiceEditFollowersAvatars').innerHTML='';
-  const {data:followers,error}=await client.from('user_follows').select('follower_id').eq('following_id',currentVoiceHostId).limit(12);
-  if(error){$('voiceEditFollowersCount').textContent='0';return}
+  const {data:followers,count:followerCount,error}=await client.from('user_follows').select('follower_id',{count:'exact'}).eq('following_id',currentVoiceHostId).limit(8);
+  if(error){$('voiceEditFollowersCount').textContent='0';$('voiceEditFollowersAvatars').innerHTML='';return}
   const ids=(followers||[]).map(x=>x.follower_id);
   const {data:profiles}=ids.length?await client.from('profiles').select('id,display_name,avatar_url').in('id',ids):{data:[]};
-  $('voiceEditFollowersCount').textContent=String(ids.length);
+  $('voiceEditFollowersCount').textContent=String(followerCount??ids.length);
   $('voiceEditFollowersAvatars').innerHTML=(profiles||[]).slice(0,8).map(p=>'<span title="'+escapeVoiceText(p.display_name||'Follower')+'">'+(p.avatar_url?'<img src="'+escapeVoiceText(p.avatar_url)+'" alt="">':escapeVoiceText((p.display_name||'N').slice(0,1)))+'</span>').join('');
  };
  $('voiceMenuEditRoom').onclick=openEditRoom;
  $('voiceEditRoomClose').onclick=closeEditRoom;
  $('voiceEditRoomSheet').addEventListener('click',e=>{if(e.target===$('voiceEditRoomSheet'))closeEditRoom()});
- $('voiceEditRoomCopy').onclick=async()=>{try{await navigator.clipboard.writeText(String(currentVoiceDisplayId||''));toast('Party ID បាន Copy ហើយ')}catch(e){toast('Copy មិនបាន')}};
+ $('voiceEditRoomCopy').onclick=async()=>{const value=String(currentVoiceDisplayId||'');if(!value||value==='—'){toast('Party ID មិនទាន់មានទេ');return}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);else{const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('copy failed')}toast('Party ID បាន Copy ហើយ')}catch(e){toast('Copy មិនបាន សូមសាកម្ដងទៀត')}};
  $('voiceEditRulesSend').onclick=()=>{const rules=$('voiceEditRules').value.trim();if(!rules){toast('សូមសរសេរ Party Rules ជាមុន');return}const item={type:'rules',event_id:'rules:'+currentVoiceRoomId+':'+Date.now(),text:'📜 PARTY CHAT RULES:\n'+rules,created_at:new Date().toISOString()};voiceChatHistory.push(item);renderVoiceChat();voiceBroadcast(item);closeEditRoom();toast('បានផ្ញើ Party Rules ជាប្រអប់ហើយ');};
  $('voiceEditLevelView').onclick=()=>toast('Party Level '+currentVoiceRoomLevel+' · កៅអី '+voiceSeatLimit(currentVoiceRoomLevel));
  $('voiceEditRoomSubmit').onclick=async()=>{
