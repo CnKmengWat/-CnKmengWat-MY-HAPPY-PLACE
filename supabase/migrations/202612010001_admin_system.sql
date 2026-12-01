@@ -87,15 +87,13 @@ end $$;
 create or replace function public.nan_admin_room_action(target_profile_id text, target_room_id uuid, action_name text, action_reason text default '')
 returns void language plpgsql security definer set search_path=public
 as $$
-declare target_id uuid; room_host uuid;
+declare target_id uuid;
 begin
  if not public.nan_is_admin() then raise exception 'Admin access required'; end if;
  if action_name not in ('kick','mute','unmute') then raise exception 'Invalid action'; end if;
  select id into target_id from public.profiles where profile_id::text=target_profile_id;
  if target_id is null then raise exception 'Profile ID not found'; end if;
- select host_id into room_host from public.rooms where id=target_room_id;
- if room_host is null then raise exception 'Room not found'; end if;
- if not public.nan_is_super_admin() and room_host<>auth.uid() then raise exception 'Only room host or Super Admin can moderate this room'; end if;
+ if not exists(select 1 from public.rooms where id=target_room_id) then raise exception 'Room not found'; end if;
  insert into public.room_moderation(room_id,user_id,action,reason,actor_id) values(target_room_id,target_id,action_name,coalesce(action_reason,''),auth.uid());
  if action_name='kick' then delete from public.room_members where room_id=target_room_id and user_id=target_id; end if;
 end $$;
