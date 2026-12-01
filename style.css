@@ -2812,3 +2812,17 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel .voice-room-lit .voice-person-avatar{position:relative!important;overflow:visible!important}
 #voicePanel .voice-mic-status{position:absolute!important;right:-4px!important;bottom:-3px!important;z-index:25!important;width:19px!important;height:19px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#145d45!important;border:2px solid #24183d!important;font-size:10px!important;line-height:1!important;box-shadow:0 2px 6px #0008!important}
 #voicePanel .voice-mic-status.is-muted{background:#9f3548!important;color:#fff!important}
+
+/* Remove decorative frame around profile avatars in Voice Room */
+#voicePanel .voice-room-lit .voice-person-avatar{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+#voicePanel .voice-room-lit .voice-person-avatar img{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:50%!important;
+}
