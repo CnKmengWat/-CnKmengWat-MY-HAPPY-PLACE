@@ -3419,3 +3419,89 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .voice-room-lit .voice-chat-messages,.voice-room-lit .voice-chat-line{color:#5c4d6c!important}
 .voice-room-lit input{background:#fff!important;color:#514061!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* NANORA seven-colour harmony: silver, blue, pink, green, orange, cream and charcoal */
+:root{
+ --nan-ink:#34363d!important;
+ --nan-muted:#777b84!important;
+ --nan-line:#e8e9ed!important;
+ --nan-soft:#f7f7f8!important;
+ --nan-accent:#657b99!important;
+ --nan-seven:linear-gradient(110deg,#dfe2e8 0%,#d7e9fb 18%,#f8dfe9 36%,#dff0e3 54%,#ffe8d1 72%,#f4ead9 86%,#454851 100%);
+}
+html,body{
+ color:#34363d!important;
+ background:#f7f7f6!important;
+}
+body{
+ background:
+  radial-gradient(ellipse at 5% 5%,rgba(215,233,251,.58),transparent 31%),
+  radial-gradient(ellipse at 95% 10%,rgba(248,223,233,.52),transparent 30%),
+  radial-gradient(ellipse at 12% 92%,rgba(223,240,227,.48),transparent 28%),
+  radial-gradient(ellipse at 92% 88%,rgba(255,232,209,.5),transparent 30%),
+  linear-gradient(145deg,#f7f7f6,#f5f3ef 55%,#f8f8f7)!important;
+}
+.phone{background:rgba(255,255,255,.94)!important;color:#34363d!important}
+.top{
+ color:#34363d!important;
+ border-bottom:0!important;
+ background:linear-gradient(#fff,#fff) padding-box,var(--nan-seven) border-box!important;
+ border-bottom:3px solid transparent!important;
+}
+.brand,.brand b,.page-title h1,.section-row h2,.page h1,.page h2,.page h3,
+.mode-card b,.room-info b,.post-head b,.conversation b,.profile-menu button,
+.settings-row b,.friend-result b,.friends-section-heading h2{color:#383a41!important}
+.logo,.auth-logo,.join,.primary,.composer button,.auth-card .primary,
+.floating{
+ background:linear-gradient(110deg,#dfe2e8 0%,#d7e9fb 18%,#f8dfe9 36%,#dff0e3 54%,#ffe8d1 72%,#f4ead9 86%,#777b84 100%)!important;
+ color:#34363d!important;
+ box-shadow:0 5px 16px rgba(70,76,88,.12)!important;
+}
+.mode-card,.room,.post,.stats,.profile-menu,.auth-card,.real-chat,
+.settings-group,.settings-card,.settings-row,.conversation,.chat-login-empty,
+.friends-result,.friend-result,.friend-card,.discover-card,.feed-card,
+.room-form,.room-item,.party-room-card,.profile-posts .post{
+ border-color:#e8e9ed!important;
+ box-shadow:0 7px 22px rgba(65,68,75,.055)!important;
+}
+.mode-card .emoji,.top-actions button,.round,.profile-actions button{
+ background:linear-gradient(135deg,#eef1f4,#e6eff8,#f9eaf0,#e9f3eb,#fff0e1,#f7f0e6)!important;
+ color:#454851!important;
+}
+.world-card,.room-banner,.friends-hero{
+ background:linear-gradient(110deg,rgba(223,226,232,.88),rgba(215,233,251,.88),rgba(248,223,233,.84),rgba(223,240,227,.88),rgba(255,232,209,.88),rgba(244,234,217,.92))!important;
+ border:1px solid #e7e5e2!important;color:#3e4148!important;
+}
+.world-card b,.world-card small,.room-banner b,.room-banner p,
+.friends-hero h1,.friends-hero p,.friends-kicker{color:#3e4148!important}
+.tabs button.selected,.community-profile-sheet .community-profile-tabs button.selected{
+ color:#454851!important;
+ background:linear-gradient(110deg,#e7e9ed,#e0edfa,#f9e8ef,#e8f3e9,#fff0e1,#f5eee3)!important;
+ border-bottom-color:#aab4c2!important;
+ box-shadow:inset 0 0 0 1px rgba(150,155,164,.18)!important;
+}
+.nav.selected{color:#505965!important}
+.bubble.mine{
+ background:linear-gradient(110deg,#dce8f5,#f3e2eb,#e2eee4,#f8e9d8)!important;
+ color:#34363d!important;
+}
+.profile-cover{
+ background:
+  radial-gradient(ellipse at 15% 30%,rgba(255,255,255,.85),transparent 32%),
+  linear-gradient(115deg,#dfe2e8 0%,#d7e9fb 18%,#f8dfe9 36%,#dff0e3 54%,#ffe8d1 72%,#f4ead9 100%)!important;
+}
+.community-profile-sheet .community-profile-actions button:first-child,
+.voice-mute,.voice-controls button{
+ background:linear-gradient(110deg,#dfe2e8,#d7e9fb,#f8dfe9,#dff0e3,#ffe8d1,#f4ead9)!important;
+ color:#34363d!important;
+}
+.voice-card,.voice-room-lit{
+ background:linear-gradient(145deg,#fff,#f8f9fa 45%,#f8f4ef)!important;
+ border-color:#e5e6e9!important;color:#34363d!important;
+}
+.voice-head h2,.voice-lit-title h2,.voice-room-lit h2{color:#34363d!important}
+.toast{background:#454851!important;color:#fff!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+ outline:2px solid #9ca8b8!important;
+}
