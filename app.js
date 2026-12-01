@@ -871,8 +871,9 @@ async function loadChats(){
   const name=person.display_name||'NAN Friend';
   const avatar=person.avatar_url?'<img src="'+escapePostHtml(person.avatar_url)+'" alt="">':escapePostHtml(name.slice(0,1).toUpperCase());
   const preview=latestMap.get(c.id)?.body||'ចាប់ផ្ដើមសន្ទនាថ្មី';
-  return '<button type="button" class="conversation" data-direct-chat="'+escapePostHtml(c.id)+'" data-other-user="'+escapePostHtml(otherId)+'" data-other-name="'+escapePostHtml(name)+'"><span class="face">'+avatar+'</span><span><b>'+escapePostHtml(name)+'</b><small>'+escapePostHtml(preview)+'</small></span></button>';
+  return '<article class="conversation chat-conversation-row"><button type="button" class="chat-profile-open" data-view-profile="'+escapePostHtml(otherId)+'" aria-label="មើល Profile '+escapePostHtml(name)+'"><span class="face">'+avatar+'</span></button><button type="button" class="chat-conversation-open" data-direct-chat="'+escapePostHtml(c.id)+'" data-other-user="'+escapePostHtml(otherId)+'" data-other-name="'+escapePostHtml(name)+'"><b>'+escapePostHtml(name)+'</b><small>'+escapePostHtml(preview)+'</small></button></article>';
  }).join('');
+ list.querySelectorAll('[data-view-profile]').forEach(button=>button.addEventListener('click',()=>openCommunityProfile(button.dataset.viewProfile)));
  list.querySelectorAll('[data-direct-chat]').forEach(button=>button.addEventListener('click',()=>openDirectConversation(button.dataset.otherUser,button.dataset.otherName)));
 }
 $('backChats').onclick=async()=>{
