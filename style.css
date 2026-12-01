@@ -3755,3 +3755,46 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .community-profile-sheet .community-profile-main,
 .community-profile-sheet .community-profile-top{position:relative!important;z-index:1!important}
+
+
+/* NANORA x Litmatch-inspired voice palette */
+#voicePanel .voice-card.voice-room-lit{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(255,133,171,.22),transparent 38%),
+    radial-gradient(ellipse at 90% 18%,rgba(255,184,111,.16),transparent 34%),
+    linear-gradient(155deg,#302044 0%,#21172f 52%,#171321 100%)!important;
+}
+#voicePanel .voice-lit-header{border-bottom-color:rgba(255,190,198,.18)!important}
+#voicePanel .voice-member-count,
+#voicePanel .voice-mini-btn{background:linear-gradient(145deg,rgba(255,151,180,.24),rgba(255,192,123,.16))!important;border-color:rgba(255,205,206,.3)!important}
+#voicePanel .voice-room-lit .voice-seat-level{color:#ffc4d2!important}
+#voicePanel .voice-room-lit .voice-person-avatar{border-color:rgba(255,178,198,.78)!important}
+#voicePanel .voice-room-lit .voice-person.is-speaking .voice-person-avatar{box-shadow:0 0 0 3px rgba(255,157,190,.22),0 0 22px rgba(255,157,190,.5)!important}
+#voicePanel .voice-room-lit .voice-room-reward{background:linear-gradient(90deg,rgba(255,157,190,.2),rgba(255,190,126,.08),transparent)!important;color:#ffd4ad!important}
+
+/* Profile: Voice Party rooms for room owners and admins */
+.community-profile-voice-party{margin:18px 0 20px;padding:14px;border:1px solid rgba(255,173,190,.2);border-radius:18px;background:linear-gradient(145deg,rgba(255,154,185,.09),rgba(255,195,132,.06),rgba(150,125,205,.08))}
+.community-profile-voice-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.community-profile-voice-heading>span{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#ff9fbd,#ffc58d);font-size:19px}
+.community-profile-voice-heading>div{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.community-profile-voice-heading b{font-size:14px;color:#fff}
+.community-profile-voice-heading small{font-size:10px;color:#c9bdcf}
+.community-profile-voice-heading strong{min-width:25px;height:25px;padding:0 7px;border-radius:20px;display:grid;place-items:center;background:rgba(255,169,190,.17);color:#ffd0d9;font-size:12px}
+.community-profile-voice-list{display:flex;flex-direction:column;gap:8px}
+.community-profile-voice-card{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.055);color:#fff;cursor:pointer}
+.community-profile-voice-icon{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ff9ebc,#ffbd8b);font-size:19px}
+.community-profile-voice-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.community-profile-voice-info b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.community-profile-voice-info small{font-size:10px;color:#c7b9ca}
+.community-profile-voice-enter{font-size:11px;font-weight:700;color:#ffc2ce;white-space:nowrap}
+.community-profile-voice-empty{margin:0;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:11px;line-height:1.5;color:#c8bdcc}
+
+/* Special background belongs only to ROOM Nan */
+#voicePanel .voice-card.voice-room-nan-special{
+  background:
+    radial-gradient(circle at 18% 14%,rgba(255,164,190,.32),transparent 32%),
+    radial-gradient(circle at 86% 22%,rgba(255,205,143,.24),transparent 30%),
+    radial-gradient(circle at 52% 92%,rgba(186,149,230,.22),transparent 42%),
+    linear-gradient(145deg,#39213f 0%,#25203b 48%,#191629 100%)!important;
+}
+#voicePanel .voice-card.voice-room-nan-special:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(circle,rgba(255,224,231,.65) 1px,transparent 1.5px);background-size:34px 34px;mask-image:linear-gradient(180deg,#000,transparent 75%)}
