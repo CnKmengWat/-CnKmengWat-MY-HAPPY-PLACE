@@ -3561,3 +3561,45 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .community-profile-sheet .community-profile-admin-tools button{width:100%;min-height:39px;border:1px solid #e2d6f2;border-radius:12px;background:linear-gradient(100deg,#eee5ff,#e4f2ff);color:#60418a;font-size:12px;font-weight:900}
 .community-profile-sheet .community-profile-moderation button:disabled{opacity:.5;cursor:wait}
 @media(max-width:360px){.community-profile-sheet .community-profile-moderation-grid button{padding:7px 8px;grid-template-columns:26px 1fr}.community-profile-sheet .community-profile-moderation-grid button>span{width:26px;height:26px}}
+
+
+/* NANORA Party welcome + rules card: readable to every room member */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-rules{
+ width:min(94%,520px)!important;max-width:94%!important;align-self:center!important;
+ margin:8px auto!important;padding:13px 14px 11px!important;gap:10px!important;
+ border:1px solid rgba(142,123,177,.22)!important;border-radius:18px!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(247,244,252,.97))!important;
+ color:#3d3548!important;box-shadow:0 8px 22px rgba(40,28,58,.09)!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-heading{
+ display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-icon{
+ display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+ border-radius:13px!important;background:linear-gradient(135deg,#e9e1f7,#dcecf8)!important;font-size:20px!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-heading>div{display:flex!important;flex:1!important;flex-direction:column!important;gap:2px!important}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-title{color:#514263!important;font-size:13px!important;font-weight:900!important}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-heading small{color:#92899d!important;font-size:10px!important}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-edit{color:#85719e!important}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-body{display:flex!important;flex-direction:column!important;gap:7px!important;margin:0!important}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-item{
+ display:flex!important;align-items:flex-start!important;gap:8px!important;color:#514b59!important;
+ font-size:12px!important;line-height:1.45!important;font-weight:600!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-dot{
+ display:grid!important;place-items:center!important;flex:0 0 19px!important;width:19px!important;height:19px!important;
+ border-radius:50%!important;background:#eee8f6!important;color:#80669c!important;font-size:10px!important;font-weight:900!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-footer{
+ padding-top:8px!important;border-top:1px solid #ebe5f1!important;color:#8b7b99!important;
+ font-size:10px!important;line-height:1.4!important;text-align:center!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-welcome{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+ width:fit-content!important;max-width:94%!important;margin:5px auto!important;padding:8px 13px!important;
+ border:1px solid #e7def0!important;border-radius:999px!important;background:linear-gradient(100deg,#f8f1fb,#eef6fc)!important;
+ color:#68577a!important;font-size:12px!important;line-height:1.4!important;text-align:center!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-welcome-icon{font-size:14px!important}
+@media(max-width:380px){#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-rules{width:96%!important;max-width:96%!important;padding:11px!important}#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-item{font-size:11px!important}}
