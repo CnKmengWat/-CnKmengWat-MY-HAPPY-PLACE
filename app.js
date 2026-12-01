@@ -581,31 +581,41 @@ async function loadDatabaseFeed(tab='For You',containerId='discoverFeed',onlyUse
  const feedUserId=user?.id;
  if(!client||!feedUserId){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល និងបង្ហោះ Post ពិត។</p>';return}
  box.innerHTML=containerId==='profilePosts'?'':'<p class="hint">កំពុងទាញ Post ពី Database...</p>';
+ const postBaseQuery=()=>client.from('posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(100);
  let postQuery=client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
- if(onlyUserId)postQuery=postQuery.eq('user_id',onlyUserId);
+ if(onlyUserId){postQuery=postQuery.eq('user_id',onlyUserId)}
  let {data,error}=await postQuery;
  if(user?.id!==feedUserId)return;
+ if(error&&/post_likes|relationship|schema cache/i.test(error.message||'')){
+  let fallbackQuery=postBaseQuery();
+  if(onlyUserId)fallbackQuery=fallbackQuery.eq('user_id',onlyUserId);
+  const fallback=await fallbackQuery;
+  data=fallback.data;error=fallback.error;
+ }
  if(error){box.innerHTML='<p class="hint">ទាញ Post មិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
+ data=(data||[]).map(post=>({...post,post_likes:Array.isArray(post.post_likes)?post.post_likes:[]}));
  const postUserIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))],postIds=(data||[]).map(p=>p.id);
  let profileMap={};
  if(postUserIds.length){
   const pr=await client.from('profiles').select('id,display_name,avatar_url').in('id',postUserIds);
   if(user?.id!==feedUserId)return;
-  if(pr.error){box.innerHTML='<p class="hint">ទាញ Profile មិនបាន៖ '+escapePostHtml(pr.error.message)+'</p>';return}
-  profileMap=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
+  if(pr.error)console.warn('Post author profiles unavailable:',pr.error.message);
+  else profileMap=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
  }
  let commentMap={};
  if(postIds.length){
   const cr=await client.from('post_comments').select('id,post_id,user_id,content,created_at').in('post_id',postIds).order('created_at',{ascending:true});
   if(user?.id!==feedUserId)return;
-  if(cr.error){box.innerHTML='<p class="hint">ទាញ Comment មិនបាន៖ '+escapePostHtml(cr.error.message)+'</p>';return}
-  const commentUserIds=[...new Set((cr.data||[]).map(c=>c.user_id).filter(Boolean))];
-  let commentProfiles={};
-  if(commentUserIds.length){
-   const cp=await client.from('profiles').select('id,display_name').in('id',commentUserIds);
-   if(!cp.error)commentProfiles=Object.fromEntries((cp.data||[]).map(p=>[p.id,p]));
+  if(cr.error)console.warn('Post comments unavailable:',cr.error.message);
+  else{
+   const commentUserIds=[...new Set((cr.data||[]).map(c=>c.user_id).filter(Boolean))];
+   let commentProfiles={};
+   if(commentUserIds.length){
+    const cp=await client.from('profiles').select('id,display_name').in('id',commentUserIds);
+    if(!cp.error)commentProfiles=Object.fromEntries((cp.data||[]).map(p=>[p.id,p]));
+   }
+   (cr.data||[]).forEach(c=>{if(!commentMap[c.post_id])commentMap[c.post_id]=[];commentMap[c.post_id].push({...c,profiles:commentProfiles[c.user_id]||{}})});
   }
-  (cr.data||[]).forEach(c=>{if(!commentMap[c.post_id])commentMap[c.post_id]=[];commentMap[c.post_id].push({...c,profiles:commentProfiles[c.user_id]||{}})});
  }
  data=(data||[]).map(p=>({...p,profiles:profileMap[p.user_id]||{},comments:commentMap[p.id]||[]}));
  let followingIds=[];
