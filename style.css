@@ -4085,3 +4085,9 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .auth-card .hint{min-height:0;margin:12px 2px 0;color:#e8c7f6;font-size:11px;line-height:1.6}
 .auth-page .muted{color:#d3c2e5}
 @media(max-width:380px){.auth-page{padding:25px 15px 30px!important}.auth-logo{width:72px;height:72px}.auth-card{padding:16px 14px}.auth-welcome-copy{margin-top:22px}}
+
+
+/* Uploaded profile backgrounds stay sharp and true to the original photo */
+#profile.lit-profile .profile-cover.has-cover{background-color:#171321!important;background-image:var(--profile-cover-image)!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+#profile.lit-profile .profile-cover.has-cover:before,#profile.lit-profile .profile-cover.has-cover:after{display:none!important;content:none!important;}
+#profile.lit-profile .profile-cover.has-cover{box-shadow:0 8px 22px rgba(0,0,0,.14)!important;}
