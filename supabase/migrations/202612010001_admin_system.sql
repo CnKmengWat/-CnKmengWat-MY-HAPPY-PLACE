@@ -139,3 +139,27 @@ begin
   alter publication supabase_realtime add table public.user_bans;
  end if;
 end $$;
+
+
+-- Return verified OWNER / ADMIN / MEMBER badges for people currently in a room.
+create or replace function public.nan_room_member_roles(target_room_id uuid, member_ids uuid[])
+returns table(user_id uuid, role text)
+language plpgsql security definer set search_path=public
+as $$
+declare room_host uuid;
+begin
+ if auth.uid() is null then raise exception 'Login required'; end if;
+ select host_id into room_host from public.rooms where id=target_room_id;
+ if room_host is null then raise exception 'Room not found'; end if;
+ if auth.uid()<>room_host and not exists(
+   select 1 from public.room_members rm where rm.room_id=target_room_id and rm.user_id=auth.uid()
+ ) then raise exception 'Room membership required'; end if;
+ return query
+ select p.id,
+   case when p.id=room_host then 'owner'
+        when exists(select 1 from public.app_admins a where a.user_id=p.id) then 'admin'
+        else 'member' end
+ from public.profiles p
+ where p.id=any(coalesce(member_ids,'{}'::uuid[]));
+end $$;
+grant execute on function public.nan_room_member_roles(uuid,uuid[]) to authenticated;
