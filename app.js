@@ -817,6 +817,10 @@ async function openDirectConversation(otherUserId,otherName='NAN Friend'){
  activeConversationId=conversationId;
  activeChatUserId=otherUserId;
  activeChatName=otherName;
+ $('chatHeadAvatar').textContent=(otherName||'N').slice(0,1).toUpperCase();
+ $('chatPeerStatus').textContent='Private Chat · NANORA';
+ const {data:peer}=await client.from('profiles').select('avatar_url').eq('id',otherUserId).maybeSingle();
+ if(peer?.avatar_url)$('chatHeadAvatar').innerHTML='<img src="'+escapePostHtml(peer.avatar_url)+'" alt="">';
  await loadMessages();
 }
 async function loadChats(){
@@ -853,20 +857,29 @@ $('backChats').onclick=async()=>{
 async function loadMessages(){
  const box=$('messages');if(!client||!user||!activeConversationId)return;
  box.innerHTML='<p class="hint">កំពុងទាញសារ...</p>';
- const {data,error}=await client.from('direct_messages').select('id,sender_id,body,created_at,profiles(display_name)').eq('conversation_id',activeConversationId).order('created_at',{ascending:true}).limit(100);
+ const {data,error}=await client.from('direct_messages').select('id,sender_id,body,created_at,profiles(display_name,avatar_url)').eq('conversation_id',activeConversationId).order('created_at',{ascending:true}).limit(100);
  if(error){box.textContent=error.message;return;}
  box.innerHTML='';(data||[]).forEach(addMessage);
  if(channel)await client.removeChannel(channel);
  const conversationId=activeConversationId;
  channel=client.channel('nan-party-direct-'+conversationId).on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages',filter:'conversation_id=eq.'+conversationId},async payload=>{
   if(activeConversationId!==conversationId)return;
-  const {data:message}=await client.from('direct_messages').select('id,sender_id,body,created_at,profiles(display_name)').eq('id',payload.new.id).single();
+  const {data:message}=await client.from('direct_messages').select('id,sender_id,body,created_at,profiles(display_name,avatar_url)').eq('id',payload.new.id).single();
   if(message)addMessage(message);
  }).subscribe();
 }
 function addMessage(m){
- const d=document.createElement('div');d.className='bubble'+(m.sender_id===user.id?' mine':'');
- d.textContent=(m.profiles?.display_name||(m.sender_id===user.id?'អ្នក':'មិត្តភក្តិ'))+': '+m.body;
+ const own=m.sender_id===user.id;
+ const profile=Array.isArray(m.profiles)?m.profiles[0]:m.profiles;
+ const name=profile?.display_name||(own?'អ្នក':'មិត្តភក្តិ');
+ const avatar=profile?.avatar_url;
+ const time=m.created_at?new Date(m.created_at).toLocaleTimeString('km-KH',{hour:'2-digit',minute:'2-digit'}):'';
+ const d=document.createElement('article');
+ d.className='dm-message-row'+(own?' is-mine':'');
+ const face=avatar?'<img src="'+escapePostHtml(avatar)+'" alt="">':escapePostHtml((name||'N').slice(0,1).toUpperCase());
+ d.innerHTML=(own?'':'<span class="dm-avatar">'+face+'</span>')+
+  '<div class="dm-message-content"><div class="dm-message-meta">'+(own?'':('<b>'+escapePostHtml(name)+'</b>'))+'<time>'+escapePostHtml(time)+'</time></div>'+
+  '<div class="bubble">'+escapePostHtml(m.body||'')+'</div>'+(own?'<small class="dm-message-state">✓ បានផ្ញើ</small>':'')+'</div>';
  $('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight;
 }
 $('messageForm').onsubmit=async e=>{
