@@ -3547,3 +3547,22 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   max-width:76%!important;
   padding:6px 9px!important;
 }
+
+
+/* NANORA FINAL: clean circular member profiles without decorative frames */
+#voicePanel #voicePeople .voice-person-avatar,
+#voicePanel #voicePeople .voice-person.occupied .voice-person-avatar,
+#voicePanel #voicePeople .voice-person.speaking .voice-person-avatar,
+#voicePanel #voicePeople .voice-person.occupied.speaking .voice-person-avatar{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  border-radius:50%!important;
+}
+#voicePanel #voicePeople .voice-person-avatar>img{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:50%!important;
+}
