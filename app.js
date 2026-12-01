@@ -353,7 +353,7 @@ function ensureVoicePanel(){
  $('voiceSound').onclick=async()=>{voiceSoundMuted=!voiceSoundMuted;document.querySelectorAll('#voiceAudio audio').forEach(audio=>{audio.muted=voiceSoundMuted;if(!voiceSoundMuted){audio.volume=1;audio.play().catch(()=>{});}});if(!voiceSoundMuted&&liveRoom){try{await liveRoom.startAudio();}catch(e){console.warn('Audio playback needs browser permission:',e)}}$('voiceSound').textContent=voiceSoundMuted?'🔇':'🔊';$('voiceSound').title=voiceSoundMuted?'បើកសំឡេង':'បិទសំឡេង';$('voiceSound').setAttribute('aria-label',$('voiceSound').title);};
 
 }
-let voiceProfileCache={},voiceRoleCache={},voiceRoleRoomId=null,voiceSoundMuted=false,voiceGameScore=0,voiceChatHistory=[],voiceWelcomedParticipants=new Set(),voiceSystemEventIds=new Set();
+let voiceProfileCache={},voiceRoleCache={},voiceRoleRoomId=null,voiceRoleRefreshTimer=null,voiceSoundMuted=false,voiceGameScore=0,voiceChatHistory=[],voiceWelcomedParticipants=new Set(),voiceSystemEventIds=new Set();
 let voicePreviousSpeakers=new Set();
 async function loadCoinBalance(){if(!client||!user)return;const {data,error}=await client.from('coin_wallets').select('balance').eq('user_id',user.id).maybeSingle();if(error){if($('voiceCoinBalance'))$('voiceCoinBalance').textContent='កាក់៖ សូម Run SQL';return}coinBalance=Number(data?.balance??100);if($('voiceCoinBalance'))$('voiceCoinBalance').textContent='💰 កាក់របស់អ្នក៖ '+coinBalance.toLocaleString();if($('profileCoinBalance'))$('profileCoinBalance').textContent='💎 '+coinBalance.toLocaleString()+' កាក់';}
 async function loadCoinHistory(){const box=$('voiceGameHistory');if(!box||!client||!user)return;const {data,error}=await client.from('coin_game_history').select('multiplier,won,coin_change,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5);if(error){box.textContent='ប្រវត្តិ៖ សូម Run SQL';return}box.innerHTML=(data||[]).map(x=>'<div class=\"coin-history-row\"><span>'+(x.won?'🏆 ឈ្នះ':'💔 ចាញ់')+' ×'+x.multiplier+'</span><b class=\"'+(x.coin_change>0?'coin-plus':'coin-minus')+'\">'+(x.coin_change>0?'+':'')+x.coin_change+' 💎</b></div>').join('')||'មិនទាន់មានប្រវត្តិល្បែង';}
@@ -507,7 +507,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
     if(action.action==='unmute'){$('voiceStatus').textContent='Admin បាន Unmute អ្នក។ អ្នកអាចបើក Mic វិញបាន';}
    }).subscribe();
   voiceSoundMuted=!!getSetting('muteSound',false);if($('voiceMenuLockRoom'))$('voiceMenuLockRoom').textContent=currentVoiceRoomLocked?'🔓 Unlock Room':'🔒 Lock Room';await liveRoom.localParticipant.setMicrophoneEnabled(!!getSetting('autoMic',true));
-  $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceGameScore=0;$('voiceStatus').textContent='';await updateVoicePeople();await requestVoiceSeatSnapshot();
+  $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceGameScore=0;$('voiceStatus').textContent='';await updateVoicePeople();if(voiceRoleRefreshTimer)clearInterval(voiceRoleRefreshTimer);voiceRoleRefreshTimer=setInterval(()=>{if(liveRoom&&currentVoiceRoomId){voiceRoleCache={};voiceRoleRoomId=currentVoiceRoomId;updateVoicePeople();}else{clearInterval(voiceRoleRefreshTimer);voiceRoleRefreshTimer=null;}},5000);await requestVoiceSeatSnapshot();
  }catch(e){
   await client.from('room_members').delete().eq('room_id',roomId).eq('user_id',user.id);
   let message=e?.message||String(e);
@@ -522,7 +522,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
   console.error('NANORA voice error',e);
  }
 }
-async function leaveVoiceRoom(){const leavingRoomId=currentVoiceRoomId;if(moderationChannel){try{await client.removeChannel(moderationChannel)}catch(e){}moderationChannel=null}if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}if(client&&user&&leavingRoomId){const {error}=await client.from('room_members').delete().eq('room_id',leavingRoomId).eq('user_id',user.id);if(error)console.warn('Room member leave cleanup failed:',error)}currentVoiceRoomId=null;$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
+async function leaveVoiceRoom(){const leavingRoomId=currentVoiceRoomId;if(voiceRoleRefreshTimer){clearInterval(voiceRoleRefreshTimer);voiceRoleRefreshTimer=null;}if(moderationChannel){try{await client.removeChannel(moderationChannel)}catch(e){}moderationChannel=null}if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}if(client&&user&&leavingRoomId){const {error}=await client.from('room_members').delete().eq('room_id',leavingRoomId).eq('user_id',user.id);if(error)console.warn('Room member leave cleanup failed:',error)}currentVoiceRoomId=null;$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
 function bindRoomJoins(){
  document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើតបន្ទប់សាធារណៈ ឬ Refresh បញ្ជីបន្ទប់សិន'));
  document.querySelectorAll('[data-room-id]').forEach(b=>{
