@@ -3539,6 +3539,6 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 
 
 /* NANORA public profile cover — match the actual community profile markup */
-.community-public-profile .community-profile-cover{display:block!important;width:calc(100% + 32px)!important;height:205px!important;min-height:205px!important;margin:0 -16px!important;border-radius:0 0 24px 24px!important;position:relative!important;background-color:#30213e!important;background-image:radial-gradient(circle at 82% 18%,#ff8acb55,transparent 34%),linear-gradient(135deg,#713b83 0%,#43306d 48%,#252d59 100%)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:inset 0 -35px 55px #17132155!important;}
+.community-public-profile .community-profile-cover{display:block!important;width:calc(100% + 32px)!important;height:205px!important;min-height:205px!important;margin:0 -16px!important;border-radius:0 0 24px 24px!important;position:relative!important;background-color:#30213e!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:inset 0 -35px 55px #17132155!important;}
 .community-public-profile .community-profile-cover.has-cover{background-color:#30213e!important;}
 @media(max-width:380px){.community-public-profile .community-profile-cover{height:195px!important;min-height:195px!important}}
