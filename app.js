@@ -730,7 +730,57 @@ async function loadNotifications(){
 }
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));$('nameField').classList.toggle('hidden',m!=='signup');$('avatarField').classList.toggle('hidden',m!=='signup');$('authSubmit').textContent=m==='login'?'ចូលគណនី':'បង្កើតគណនី'}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-async function ensureProfile(){let name=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';await client.from('profiles').upsert({id:user.id,display_name:name},{onConflict:'id',ignoreDuplicates:true});const {data:accountProfile}=await client.from('profiles').select('avatar_url,display_name,bio').eq('id',user.id).maybeSingle();if(accountProfile){user={...user,user_metadata:{...user.user_metadata,display_name:accountProfile.display_name||user.user_metadata?.display_name,avatar_url:user.user_metadata?.avatar_url||accountProfile.avatar_url||null}}}let profileId=user.user_metadata?.profile_id;if((user.email||'').toLowerCase()==='lonjamnan050@gmail.com')profileId='86658803';else if(!/^\d{8}$/.test(String(profileId||''))||profileId==='86658803'){profileId=String(Math.floor(10000000+Math.random()*90000000));}if(profileId!==user.user_metadata?.profile_id){const {data,error}=await client.auth.updateUser({data:{...user.user_metadata,profile_id:profileId}});if(!error&&data?.user)user=data.user;else user={...user,user_metadata:{...user.user_metadata,profile_id:profileId}}}await client.from('profiles').upsert({id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend',profile_id:profileId},{onConflict:'id'});await loadCoinBalance();await loadProfilePosts();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}
+async function ensureProfile(){
+ let name=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';
+ const {error:seedError}=await client.from('profiles').upsert({
+  id:user.id,
+  display_name:name,
+  avatar_url:user.user_metadata?.avatar_url||null,
+  cover_url:user.user_metadata?.cover_url||null,
+  bio:user.user_metadata?.bio||null
+ },{onConflict:'id',ignoreDuplicates:true});
+ if(seedError)console.warn('Profile seed sync:',seedError);
+ const {data:accountProfile,error:profileReadError}=await client.from('profiles').select('avatar_url,cover_url,display_name,bio').eq('id',user.id).maybeSingle();
+ if(profileReadError)console.warn('Profile read:',profileReadError);
+ if(accountProfile){
+  user={...user,user_metadata:{
+   ...user.user_metadata,
+   display_name:accountProfile.display_name||user.user_metadata?.display_name,
+   avatar_url:user.user_metadata?.avatar_url||accountProfile.avatar_url||null,
+   cover_url:user.user_metadata?.cover_url||accountProfile.cover_url||null,
+   bio:user.user_metadata?.bio||accountProfile.bio||''
+  }};
+  const {error:syncError}=await client.from('profiles').upsert({
+   id:user.id,
+   display_name:user.user_metadata.display_name||name,
+   avatar_url:user.user_metadata.avatar_url||null,
+   cover_url:user.user_metadata.cover_url||null,
+   bio:user.user_metadata.bio||null
+  },{onConflict:'id'});
+  if(syncError)console.warn('Profile metadata sync:',syncError);
+ }
+ let profileId=user.user_metadata?.profile_id;
+ if((user.email||'').toLowerCase()==='lonjamnan050@gmail.com')profileId='86658803';
+ else if(!/^\\d{8}$/.test(String(profileId||''))||profileId==='86658803')profileId=String(Math.floor(10000000+Math.random()*90000000));
+ if(profileId!==user.user_metadata?.profile_id){
+  const {data,error}=await client.auth.updateUser({data:{...user.user_metadata,profile_id:profileId}});
+  if(!error&&data?.user)user=data.user;
+  else user={...user,user_metadata:{...user.user_metadata,profile_id:profileId}};
+ }
+ const {error:idSyncError}=await client.from('profiles').upsert({
+  id:user.id,
+  display_name:user.user_metadata?.display_name||name,
+  profile_id:profileId,
+  avatar_url:user.user_metadata?.avatar_url||null,
+  cover_url:user.user_metadata?.cover_url||null,
+  bio:user.user_metadata?.bio||null
+ },{onConflict:'id'});
+ if(idSyncError)console.warn('Profile ID sync:',idSyncError);
+ updateProfile();
+ await loadCoinBalance();
+ await loadProfilePosts();
+ if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds();
+}
 function startBanListener(){
  if(!client||!user)return;
  if(banChannel)client.removeChannel(banChannel);
