@@ -416,7 +416,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
   $('voiceStatus').textContent='';
   await liveRoom.connect(data.url,data.token);
   voiceSoundMuted=!!getSetting('muteSound',false);await liveRoom.localParticipant.setMicrophoneEnabled(!!getSetting('autoMic',true));
-  $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceChatHistory=[];voiceWelcomedParticipants=new Set();voiceSystemEventIds=new Set();voiceGameScore=0;$('voiceStatus').textContent='';await updateVoicePeople();
+  $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceGameScore=0;$('voiceStatus').textContent='';await updateVoicePeople();
  }catch(e){
   await client.from('room_members').delete().eq('room_id',roomId).eq('user_id',user.id);
   let message=e?.message||String(e);
