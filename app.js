@@ -423,6 +423,20 @@ async function updateVoicePeople(){
  });
  if($('voiceSeatLevel'))$('voiceSeatLevel').textContent='ROOM LEVEL '+currentVoiceRoomLevel+' · '+seatLimit+' កៅអី';
  $('voicePeople').innerHTML=seatsHtml.join('');
+ $('voicePeople').querySelectorAll('.voice-person.occupied[data-voice-user]').forEach(seat=>{
+  seat.style.cursor='pointer';
+  seat.setAttribute('role','button');
+  seat.setAttribute('tabindex','0');
+  seat.setAttribute('aria-label','មើល Profile '+(voiceProfileCache[seat.dataset.voiceUser]?.display_name||'សមាជិក'));
+  seat.addEventListener('click',async event=>{
+   event.preventDefault();event.stopPropagation();
+   const profileUserId=seat.dataset.voiceUser;
+   if(profileUserId)await openCommunityProfile(profileUserId);
+  },true);
+  seat.addEventListener('keydown',async event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();const profileUserId=seat.dataset.voiceUser;if(profileUserId)await openCommunityProfile(profileUserId);}
+  });
+ });
  $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',()=>{
   const next=Number(seat.dataset.emptySeat);
   if(!Number.isInteger(next)||next<0||next>=seatLimit)return;
