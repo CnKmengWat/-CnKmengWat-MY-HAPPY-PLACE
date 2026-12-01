@@ -1,6 +1,6 @@
 (() => {
 const $=id=>document.getElementById(id);let client=null,user=null,mode='login',channel=null,notificationChannel=null;
-const url=window.NAN_PARTY_SUPABASE_URL,key=window.NAN_PARTY_SUPABASE_ANON_KEY;let adminRole=null,moderationChannel=null;
+const url=window.NAN_PARTY_SUPABASE_URL,key=window.NAN_PARTY_SUPABASE_ANON_KEY;let adminRole=null,moderationChannel=null,banChannel=null;
 if(url&&key&&!url.includes('YOUR_')&&!key.includes('YOUR_')&&window.supabase)client=window.supabase.createClient(url,key);
 const demoPeople=[['🐱','Mey 💗'],['🦊','Nirk ke'],['🐼','CG Team'],['🐻','Ra'],['🐸','Chuan CG']];
 const demoRooms=[['🎙️','សួស្តីមិត្តថ្មី room NAN','អ្នកស្តាប់ 12'],['🌙','Late Night Talk','អ្នកស្តាប់ 8'],['🎵','Music & Chill','អ្នកស្តាប់ 24'],['💜','Friendship Zone','អ្នកស្តាប់ 6']];
@@ -19,7 +19,7 @@ function updateNotificationButton(){
  button.disabled=false;
  button.textContent=Notification.permission==='granted'?'បានបើក':Notification.permission==='denied'?'បើកក្នុង Browser':'បើក';
 }
-function startNotificationListener(){
+function startNotificationListener();startBanListener(){
  if(!client||!user)return;
  if(notificationChannel)client.removeChannel(notificationChannel);
  const notify=async(title,actorId,body,tag)=>{
@@ -677,6 +677,16 @@ async function refreshAdminAccess(){
   button.hidden=!adminRole;
  }catch(error){adminRole=null;button.hidden=true;console.warn('Admin migration not installed or access denied:',error.message)}
 }
+function startBanListener(){
+ if(!client||!user)return;
+ if(banChannel)client.removeChannel(banChannel);
+ banChannel=client.channel('nan-account-ban-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'user_bans',filter:'user_id=eq.'+user.id},async payload=>{
+   toast('គណនីរបស់អ្នកត្រូវបាន Ban៖ '+(payload.new?.reason||''));
+   if(moderationChannel){await client.removeChannel(moderationChannel);moderationChannel=null}
+   await client.auth.signOut();user=null;updateProfile();page('auth');
+  }).subscribe();
+}
 async function checkMyBan(){
  if(!client||!user)return false;
  try{const {data,error}=await client.rpc('nan_check_my_ban');if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(row?.is_banned){toast('គណនីនេះត្រូវបាន Ban៖ '+(row.reason||''));await client.auth.signOut();user=null;updateProfile();page('auth');return true}}catch(error){console.warn('Ban check unavailable:',error.message)}
@@ -807,6 +817,6 @@ $('settingsNotifications').onclick=async()=>{
 };
 applySettings();
 $('logoutBtn').onclick=async()=>{if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
-if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;if(await checkMyBan())return;await ensureProfile();updateProfile();startNotificationListener()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile();checkMyBan().then(banned=>{if(!banned)ensureProfile().catch(err=>console.warn('Profile initialization failed:',err))});startNotificationListener();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}else if(user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;updateProfile();page('auth')}})}
+if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;if(await checkMyBan())return;await ensureProfile();updateProfile();startNotificationListener()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile();checkMyBan().then(banned=>{if(!banned)ensureProfile().catch(err=>console.warn('Profile initialization failed:',err))});startNotificationListener();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}else if(user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}if(banChannel){client.removeChannel(banChannel);banChannel=null}user=null;updateProfile();page('auth')}})}
 else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
 })();
