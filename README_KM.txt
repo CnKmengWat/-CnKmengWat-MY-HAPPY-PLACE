@@ -1,4 +1,4 @@
-NAN PARTY — Litmatch-inspired PWA + Supabase
+NANORA — Litmatch-inspired PWA + Supabase
 1) Supabase URL និង Publishable Key ត្រូវបានដាក់ក្នុង config.js រួចហើយ។
 2) ចូល Supabase > SQL Editor > New query។
 3) បើកឯកសារ supabase_schema.sql ក្នុង ZIP នេះ ចម្លង SQL ទាំងអស់ទៅ SQL Editor រួចចុច Run។
