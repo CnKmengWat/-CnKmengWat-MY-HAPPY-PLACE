@@ -91,12 +91,20 @@
 <div class="profile-cover"><div class="profile-actions"><button id="editProfileCover" type="button">🖼 Background</button><button id="profileCoinBalance">💎 កំពុងទាញ...</button><button id="settingsBtn" aria-label="Settings">⚙</button></div></div>
 <div class="lit-profile-heading"><div class="profile-avatar" id="profileAvatar">N</div><div class="lit-profile-identity"><h1 id="profileName">NAN Friend</h1><div class="profile-id-row"><small>ID <span id="profileIdValue">7146551484</span></small><button type="button" class="profile-id-copy" id="copyProfileId" aria-label="ចម្លង ID"><img src="https://cdn-icons-png.flaticon.com/512/1622/1622069.png" alt=""></button></div><p id="profileBioText">✨ Make friends • Share moments • Be happy</p><div id="profileTagsDisplay" class="profile-tags-display" aria-label="Profile tags"></div></div></div>
 <div class="lit-profile-actions"><button class="outline" id="editProfile">កែ Profile</button><button class="outline" id="settingsProfileBtn" type="button">⚙ Settings</button></div>
+<div class="profile-admin-entry"><button id="openAdminPanel" type="button" hidden>👑 ⚙ Admin Panel</button></div>
 <div class="stats lit-profile-stats"><div><b>0</b><small>Following</small></div><div><b>0</b><small>Followers</small></div><div><b>0</b><small>Visits</small></div></div>
 <div class="lit-post-heading"><b>Posts</b><span>រូបភាព និង Moments</span></div>
 <div id="profilePosts" class="feed-list profile-posts"><div class="lit-empty-post">📷<b>មិនទាន់មាន Post ទេ</b><small>ចែករំលែក Moments របស់អ្នកនៅទីនេះ</small></div></div>
 <div class="profile-menu"><button>🎁 កាដូរបស់ខ្ញុំ <span>›</span></button><button>🏅 សមិទ្ធផល <span>›</span></button><button>💎 កាក់ និងពេជ្រ <span>›</span></button><button id="logoutBtn">↪ ចាកចេញ <span>›</span></button></div>
 </section>
 
+<section id="adminDashboard" class="page admin-dashboard">
+ <header class="admin-top"><button type="button" id="adminBack">‹</button><div><small>NAN PARTY</small><h1>👑 Admin Dashboard</h1></div><span id="adminRoleBadge">ADMIN</span></header>
+ <div class="admin-summary"><b>គ្រប់គ្រង NAN PARTY</b><p>សមាជិក • សុវត្ថិភាព • Party Room</p></div>
+ <div class="admin-user-tools"><form id="adminSearchForm"><input id="adminSearchInput" maxlength="8" inputmode="numeric" placeholder="ស្វែងរកតាម Profile ID 8 ខ្ទង់"><button type="submit">ស្វែងរក</button></form><p id="adminMessage" class="hint"></p></div>
+ <div id="adminUsersList" class="admin-users-list"><p class="hint">កំពុងផ្ទៀងផ្ទាត់សិទ្ធិ...</p></div>
+ <section class="admin-room-tools"><h2>🛡️ Room Moderation</h2><p>បញ្ចូល Profile ID និង Room ID ដើម្បី Kick ឬ Mute សមាជិកក្នុងបន្ទប់។</p><input id="adminRoomProfileId" maxlength="8" inputmode="numeric" placeholder="Profile ID 8 ខ្ទង់"><input id="adminRoomId" placeholder="Room UUID"><input id="adminRoomReason" maxlength="200" placeholder="មូលហេតុ (អាចរំលង)"><div><button type="button" data-room-action="kick">Kick</button><button type="button" data-room-action="mute">Mute</button><button type="button" data-room-action="unmute">Unmute</button></div></section>
+</section>
 <section id="auth" class="page auth-page">
 <img class="auth-logo" src="assets/nan-party-play-store-icon.svg" alt="NAN PARTY Logo"><h1>NAN PARTY</h1><p class="muted">ជួបមិត្តថ្មី • ជជែក • ចែករំលែកភាពសប្បាយ</p>
 <div class="auth-card"><div class="tabs"><button class="selected" data-mode="login">ចូលគណនី</button><button data-mode="signup">បង្កើតគណនី</button></div>
