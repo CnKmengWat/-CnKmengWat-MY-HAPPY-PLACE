@@ -3020,3 +3020,11 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .community-public-profile .community-profile-about h3{margin:0 0 10px;color:#5c2e8f;font-size:16px}
 .community-public-profile [hidden]{display:none!important}
 @media(max-width:380px){.community-public-profile .community-profile-cover{height:195px}.community-public-profile .profile-avatar{width:88px;height:88px;flex-basis:88px}.community-public-profile .lit-profile-heading{gap:10px;margin-top:-42px}.community-public-profile .lit-profile-identity h1{font-size:19px}}
+
+
+/* Public profile action layout: copy icon beside ID, Follow and Message aligned left */
+.community-public-profile .profile-id-row{display:flex;align-items:center;gap:8px}
+.community-public-profile #communityProfileCopy{display:inline-grid;place-items:center;width:27px;height:27px;margin-left:1px;padding:0;border:0;border-radius:8px;background:#eee2ff;color:#7b39c9;font-size:17px;line-height:1}
+.community-public-profile .community-profile-actions{display:flex!important;justify-content:flex-start!important;align-items:center;gap:14px!important;padding:13px 5px 3px!important}
+.community-public-profile .community-profile-actions button{min-width:126px!important}
+.community-public-profile #communityProfileMessage{min-width:112px!important;background:#fff!important;color:#7b39c9!important;border:1px solid #d8c0f5!important;box-shadow:none!important}
