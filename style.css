@@ -2670,3 +2670,8 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel .voice-edit-submit{flex:0 0 auto;width:100%;min-height:47px;border:0;border-radius:25px;background:linear-gradient(95deg,#a35cf0,#7542d7);color:#fff;font:inherit;font-size:15px;font-weight:800;box-shadow:0 6px 20px #7c43d655}
 #voicePanel .voice-edit-submit:disabled{opacity:.55}
 @keyframes voiceEditSheetUp{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+
+
+/* Party Chat room-entry welcome system message */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-system{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;max-width:100%!important;padding:5px 8px!important;margin:3px 0!important;background:rgba(151,105,213,.13)!important;border:1px solid rgba(190,155,238,.22)!important;border-radius:12px!important;text-align:center!important;box-shadow:none!important}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-system .voice-chat-text{color:#d9c5ff!important;font-size:10px!important;font-weight:600!important;line-height:1.4!important;text-align:center!important}
