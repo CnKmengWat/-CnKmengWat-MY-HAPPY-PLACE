@@ -121,8 +121,23 @@
   <div class="settings-group"><h3>🎨 Appearance</h3><label class="settings-row"><span><b>Light Mode</b><small>ប្ដូររូបរាងផ្ទាំងកម្មវិធី</small></span><input id="settingLightMode" type="checkbox"></label></div>
   <div class="settings-group"><h3>🔐 Privacy & Security</h3><div class="settings-row"><span><b>សុវត្ថិភាពគណនី</b><small>កុំចែករំលែកពាក្យសម្ងាត់ ឬ Token របស់អ្នក</small></span><span class="settings-tag">សុវត្ថិភាព</span></div></div>
   <div class="settings-group"><h3>ℹ️ Help & About</h3><div class="settings-row"><span><b>NAN PARTY</b><small>ជួបមិត្តថ្មី • ជជែក • ចែករំលែកភាពសប្បាយ</small></span><span class="settings-tag">v1.0</span></div></div>
+  <div class="settings-group"><h3>👤 Profile</h3><button id="settingsEditProfile" class="settings-row settings-edit-profile" type="button"><span><b>កែ Profile</b><small>Nickname, Birthday, Bio និង Tags</small></span><span>›</span></button></div>
   <button id="settingsDone" class="primary settings-done">រួចរាល់</button>
  </div>
+</div>
+<div id="editProfileOverlay" class="edit-profile-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+ <section class="edit-profile-screen">
+  <header class="edit-profile-head"><button id="editProfileBack" type="button" aria-label="Back">‹</button><h2 id="editProfileTitle">Edit Profile</h2><button id="editProfileSave" type="button">Done</button></header>
+  <div class="edit-profile-field edit-profile-line"><label for="editNickname">Nickname</label><input id="editNickname" maxlength="30" placeholder="ឈ្មោះបង្ហាញ"></div>
+  <div class="edit-profile-field edit-profile-line"><label>Lit ID</label><span id="editLitId">—</span></div>
+  <div class="edit-profile-field edit-profile-line"><label for="editBirthday">Birthday</label><input id="editBirthday" type="date"></div>
+  <div class="edit-profile-field"><label for="editBioText">Bio</label><textarea id="editBioText" maxlength="200" placeholder="សរសេរ Bio របស់អ្នក..." rows="6"></textarea><small class="edit-bio-count" id="editBioCount">0/200</small></div>
+  <div class="edit-profile-field edit-tags-field"><label>Tags <small>ជ្រើសរើសអ្វីដែលពិពណ៌នាអំពីអ្នក</small></label>
+   <div class="edit-tag-tabs" id="editTagTabs"><button class="selected" type="button" data-tag-category="Soulprint">♧ Soulprint</button><button type="button" data-tag-category="Needs">♡ Needs</button><button type="button" data-tag-category="Career">▥ Career</button><button type="button" data-tag-category="Music">♬ Music</button><button type="button" data-tag-category="Film">▤ Film</button></div>
+   <div class="edit-tag-options" id="editTagOptions"></div>
+  </div>
+  <p class="edit-profile-hint" id="editProfileHint"></p>
+ </section>
 </div>
 <div id="notificationOverlay" class="notification-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="notificationTitle">
  <section class="notification-sheet"><header class="notification-head"><div><small>NAN PARTY</small><h2 id="notificationTitle">🔔 Notification</h2></div><button id="notificationClose" aria-label="បិទ">×</button></header>
