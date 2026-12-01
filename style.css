@@ -2920,3 +2920,62 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 @media(prefers-reduced-motion:reduce){
   .community-profile-sheet-overlay,.community-profile-sheet{animation:none!important}
 }
+
+
+/* Refined image upload cards in Edit Profile */
+.edit-profile-screen .edit-upload-card{
+  margin:16px 0 18px;
+  padding:17px 16px 14px;
+  border:1px solid rgba(203,165,255,.19);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(104,72,139,.22),rgba(255,255,255,.035));
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.edit-profile-screen .edit-upload-title{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:0 0 14px;
+  cursor:pointer;
+}
+.edit-profile-screen .edit-upload-icon{
+  width:44px;height:44px;flex:0 0 44px;
+  display:grid;place-items:center;
+  border-radius:15px;
+  background:linear-gradient(145deg,#7650a5,#49305f);
+  border:1px solid rgba(225,196,255,.22);
+  font-size:21px;
+}
+.edit-profile-screen .edit-upload-title b{
+  display:block;color:#fff;font-size:15px;font-weight:700;letter-spacing:.1px;
+}
+.edit-profile-screen .edit-upload-title small{
+  display:block;margin-top:4px;color:#bfb2cc;font-size:12px;font-weight:400;line-height:1.45;
+}
+.edit-profile-screen .edit-upload-input{
+  display:block;width:100%;max-width:100%;box-sizing:border-box;
+  padding:10px 11px;border:1px dashed rgba(205,174,238,.35);
+  border-radius:13px;background:rgba(12,9,19,.28);
+  color:#cfc4d9;font:inherit;font-size:12px;
+}
+.edit-profile-screen .edit-upload-input::file-selector-button{
+  margin:0 10px 0 0;padding:8px 13px;border:0;border-radius:10px;
+  background:linear-gradient(100deg,#9b6bce,#7151a7);
+  color:#fff;font:inherit;font-size:12px;font-weight:700;
+}
+.edit-profile-screen .edit-upload-hint{
+  display:block;margin:9px 2px 0;color:#a99bb7;font-size:11px;
+}
+.edit-profile-screen .edit-profile-line:has(#editLitId){
+  min-height:62px;margin:14px 0 20px;padding:0 4px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.edit-profile-screen #editLitId{
+  padding:7px 12px;border:1px solid rgba(196,159,255,.24);
+  border-radius:12px;background:rgba(142,99,190,.13);
+  color:#dfc8ff;font-weight:700;letter-spacing:1px;
+}
+@media(max-width:380px){
+  .edit-profile-screen .edit-upload-card{padding:14px 12px}
+  .edit-profile-screen .edit-upload-icon{width:40px;height:40px;flex-basis:40px}
+}
