@@ -891,6 +891,9 @@ body{
 .settings-group{padding:12px 13px;margin:10px 0;border:1px solid #d9b7f31c;border-radius:17px;background:#ffffff06}
 .settings-group h3{margin:0 0 10px;font-size:12px;color:#e4c4ff}
 .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:43px}
+.settings-edit-profile{width:100%;padding:10px 0;border:0;border-radius:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;box-shadow:none}
+.settings-edit-profile:focus-visible{outline:2px solid #bd72ed;outline-offset:4px;border-radius:8px}
+.settings-edit-profile>span:last-child{font-size:25px;color:#cda4ed;line-height:1}
 .settings-row input{width:20px;height:20px;accent-color:#bd72ed;flex:none}
 .settings-action{border:0;border-radius:18px;padding:8px 15px;background:linear-gradient(135deg,#985bd1,#d56aa8);color:white;font-weight:800}
 .settings-tag{font-size:10px;color:#d8b9f4;border:1px solid #d8b9f433;padding:5px 9px;border-radius:15px}
