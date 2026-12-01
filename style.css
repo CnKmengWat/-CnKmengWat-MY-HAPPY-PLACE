@@ -3739,3 +3739,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-icon{
  box-shadow:none!important;
 }
+
+
+/* Ensure member Profile Background image is actually rendered in the profile sheet */
+.community-profile-sheet .community-profile-cover{
+ position:relative!important;display:block!important;min-height:150px!important;
+ height:clamp(150px,25vh,210px)!important;overflow:hidden!important;
+ background-size:cover!important;background-position:center!important;
+}
+.community-profile-sheet .community-profile-cover-image{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;
+ object-fit:cover!important;object-position:center!important;
+ border:0!important;border-radius:inherit!important;z-index:0!important;
+}
+.community-profile-sheet .community-profile-main,
+.community-profile-sheet .community-profile-top{position:relative!important;z-index:1!important}
