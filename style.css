@@ -3964,3 +3964,26 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   background:linear-gradient(135deg,rgba(177,89,170,.22),rgba(244,126,169,.16))!important;
   border-radius:14px!important;
 }
+
+
+/* NANORA profile stats — vivid coordinated theme colours */
+#profile.lit-profile .lit-profile-stats{
+  background:linear-gradient(100deg,rgba(171,91,190,.18),rgba(239,105,163,.15),rgba(255,177,125,.12))!important;
+  border-top:1px solid rgba(221,151,226,.35)!important;
+  border-bottom:1px solid rgba(255,164,194,.28)!important;
+  border-radius:15px!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.14)!important;
+}
+#profile.lit-profile .lit-profile-stats b{
+  background:linear-gradient(100deg,#d7a8ff 0%,#ff9fc9 55%,#ffc28f 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  font-weight:850!important;text-shadow:0 3px 15px rgba(221,137,205,.12)!important;
+}
+#profile.lit-profile .lit-profile-stats small{
+  color:#e0c8ec!important;font-weight:650!important;
+  letter-spacing:.2px!important;
+}
+#profile.lit-profile .lit-profile-stats div+div{
+  border-left:1px solid rgba(224,164,226,.28)!important;
+}
