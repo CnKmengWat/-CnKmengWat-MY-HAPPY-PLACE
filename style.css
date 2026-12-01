@@ -3160,3 +3160,77 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   color:#fff!important;font-size:18px!important;
 }
 #messagesPage #chatMessage{color:#b34d75!important;font-size:11px!important}
+
+
+/* NAN PARTY dark purple theme for private messages */
+#messagesPage{
+  background:
+    radial-gradient(ellipse at 12% 0%,#50306f 0%,transparent 42%),
+    radial-gradient(ellipse at 100% 35%,#382653 0%,transparent 46%),
+    linear-gradient(160deg,#21172f 0%,#191522 55%,#24182f 100%)!important;
+  color:#f7efff!important;
+}
+#messagesPage:before{
+  color:#fff!important;
+  background:linear-gradient(180deg,#2a1c3b 0%,#241a33 100%)!important;
+  border-bottom:1px solid #ffffff12!important;
+  text-shadow:0 2px 14px #b77bff35!important;
+}
+#messagesPage .conversation{
+  border-bottom:1px solid #ffffff12!important;
+  color:#f7efff!important;
+}
+#messagesPage .conversation .face{
+  border:2px solid #9e79c7!important;
+  background:linear-gradient(145deg,#a65bd2,#563b83)!important;
+  box-shadow:0 3px 14px #08051066!important;
+}
+#messagesPage .conversation b{color:#fff!important}
+#messagesPage .conversation small{color:#bcaecb!important}
+#messagesPage .chat-login-empty{
+  border:1px solid #ffffff18!important;
+  background:linear-gradient(145deg,#352447,#292036)!important;
+  color:#eee2fb!important;
+  box-shadow:0 10px 28px #09051055!important;
+}
+#messagesPage .chat-login-empty b{color:#fff!important}
+#messagesPage .chat-login-empty small{color:#c7b7d7!important}
+#messagesPage .real-chat{
+  background:
+    radial-gradient(ellipse at 15% 0%,#49305f 0%,transparent 45%),
+    linear-gradient(160deg,#21172f,#191522 70%,#24182f)!important;
+  color:#f7efff!important;
+}
+#messagesPage .chat-head{
+  border-bottom:1px solid #ffffff18!important;
+  background:#2b1e3b!important;
+}
+#messagesPage .chat-head button{color:#d8b6ff!important}
+#messagesPage .chat-head b{color:#fff!important}
+#messagesPage .messages{background:transparent!important}
+#messagesPage .bubble{
+  border:1px solid #ffffff17!important;
+  background:#382b49!important;
+  color:#f5edfc!important;
+  box-shadow:0 3px 12px #08051030!important;
+}
+#messagesPage .bubble.mine{
+  border:0!important;
+  background:linear-gradient(135deg,#a45de0,#7444b7)!important;
+  color:#fff!important;
+}
+#messagesPage .composer{
+  border-top:1px solid #ffffff18!important;
+  background:#21172f!important;
+}
+#messagesPage .composer input{
+  border:1px solid #765b91!important;
+  background:#30233f!important;
+  color:#fff!important;
+}
+#messagesPage .composer input::placeholder{color:#b9a8c9!important}
+#messagesPage .composer button{
+  background:linear-gradient(135deg,#bd79f0,#8050cb)!important;
+  box-shadow:0 5px 15px #a35bd744!important;
+}
+#messagesPage #chatMessage{color:#ff9bbd!important}
