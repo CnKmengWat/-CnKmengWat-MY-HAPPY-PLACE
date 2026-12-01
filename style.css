@@ -3725,3 +3725,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-footer{font-size:8px!important}
  #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-title{font-size:10px!important}
 }
+
+
+/* NANORA Party chat: remove the outer frames around rules and welcome messages */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-rules,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-welcome{
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+ border-radius:0!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-icon{
+ box-shadow:none!important;
+}
