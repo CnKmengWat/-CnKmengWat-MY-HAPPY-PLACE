@@ -3028,3 +3028,11 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .community-public-profile .community-profile-actions{display:flex!important;justify-content:flex-start!important;align-items:center;gap:14px!important;padding:13px 5px 3px!important}
 .community-public-profile .community-profile-actions button{min-width:126px!important}
 .community-public-profile #communityProfileMessage{min-width:112px!important;background:#fff!important;color:#7b39c9!important;border:1px solid #d8c0f5!important;box-shadow:none!important}
+
+
+/* NAN PARTY public profile controls — force visible layout on GitHub Pages */
+.community-public-profile .profile-id-row{display:flex!important;align-items:center!important;gap:9px!important}
+.community-public-profile #communityProfileCopy{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;margin:0!important;padding:0!important;border:1px solid #d9c4f4!important;border-radius:9px!important;background:#eee2ff!important;color:#6f35b7!important;font-size:17px!important;line-height:1!important}
+.community-public-profile .community-profile-actions{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:18px!important;width:100%!important;padding:14px 5px 3px!important}
+.community-public-profile .community-profile-actions #communityProfileFollow{flex:0 0 auto!important;min-width:126px!important;margin:0!important}
+.community-public-profile .community-profile-actions #communityProfileMessage{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:112px!important;margin:0!important;background:#fff!important;color:#7b39c9!important;border:1px solid #d8c0f5!important;box-shadow:none!important}
