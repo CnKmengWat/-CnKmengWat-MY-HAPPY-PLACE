@@ -279,11 +279,11 @@ function ensureVoicePanel(){
   $('voiceEditRoomSheet').hidden=false;
   $('voiceEditRoomId').textContent=String(currentVoiceDisplayId||'—');
   $('voiceEditRoomName').value=$('voiceRoomTitle').textContent||'';
-  $('voiceEditRules').value='';
+  $('voiceEditRules').value='💜 គោរពសមាជិកទាំងអស់។\n🚫 ហាមជេរប្រមាថ ឬរំខានអ្នកដទៃ។\n🚫 ហាម Spam និងផ្សព្វផ្សាយដោយគ្មានការអនុញ្ញាត។\n🔒 កុំចែករំលែកព័ត៌មានឯកជនរបស់អ្នកដទៃ។\n🤝 សូមរក្សាបរិយាកាសរួសរាយ និងសុវត្ថិភាព។';
   $('voiceEditLevelValue').textContent='Level '+currentVoiceRoomLevel;
   const {data:roomData,error:roomLoadError}=await client.from('rooms').select('title,rules').eq('id',currentVoiceRoomId).maybeSingle();
   if(roomLoadError){toast('ទាញ Party Rules មិនបាន៖ '+roomLoadError.message);return}
-  if(roomData){$('voiceEditRoomName').value=roomData.title||$('voiceEditRoomName').value;$('voiceEditRules').value=roomData.rules||'';}
+  if(roomData){$('voiceEditRoomName').value=roomData.title||$('voiceEditRoomName').value;$('voiceEditRules').value=roomData.rules||$('voiceEditRules').value;}
   $('voiceEditFollowersCount').textContent='…';$('voiceEditFollowersAvatars').innerHTML='';
   const {data:followers,error}=await client.from('user_follows').select('follower_id').eq('following_id',currentVoiceHostId).limit(12);
   if(error){$('voiceEditFollowersCount').textContent='0';return}
