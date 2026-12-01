@@ -137,8 +137,8 @@
  <section class="edit-profile-screen">
   <header class="edit-profile-head"><button id="editProfileBack" type="button" aria-label="Back">‹</button><h2 id="editProfileTitle">Edit Profile</h2><button id="editProfileSave" type="button">Done</button></header>
   <div class="edit-profile-field edit-profile-line"><label for="editNickname">Nickname</label><input id="editNickname" maxlength="30" placeholder="ឈ្មោះបង្ហាញ"></div>
-  <div class="edit-profile-field"><label for="editAvatarFile">រូប Profile</label><input id="editAvatarFile" type="file" accept="image/*"><small>ជ្រើសរើសរូបថ្មី (អាចរំលងបាន)</small></div>
-  <div class="edit-profile-field"><label for="editCoverFile">Profile Background</label><input id="editCoverFile" type="file" accept="image/*"><small>ជ្រើសរើសរូប Background ថ្មី (អាចរំលងបាន)</small></div>
+  <div class="edit-profile-field edit-upload-card"><label class="edit-upload-title" for="editAvatarFile"><span class="edit-upload-icon">👤</span><span><b>រូប Profile</b><small>រូបភាពគណនីរបស់អ្នក</small></span></label><input id="editAvatarFile" class="edit-upload-input" type="file" accept="image/*"><small class="edit-upload-hint">អាចរំលងបាន · JPG, PNG</small></div>
+  <div class="edit-profile-field edit-upload-card"><label class="edit-upload-title" for="editCoverFile"><span class="edit-upload-icon">🖼️</span><span><b>Profile Background</b><small>រូបផ្ទៃខាងក្រោយ Profile របស់អ្នក</small></span></label><input id="editCoverFile" class="edit-upload-input" type="file" accept="image/*"><small class="edit-upload-hint">អាចរំលងបាន · JPG, PNG</small></div>
   <div class="edit-profile-field edit-profile-line"><label>Lit ID</label><span id="editLitId">—</span></div>
   <div class="edit-profile-field edit-profile-line"><label for="editBirthday">Birthday</label><input id="editBirthday" type="date"></div>
   <div class="edit-profile-field"><label for="editBioText">Bio</label><textarea id="editBioText" maxlength="200" placeholder="សរសេរ Bio របស់អ្នក..." rows="6"></textarea><small class="edit-bio-count" id="editBioCount">0/200</small></div>
