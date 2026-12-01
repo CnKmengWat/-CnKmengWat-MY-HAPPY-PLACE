@@ -312,7 +312,7 @@ function ensureVoicePanel(){
  $('voiceSound').onclick=async()=>{voiceSoundMuted=!voiceSoundMuted;document.querySelectorAll('#voiceAudio audio').forEach(audio=>{audio.muted=voiceSoundMuted;if(!voiceSoundMuted){audio.volume=1;audio.play().catch(()=>{});}});if(!voiceSoundMuted&&liveRoom){try{await liveRoom.startAudio();}catch(e){console.warn('Audio playback needs browser permission:',e)}}$('voiceSound').textContent=voiceSoundMuted?'🔇':'🔊';$('voiceSound').title=voiceSoundMuted?'បើកសំឡេង':'បិទសំឡេង';$('voiceSound').setAttribute('aria-label',$('voiceSound').title);};
 
 }
-let voiceProfileCache={},voiceSoundMuted=false,voiceGameScore=0,voiceChatHistory=[],voiceWelcomedParticipants=new Set(),voiceSystemEventIds=new Set();
+let voiceProfileCache={},voiceRoleCache={},voiceRoleRoomId=null,voiceSoundMuted=false,voiceGameScore=0,voiceChatHistory=[],voiceWelcomedParticipants=new Set(),voiceSystemEventIds=new Set();
 async function loadCoinBalance(){if(!client||!user)return;const {data,error}=await client.from('coin_wallets').select('balance').eq('user_id',user.id).maybeSingle();if(error){if($('voiceCoinBalance'))$('voiceCoinBalance').textContent='កាក់៖ សូម Run SQL';return}coinBalance=Number(data?.balance??100);if($('voiceCoinBalance'))$('voiceCoinBalance').textContent='💰 កាក់របស់អ្នក៖ '+coinBalance.toLocaleString();if($('profileCoinBalance'))$('profileCoinBalance').textContent='💎 '+coinBalance.toLocaleString()+' កាក់';}
 async function loadCoinHistory(){const box=$('voiceGameHistory');if(!box||!client||!user)return;const {data,error}=await client.from('coin_game_history').select('multiplier,won,coin_change,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5);if(error){box.textContent='ប្រវត្តិ៖ សូម Run SQL';return}box.innerHTML=(data||[]).map(x=>'<div class=\"coin-history-row\"><span>'+(x.won?'🏆 ឈ្នះ':'💔 ចាញ់')+' ×'+x.multiplier+'</span><b class=\"'+(x.coin_change>0?'coin-plus':'coin-minus')+'\">'+(x.coin_change>0?'+':'')+x.coin_change+' 💎</b></div>').join('')||'មិនទាន់មានប្រវត្តិល្បែង';}
 
@@ -364,6 +364,14 @@ async function updateVoicePeople(){
   missing.forEach(id=>{if(!voiceProfileCache[id])voiceProfileCache[id]={display_name:'NAN Friend',avatar_url:null}});
  }
  if(!liveRoom)return;
+ if(voiceRoleRoomId!==currentVoiceRoomId){voiceRoleCache={};voiceRoleRoomId=currentVoiceRoomId}
+ const roleMissing=ids.filter(id=>!Object.prototype.hasOwnProperty.call(voiceRoleCache,id));
+ if(roleMissing.length&&client&&currentVoiceRoomId){
+  const {data:roles,error:roleError}=await client.rpc('nan_room_member_roles',{target_room_id:currentVoiceRoomId,member_ids:roleMissing});
+  if(!roleError)(roles||[]).forEach(row=>{voiceRoleCache[row.user_id]=row.role});
+  roleMissing.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(voiceRoleCache,id))voiceRoleCache[id]='member'});
+ }
+ if(!liveRoom)return;
  const seatLimit=voiceSeatLimit();
  const remotePeople=people.filter(p=>!p.local).slice(0,seatLimit-1);
  const localPerson=people.find(p=>p.local);
@@ -377,10 +385,13 @@ async function updateVoicePeople(){
   const profile=voiceProfileCache[p.id]||{};
   const name=profile.display_name||(p.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');
   const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());
+  const role=voiceRoleCache[p.id]||'member';
+  const roleLabel=role==='owner'?'👑 OWNER':role==='admin'?'🛡️ ADMIN':'💜 MEMBER';
+  const roleClass=role==='owner'?'voice-role-owner':role==='admin'?'voice-role-admin':'voice-role-member';
   const speaking=speakerLevels.has(p.id);
   const level=speaking?Math.max(0,Math.min(1,speakerLevels.get(p.id)||0)):0;
   const glowStyle=speaking?' style="--voice-level:'+level.toFixed(2)+';border-color:#65f0a0;box-shadow:0 0 0 '+(3+level*8).toFixed(1)+'px rgba(101,240,160,'+(0.12+level*0.16).toFixed(2)+'),0 0 '+(14+level*28).toFixed(1)+'px rgba(101,240,160,'+(0.35+level*0.45).toFixed(2)+')"':'';
-  return '<div class="voice-person occupied'+(speaking?' speaking':'')+'" data-voice-user="'+escapeVoiceText(p.id)+'"><div class="voice-person-avatar"'+glowStyle+'>'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small>'+(p.local?'អ្នក':'សមាជិក')+'</small></div>';
+  return '<div class="voice-person occupied '+roleClass+(speaking?' speaking':'')+'" data-voice-user="'+escapeVoiceText(p.id)+'"><div class="voice-person-avatar"'+glowStyle+'>'+avatar+'</div><b>'+escapeVoiceText(name)+'</b><small class="voice-role-badge '+roleClass+'">'+roleLabel+'</small></div>';
  });
  if($('voiceSeatLevel'))$('voiceSeatLevel').textContent='ROOM LEVEL '+currentVoiceRoomLevel+' · '+seatLimit+' កៅអី';
  $('voicePeople').innerHTML=seatsHtml.join('');
