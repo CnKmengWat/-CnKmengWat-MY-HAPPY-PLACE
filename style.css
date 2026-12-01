@@ -2593,3 +2593,32 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .community-public-profile .lit-empty-post b{color:#fff;font-size:13px}
 .community-public-profile .lit-empty-post small{color:#c9bdd8;font-size:11px}
 @media(max-width:380px){.community-public-profile .profile-cover{height:190px}.community-public-profile .profile-avatar{width:84px;height:84px;flex-basis:84px}.community-public-profile .lit-profile-heading{gap:11px;margin-top:-42px}}
+
+
+/* Full-screen Litmatch-inspired Edit Profile, opened from Settings */
+.edit-profile-overlay{position:fixed;inset:0;z-index:100300;background:#201e23;color:#f4f1f6;overflow-y:auto}
+.edit-profile-overlay.hidden{display:none!important}
+.edit-profile-screen{width:100%;max-width:620px;min-height:100dvh;margin:0 auto;padding:0 20px calc(28px + env(safe-area-inset-bottom));background:#201e23}
+.edit-profile-head{height:72px;display:grid;grid-template-columns:48px 1fr 58px;align-items:center;position:sticky;top:0;background:#201e23;z-index:3}
+.edit-profile-head h2{text-align:center;font-size:19px;margin:0;font-weight:700}
+.edit-profile-head button{border:0;background:none;color:#f5f1f7;font:inherit;font-size:17px}
+.edit-profile-head button:first-child{text-align:left;font-size:34px;line-height:1}
+.edit-profile-head button:last-child{text-align:right;color:#c9a5ff;font-weight:700}
+.edit-profile-head button:disabled{opacity:.45}
+.edit-profile-field{position:relative;margin:24px 0 30px}
+.edit-profile-field>label{display:block;font-size:16px;font-weight:650;margin-bottom:12px}
+.edit-profile-line{min-height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff10;margin:0}
+.edit-profile-line>label{margin:0}
+.edit-profile-line input{width:58%;border:0;background:transparent;color:#f6f1fa;text-align:right;font:inherit;font-size:15px;outline:none}
+.edit-profile-line span{color:#ddd5e5;font-size:15px}
+#editBioText{display:block;width:100%;min-height:210px;resize:vertical;border:1px solid #ffffff08;border-radius:19px;padding:18px;background:#302d34;color:#f7f3fa;font:inherit;font-size:15px;line-height:1.55;outline:none}
+#editBioText::placeholder{color:#a69daa}
+.edit-bio-count{display:block;text-align:right;color:#bdb4c5;font-size:12px;margin:7px 12px 0}
+.edit-tags-field>label small{font-weight:400;color:#aaa1b2;margin-left:7px;font-size:12px}
+.edit-tag-tabs{display:flex;gap:20px;overflow-x:auto;padding:5px 0 12px;border-bottom:1px solid #ffffff16;scrollbar-width:none}
+.edit-tag-tabs button{white-space:nowrap;flex:0 0 auto;border:0;background:none;color:#aaa3b0;font:inherit;padding:8px 2px}
+.edit-tag-tabs button.selected{color:#fff;border-bottom:3px solid #a875f0;font-weight:700}
+.edit-tag-options{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.edit-tag-chip{border:1px solid #48434d;border-radius:22px;padding:7px 12px;background:transparent;color:#ddd7e3;font:inherit;font-size:13px}
+.edit-tag-chip.selected{background:#49366c;border-color:#9870d5;color:#d8baff}
+.edit-profile-hint{color:#ffb7c7;font-size:12px;min-height:18px}
