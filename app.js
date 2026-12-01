@@ -408,12 +408,8 @@ function bindRoomJoins(){
   const roomId=b.dataset.roomId;
   const title=b.closest('.room')?.querySelector('.room-info b')?.textContent||'NAN PARTY Voice';
   const roomCode=(b.closest('.room')?.querySelector('.room-info small')?.textContent.match(/ROOM ID:\s*(\d{8})/)||[])[1]||'';
-  // Start voice connection immediately; save membership in parallel without blocking entry.
-  const membershipPromise=client.from('room_members').upsert({room_id:roomId,user_id:user.id},{onConflict:'room_id,user_id'});
   try{
    await joinVoiceRoom(roomId,title,roomCode);
-   const membership=await membershipPromise;
-   if(membership.error)console.warn('Room membership save failed:',membership.error);
   }catch(e){toast('ចូលបន្ទប់មិនបាន៖ '+(e.message||String(e)))}
   finally{b.dataset.joining='false';b.disabled=false}
   };
