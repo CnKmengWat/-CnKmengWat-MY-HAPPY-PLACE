@@ -2870,3 +2870,38 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 #voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile{
   z-index:20!important;
 }
+
+/* Party Profile editor: centered premium modal layout */
+#voicePanel .voice-edit-room-overlay{
+  align-items:center!important;
+  padding:18px!important;
+  box-sizing:border-box!important;
+  background:rgba(5,3,12,.72)!important;
+  backdrop-filter:blur(7px)!important;
+}
+#voicePanel .voice-edit-room-sheet{
+  width:min(100%,575px)!important;
+  max-height:min(86dvh,820px)!important;
+  border-radius:26px!important;
+  padding:16px 20px calc(18px + env(safe-area-inset-bottom))!important;
+  border:1px solid rgba(255,224,164,.3)!important;
+  background:linear-gradient(160deg,#705638 0%,#38302d 35%,#242329 72%)!important;
+  box-shadow:0 24px 70px #000b!important;
+  animation:voiceEditSheetUp .24s ease-out!important;
+}
+#voicePanel .voice-edit-room-handle{display:none!important}
+#voicePanel .voice-edit-room-sheet>header h2{color:#fff0cf!important}
+#voicePanel .voice-edit-id-row{background:#17151bdc!important;border:1px solid #ffffff18!important}
+#voicePanel .voice-edit-label input,
+#voicePanel .voice-edit-label textarea{background:#17151bdc!important;border-color:#ffffff1b!important}
+#voicePanel .voice-edit-followers{border-color:#ffffff20!important}
+#voicePanel .voice-edit-level{border-color:#ffffff20!important}
+#voicePanel .voice-edit-submit{
+  min-height:54px!important;
+  border-radius:28px!important;
+  background:linear-gradient(95deg,#a47ae9,#7650cf)!important;
+}
+@media(max-height:650px){
+  #voicePanel .voice-edit-room-sheet{max-height:90dvh!important;padding-top:10px!important}
+  #voicePanel .voice-edit-room-scroll{padding-bottom:8px!important}
+}
