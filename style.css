@@ -2675,3 +2675,50 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 /* Party Chat room-entry welcome system message */
 #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-system{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;max-width:100%!important;padding:5px 8px!important;margin:3px 0!important;background:rgba(151,105,213,.13)!important;border:1px solid rgba(190,155,238,.22)!important;border-radius:12px!important;text-align:center!important;box-shadow:none!important}
 #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-system .voice-chat-text{color:#d9c5ff!important;font-size:10px!important;font-weight:600!important;line-height:1.4!important;text-align:center!important}
+
+
+/* Party Chat rules card styled like the room reference */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-rules{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  width:min(88%,520px)!important;
+  max-width:88%!important;
+  padding:12px 14px!important;
+  margin:3px 0!important;
+  border:1px solid rgba(177,147,220,.22)!important;
+  border-radius:14px!important;
+  background:rgba(15,10,29,.86)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.2)!important;
+  text-align:left!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-title{
+  display:block!important;
+  color:#e8d5ff!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-body{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-item{
+  color:#f3edf9!important;
+  font-size:13px!important;
+  line-height:1.5!important;
+  overflow-wrap:anywhere!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-welcome{
+  justify-content:flex-start!important;
+  width:fit-content!important;
+  max-width:88%!important;
+  padding:8px 12px!important;
+  background:rgba(34,20,51,.82)!important;
+  border:1px solid rgba(190,155,238,.25)!important;
+  border-radius:12px!important;
+  text-align:left!important;
+}
