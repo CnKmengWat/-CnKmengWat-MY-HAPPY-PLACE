@@ -3882,3 +3882,25 @@ input::placeholder,textarea::placeholder{color:#b3a2bf!important}
 /* Keep voice rooms dark and immersive while brightening the surrounding NANORA app */
 #voicePanel .voice-card.voice-room-lit,
 #voicePanel .voice-card.voice-room-nan-special{color:#fff!important}
+
+
+/* NANORA luminous color boost: brighter rainbow-pastel accents */
+:root{
+ --nanora-lavender:#b98cff;--nanora-rose:#ff83b8;--nanora-sky:#78cfff;
+ --nanora-mint-bright:#70e8c2;--nanora-peach-bright:#ffbd83;--nanora-lemon:#ffe985;
+}
+.top .brand,.brand{background:linear-gradient(90deg,#a56bff,#f16eb0,#ffad69,#55bde9);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.tabs button.selected,.bottom-nav button.active{color:#bd65d9!important;text-shadow:0 0 12px rgba(210,119,232,.22)}
+.tabs button.selected{border-bottom:3px solid transparent!important;border-image:linear-gradient(90deg,#ff83b8,#b98cff,#78cfff) 1!important}
+.mode-card,.room,.post,.stats,.profile-menu,.auth-card,.real-chat,.voice-room-card{
+ box-shadow:0 8px 24px rgba(177,126,218,.13),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+.primary,.join,.composer button,.submit-btn{
+ background:linear-gradient(105deg,#ffacd0 0%,#d7b5ff 38%,#a9dcff 72%,#a8f0d8 100%)!important;
+ border:1px solid rgba(255,255,255,.95)!important;
+ box-shadow:0 7px 22px rgba(187,126,220,.24),inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+.emoji.pink{background:linear-gradient(135deg,#ffd4e6,#ffb0d1)!important}
+.emoji.mint{background:linear-gradient(135deg,#d4fff0,#a9f3d8)!important}
+.emoji.violet{background:linear-gradient(135deg,#e8d8ff,#cdb2ff)!important}
+.profile-avatar,.face{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(191,143,238,.38)!important}
