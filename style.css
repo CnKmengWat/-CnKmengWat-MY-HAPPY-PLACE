@@ -3798,3 +3798,45 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     linear-gradient(145deg,#39213f 0%,#25203b 48%,#191629 100%)!important;
 }
 #voicePanel .voice-card.voice-room-nan-special:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(circle,rgba(255,224,231,.65) 1px,transparent 1.5px);background-size:34px 34px;mask-image:linear-gradient(180deg,#000,transparent 75%)}
+
+
+/* NANORA ORIGINAL DARK THEME — force all main tabs back from light surfaces */
+html,body{
+ background:#0b0912!important;
+ color:#f8f4fc!important;
+}
+.phone{
+ background:
+  radial-gradient(ellipse at 4% 18%,rgba(192,91,174,.18),transparent 32%),
+  radial-gradient(ellipse at 100% 52%,rgba(77,111,191,.17),transparent 34%),
+  linear-gradient(160deg,#191227 0%,#0d1322 100%)!important;
+ color:#f8f4fc!important;
+ box-shadow:0 0 40px rgba(0,0,0,.45)!important;
+}
+.phone:before{opacity:.48!important}
+.page,
+.page.active,
+#home,#partychat,#discover,#messagesPage{
+ background:transparent!important;
+ color:#f8f4fc!important;
+}
+#messagesPage{
+ background:linear-gradient(160deg,#21172f 0%,#171321 55%,#11101c 100%)!important;
+ color:#f8f4fc!important;
+}
+#messagesPage .chat-conversation-row{
+ background:linear-gradient(145deg,rgba(72,49,91,.92),rgba(37,29,53,.96))!important;
+ border:1px solid rgba(190,153,226,.2)!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.16)!important;
+}
+#messagesPage .chat-conversation-open{color:#f8f4fc!important}
+#messagesPage .chat-conversation-open small,
+#messagesPage .chat-conversation-row small{color:#c9bad9!important}
+#messagesPage .chat-login-empty{background:rgba(255,255,255,.06)!important;color:#eee5f8!important}
+.bottom-nav{
+ background:rgba(22,18,34,.94)!important;
+ border-top:1px solid rgba(255,255,255,.1)!important;
+ box-shadow:0 -5px 22px rgba(0,0,0,.2)!important;
+}
+.nav{color:#a397b0!important}
+.nav.selected{color:#f36ba9!important}
