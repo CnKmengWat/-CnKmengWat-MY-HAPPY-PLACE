@@ -578,22 +578,26 @@ function renderPostCards(items,followingIds=[]){
 }
 async function loadDatabaseFeed(tab='For You',containerId='discoverFeed',onlyUserId=null){
  const box=$(containerId);if(!box)return;
- if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល និងបង្ហោះ Post ពិត។</p>';return}
+ const feedUserId=user?.id;
+ if(!client||!feedUserId){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល និងបង្ហោះ Post ពិត។</p>';return}
  box.innerHTML=containerId==='profilePosts'?'':'<p class="hint">កំពុងទាញ Post ពី Database...</p>';
  let postQuery=client.from('posts').select('id,user_id,content,image_url,created_at,post_likes(user_id)').order('created_at',{ascending:false}).limit(100);
  if(onlyUserId)postQuery=postQuery.eq('user_id',onlyUserId);
  let {data,error}=await postQuery;
+ if(user?.id!==feedUserId)return;
  if(error){box.innerHTML='<p class="hint">ទាញ Post មិនបាន៖ '+escapePostHtml(error.message)+'</p>';return}
  const postUserIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))],postIds=(data||[]).map(p=>p.id);
  let profileMap={};
  if(postUserIds.length){
   const pr=await client.from('profiles').select('id,display_name,avatar_url').in('id',postUserIds);
+  if(user?.id!==feedUserId)return;
   if(pr.error){box.innerHTML='<p class="hint">ទាញ Profile មិនបាន៖ '+escapePostHtml(pr.error.message)+'</p>';return}
   profileMap=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
  }
  let commentMap={};
  if(postIds.length){
   const cr=await client.from('post_comments').select('id,post_id,user_id,content,created_at').in('post_id',postIds).order('created_at',{ascending:true});
+  if(user?.id!==feedUserId)return;
   if(cr.error){box.innerHTML='<p class="hint">ទាញ Comment មិនបាន៖ '+escapePostHtml(cr.error.message)+'</p>';return}
   const commentUserIds=[...new Set((cr.data||[]).map(c=>c.user_id).filter(Boolean))];
   let commentProfiles={};
@@ -605,7 +609,8 @@ async function loadDatabaseFeed(tab='For You',containerId='discoverFeed',onlyUse
  }
  data=(data||[]).map(p=>({...p,profiles:profileMap[p.user_id]||{},comments:commentMap[p.id]||[]}));
  let followingIds=[];
- const f=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
+ const f=await client.from('user_follows').select('following_id').eq('follower_id',feedUserId);
+ if(user?.id!==feedUserId)return;
  if(!f.error)followingIds=(f.data||[]).map(x=>x.following_id);
  let items=data||[];
  if(tab==='Following'){
@@ -772,55 +777,58 @@ async function loadNotifications(){
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));$('nameField').classList.toggle('hidden',m!=='signup');$('avatarField').classList.toggle('hidden',m!=='signup');$('authSubmit').textContent=m==='login'?'ចូលគណនី':'បង្កើតគណនី'}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 async function ensureProfile(){
- let name=user.user_metadata?.display_name||user.email?.split('@')[0]||'NAN Friend';
- const {error:seedError}=await client.from('profiles').upsert({
-  id:user.id,
-  display_name:name,
-  avatar_url:user.user_metadata?.avatar_url||null,
-  cover_url:user.user_metadata?.cover_url||null,
-  bio:user.user_metadata?.bio||null
- },{onConflict:'id',ignoreDuplicates:true});
- if(seedError)console.warn('Profile seed sync:',seedError);
- const {data:accountProfile,error:profileReadError}=await client.from('profiles').select('avatar_url,cover_url,display_name,bio').eq('id',user.id).maybeSingle();
- if(profileReadError)console.warn('Profile read:',profileReadError);
- if(accountProfile){
-  user={...user,user_metadata:{
-   ...user.user_metadata,
-   display_name:accountProfile.display_name||user.user_metadata?.display_name,
-   avatar_url:user.user_metadata?.avatar_url||accountProfile.avatar_url||null,
-   cover_url:user.user_metadata?.cover_url||accountProfile.cover_url||null,
-   bio:user.user_metadata?.bio||accountProfile.bio||''
-  }};
-  const {error:syncError}=await client.from('profiles').upsert({
-   id:user.id,
-   display_name:user.user_metadata.display_name||name,
-   avatar_url:user.user_metadata.avatar_url||null,
-   cover_url:user.user_metadata.cover_url||null,
-   bio:user.user_metadata.bio||null
-  },{onConflict:'id'});
-  if(syncError)console.warn('Profile metadata sync:',syncError);
+ const authUser=user;
+ if(!client||!authUser?.id)return;
+ const authUserId=authUser.id;
+ const metadata=authUser.user_metadata||{};
+ const fallbackName=metadata.display_name||authUser.email?.split('@')[0]||'NAN Friend';
+ const {data:existing,error:readError}=await client.from('profiles')
+  .select('id,profile_id,display_name,avatar_url,cover_url,bio')
+  .eq('id',authUserId).maybeSingle();
+ if(readError)throw readError;
+ let profileId=String(existing?.profile_id||metadata.profile_id||'').trim();
+ if(!/^\d{8}$/.test(profileId)){
+  profileId='';
  }
- let profileId=user.user_metadata?.profile_id;
- if((user.email||'').toLowerCase()==='lonjamnan050@gmail.com')profileId='86658803';
- else if(!/^\\d{8}$/.test(String(profileId||''))||profileId==='86658803')profileId=String(Math.floor(10000000+Math.random()*90000000));
- if(profileId!==user.user_metadata?.profile_id){
-  const {data,error}=await client.auth.updateUser({data:{...user.user_metadata,profile_id:profileId}});
-  if(!error&&data?.user)user=data.user;
-  else user={...user,user_metadata:{...user.user_metadata,profile_id:profileId}};
+ if(profileId){
+  const {data:duplicate,error:duplicateError}=await client.from('profiles')
+   .select('id').eq('profile_id',profileId).neq('id',authUserId).limit(1).maybeSingle();
+  if(duplicateError)throw duplicateError;
+  if(duplicate)profileId='';
  }
- const {error:idSyncError}=await client.from('profiles').upsert({
-  id:user.id,
-  display_name:user.user_metadata?.display_name||name,
+ if(!profileId){
+  for(let attempt=0;attempt<20;attempt++){
+   const candidate=String(Math.floor(10000000+Math.random()*90000000));
+   const {data:used,error:usedError}=await client.from('profiles')
+    .select('id').eq('profile_id',candidate).limit(1).maybeSingle();
+   if(usedError)throw usedError;
+   if(!used){profileId=candidate;break}
+  }
+  if(!profileId)throw new Error('មិនអាចបង្កើត Profile ID ថ្មីបានទេ។ សូមសាកម្ដងទៀត។');
+ }
+ const profile={
+  id:authUserId,
   profile_id:profileId,
-  avatar_url:user.user_metadata?.avatar_url||null,
-  cover_url:user.user_metadata?.cover_url||null,
-  bio:user.user_metadata?.bio||null
- },{onConflict:'id'});
- if(idSyncError)console.warn('Profile ID sync:',idSyncError);
+  display_name:existing?.display_name||fallbackName,
+  avatar_url:existing?.avatar_url||metadata.avatar_url||null,
+  cover_url:existing?.cover_url||metadata.cover_url||null,
+  bio:existing?.bio??metadata.bio??null
+ };
+ if(user?.id!==authUserId)return;
+ const {error:saveError}=await client.from('profiles').upsert(profile,{onConflict:'id'});
+ if(saveError)throw saveError;
+ user={...authUser,user_metadata:{
+  ...metadata,
+  display_name:profile.display_name,
+  profile_id:profile.profile_id,
+  avatar_url:profile.avatar_url,
+  cover_url:profile.cover_url,
+  bio:profile.bio||''
+ }};
  updateProfile();
  await loadCoinBalance();
- await loadProfilePosts();
- if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds();
+ if(user?.id===authUserId)await loadProfilePosts();
+ if(user?.id===authUserId&&($('discover').classList.contains('active')||$('partychat').classList.contains('active')))refreshFeeds();
 }
 function startBanListener(){
  if(!client||!user)return;
@@ -876,7 +884,7 @@ $('authForm').onsubmit=async e=>{
   page('profile');
   $('authMessage').textContent='បានចូលគណនីជោគជ័យ!';
   toast('បានចូលគណនីជោគជ័យ!');
-  await ensureProfile();
+  try{await ensureProfile()}catch(profileError){console.warn('Profile initialization failed:',profileError);$('authMessage').textContent='ចូលគណនីបានហើយ ប៉ុន្តែទាញ Profile មិនបាន៖ '+(profileError.message||'Database/RLS error')}
   if(action==='signup'&&$('avatarFile').files[0]){
    try{await uploadAvatar($('avatarFile').files[0])}
    catch(err){$('authMessage').textContent='ចូលគណនីបានហើយ ប៉ុន្តែរូប Profile មិនទាន់ Upload៖ '+err.message}
@@ -1045,6 +1053,6 @@ $('settingsNotifications').onclick=async()=>{
 };
 applySettings();
 $('logoutBtn').onclick=async()=>{if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
-if(client){client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;if(await checkMyBan())return;await ensureProfile();updateProfile();startNotificationListener();startBanListener()}});client.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;updateProfile();checkMyBan().then(banned=>{if(!banned)ensureProfile().catch(err=>console.warn('Profile initialization failed:',err))});startNotificationListener();startBanListener();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}else if(user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}if(banChannel){client.removeChannel(banChannel);banChannel=null}user=null;updateProfile();page('auth')}})}
+if(client){client.auth.onAuthStateChange((event,session)=>{if(session?.user){const changed=user?.id!==session.user.id;user=session.user;updateProfile();if(changed){startNotificationListener();startBanListener();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}}else if(user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}if(banChannel){client.removeChannel(banChannel);banChannel=null}user=null;updateProfile();page('auth')}});client.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session?.user){user=data.session.user;updateProfile();if(await checkMyBan())return;try{await ensureProfile();startNotificationListener();startBanListener()}catch(err){console.warn('Profile initialization failed:',err);toast('ទិន្នន័យ Profile មិនអាចទាញបានទេ។ សូមពិនិត្យ Database/RLS។')}}}).catch(err=>console.warn('Session restore failed:',err))}
 else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
 })();
