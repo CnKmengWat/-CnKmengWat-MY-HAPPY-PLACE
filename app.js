@@ -1,5 +1,5 @@
 (() => {
-const $=id=>document.getElementById(id);let client=null,user=null,mode='login',channel=null,notificationChannel=null;
+const $=id=>document.getElementById(id);let client=null,user=null,mode='login',channel=null,notificationChannel=null,activeConversationId=null,activeChatUserId=null,activeChatName='NAN PARTY Chat';
 const url=window.NAN_PARTY_SUPABASE_URL,key=window.NAN_PARTY_SUPABASE_ANON_KEY;let adminRole=null,moderationChannel=null,banChannel=null;
 if(url&&key&&!url.includes('YOUR_')&&!key.includes('YOUR_')&&window.supabase)client=window.supabase.createClient(url,key);
 const demoPeople=[['🐱','Mey 💗'],['🦊','Nirk ke'],['🐼','CG Team'],['🐻','Ra'],['🐸','Chuan CG']];
@@ -113,31 +113,14 @@ async function openCommunityProfile(profileUserId){
  overlay.querySelector('#communityProfileBack').onclick=()=>overlay.remove();
  overlay.querySelector('#communityProfileCopy').onclick=async()=>{try{await navigator.clipboard.writeText(profileId);toast('បាន Copy Profile ID');}catch(e){const field=document.createElement('textarea');field.value=profileId;document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();toast('បាន Copy Profile ID');}};
  overlay.querySelector('#communityProfileMore').onclick=()=>toast('NAN PARTY 💜');
- overlay.querySelector('#communityProfileMessage').addEventListener('click',event=>{
+ overlay.querySelector('#communityProfileMessage').addEventListener('click',async event=>{
   event.preventDefault();
   event.stopPropagation();
   if(!user){overlay.remove();page('auth');toast('សូម Login មុនប្រើ Chat');return;}
+  if(profileUserId===user.id){toast('នេះជា Profile របស់អ្នកផ្ទាល់');return;}
+  const targetName=p.display_name||'NAN Friend';
   overlay.remove();
-  const chatPage=$('messagesPage');
-  const chatPanel=$('realChat');
-  const chatList=$('conversationList');
-  if(!chatPage||!chatPanel||!chatList){toast('រកមិនឃើញផ្ទាំង Chat សូម Refresh App');return;}
-  document.body.classList.remove('partychat-mode');
-  document.body.classList.add('messages-mode');
-  document.querySelectorAll('.page').forEach(section=>section.classList.remove('active'));
-  chatPage.classList.add('active');
-  document.querySelectorAll('.nav').forEach(nav=>nav.classList.toggle('selected',nav.dataset.nav==='messagesPage'));
-  $('friendStrip')?.classList.add('hidden');
-  chatList.classList.add('hidden');
-  chatPanel.classList.remove('hidden');
-  chatPanel.style.display='block';
-  $('chatTitle').textContent='NAN PARTY Chat';
-  $('messages').innerHTML='<p class="hint">កំពុងបើក Chat...</p>';
-  $('chatMessage').textContent='';
-  loadMessages().catch(error=>{
-    console.error('Open profile chat failed:',error);
-    $('chatMessage').textContent=error?.message||'មិនអាចបើក Chat បានទេ';
-  });
+  await openDirectConversation(profileUserId,targetName);
 });
  overlay.querySelectorAll('[data-community-tab]').forEach(tab=>tab.onclick=()=>{
   overlay.querySelectorAll('[data-community-tab]').forEach(x=>x.classList.toggle('selected',x===tab));
@@ -830,11 +813,85 @@ $('authForm').onsubmit=async e=>{
   submit.disabled=false;submit.textContent=mode==='login'?'ចូលគណនី':'បង្កើតគណនី';
  }
 };
-async function loadChats(){if(!client||!user){$('friendStrip').classList.add('hidden');$('conversationList').innerHTML='<div class="chat-login-empty"><div class="chat-login-icon">💬</div><b>NAN PARTY Chat</b><small>សូម Login ដើម្បីប្រើ Chat</small></div>';return}$('friendStrip').classList.remove('hidden');$('conversationList').innerHTML='<div class="conversation"><div class="face">🌐</div><div><b>បន្ទប់សាររួម</b><small>ចុចដើម្បីចូលរួមជជែក</small></div><button id="openGlobalChat">បើក</button></div>';$('openGlobalChat').onclick=()=>{$('realChat').classList.remove('hidden');$('conversationList').classList.add('hidden');loadMessages()}}
-$('backChats').onclick=()=>{$('realChat').classList.add('hidden');$('conversationList').classList.remove('hidden')};
-async function loadMessages(){let box=$('messages');if(!client||!user)return;box.innerHTML='<p class="hint">កំពុងទាញសារ...</p>';let {data,error}=await client.from('messages').select('id,user_id,body,created_at,profiles(display_name)').order('created_at').limit(80);if(error){box.textContent=error.message;return}box.innerHTML='';(data||[]).forEach(addMessage);if(channel)await client.removeChannel(channel);channel=client.channel('nan-party-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{let {data:r}=await client.from('messages').select('id,user_id,body,created_at,profiles(display_name)').eq('id',payload.new.id).single();if(r)addMessage(r)}).subscribe()}
-function addMessage(m){let d=document.createElement('div');d.className='bubble'+(m.user_id===user.id?' mine':'');d.textContent=(m.profiles?.display_name||'មិត្តភក្តិ')+': '+m.body;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
-$('messageForm').onsubmit=async e=>{e.preventDefault();if(!client||!user)return;let body=$('messageInput').value.trim();if(!body)return;let {error}=await client.from('messages').insert({user_id:user.id,body});if(error){$('chatMessage').textContent=error.message;return}$('messageInput').value=''};
+async function openDirectConversation(otherUserId,otherName='NAN Friend'){
+ if(!client||!user){page('auth');toast('សូម Login មុនប្រើ Chat');return;}
+ if(otherUserId===user.id){toast('មិនអាច Chat ជាមួយគណនីខ្លួនឯងបានទេ');return;}
+ $('messages').innerHTML='<p class="hint">កំពុងបើក Private Chat...</p>';
+ $('chatMessage').textContent='';
+ $('chatTitle').textContent=otherName;
+ $('conversationList').classList.add('hidden');
+ $('friendStrip').classList.add('hidden');
+ $('realChat').classList.remove('hidden');
+ $('realChat').style.display='block';
+ const chatPage=$('messagesPage');
+ document.body.classList.remove('partychat-mode');
+ document.body.classList.add('messages-mode');
+ document.querySelectorAll('.page').forEach(section=>section.classList.remove('active'));
+ chatPage.classList.add('active');
+ document.querySelectorAll('.nav').forEach(nav=>nav.classList.toggle('selected',nav.dataset.nav==='messagesPage'));
+ const {data:conversationId,error}=await client.rpc('get_or_create_direct_conversation',{other_user_id:otherUserId});
+ if(error||!conversationId){$('messages').innerHTML='';$('chatMessage').textContent=error?.message||'មិនអាចបង្កើត Private Chat បានទេ';return;}
+ activeConversationId=conversationId;
+ activeChatUserId=otherUserId;
+ activeChatName=otherName;
+ await loadMessages();
+}
+async function loadChats(){
+ const list=$('conversationList');
+ if(!client||!user){$('friendStrip').classList.add('hidden');list.innerHTML='<div class="chat-login-empty"><div class="chat-login-icon">💬</div><b>NAN PARTY Private Chat</b><small>សូម Login ដើម្បីប្រើ Chat</small></div>';return;}
+ $('friendStrip').classList.add('hidden');
+ list.innerHTML='<p class="hint">កំពុងទាញសន្ទនា...</p>';
+ const {data:conversations,error}=await client.from('direct_conversations').select('id,user_one,user_two,created_at').or('user_one.eq.'+user.id+',user_two.eq.'+user.id).order('created_at',{ascending:false});
+ if(error){list.innerHTML='<p class="hint">ទាញ Chat មិនបាន៖ '+escapePostHtml(error.message)+'</p>';return;}
+ if(!conversations?.length){list.innerHTML='<div class="chat-login-empty"><div class="chat-login-icon">💜</div><b>NAN PARTY Private Chat</b><small>ចូលទៅ Profile មិត្តភក្តិ ហើយចុច Message ដើម្បីចាប់ផ្ដើមសន្ទនា។</small></div>';return;}
+ const otherIds=conversations.map(c=>c.user_one===user.id?c.user_two:c.user_one);
+ const {data:people}=await client.from('profiles').select('id,display_name,avatar_url').in('id',otherIds);
+ const personMap=new Map((people||[]).map(p=>[p.id,p]));
+ const {data:latest}=await client.from('direct_messages').select('conversation_id,body,created_at').in('conversation_id',conversations.map(c=>c.id)).order('created_at',{ascending:false});
+ const latestMap=new Map();(latest||[]).forEach(m=>{if(!latestMap.has(m.conversation_id))latestMap.set(m.conversation_id,m)});
+ list.innerHTML=conversations.map(c=>{
+  const otherId=c.user_one===user.id?c.user_two:c.user_one;
+  const person=personMap.get(otherId)||{};
+  const name=person.display_name||'NAN Friend';
+  const avatar=person.avatar_url?'<img src="'+escapePostHtml(person.avatar_url)+'" alt="">':escapePostHtml(name.slice(0,1).toUpperCase());
+  const preview=latestMap.get(c.id)?.body||'ចាប់ផ្ដើមសន្ទនាថ្មី';
+  return '<button type="button" class="conversation" data-direct-chat="'+escapePostHtml(c.id)+'" data-other-user="'+escapePostHtml(otherId)+'" data-other-name="'+escapePostHtml(name)+'"><span class="face">'+avatar+'</span><span><b>'+escapePostHtml(name)+'</b><small>'+escapePostHtml(preview)+'</small></span></button>';
+ }).join('');
+ list.querySelectorAll('[data-direct-chat]').forEach(button=>button.addEventListener('click',()=>openDirectConversation(button.dataset.otherUser,button.dataset.otherName)));
+}
+$('backChats').onclick=async()=>{
+ if(channel){await client.removeChannel(channel);channel=null;}
+ activeConversationId=null;activeChatUserId=null;
+ $('realChat').classList.add('hidden');$('conversationList').classList.remove('hidden');
+ $('chatTitle').textContent='NAN PARTY Chat';
+ await loadChats();
+};
+async function loadMessages(){
+ const box=$('messages');if(!client||!user||!activeConversationId)return;
+ box.innerHTML='<p class="hint">កំពុងទាញសារ...</p>';
+ const {data,error}=await client.from('direct_messages').select('id,sender_id,body,created_at,profiles(display_name)').eq('conversation_id',activeConversationId).order('created_at',{ascending:true}).limit(100);
+ if(error){box.textContent=error.message;return;}
+ box.innerHTML='';(data||[]).forEach(addMessage);
+ if(channel)await client.removeChannel(channel);
+ const conversationId=activeConversationId;
+ channel=client.channel('nan-party-direct-'+conversationId).on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages',filter:'conversation_id=eq.'+conversationId},async payload=>{
+  if(activeConversationId!==conversationId)return;
+  const {data:message}=await client.from('direct_messages').select('id,sender_id,body,created_at,profiles(display_name)').eq('id',payload.new.id).single();
+  if(message)addMessage(message);
+ }).subscribe();
+}
+function addMessage(m){
+ const d=document.createElement('div');d.className='bubble'+(m.sender_id===user.id?' mine':'');
+ d.textContent=(m.profiles?.display_name||(m.sender_id===user.id?'អ្នក':'មិត្តភក្តិ'))+': '+m.body;
+ $('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight;
+}
+$('messageForm').onsubmit=async e=>{
+ e.preventDefault();if(!client||!user||!activeConversationId)return;
+ const body=$('messageInput').value.trim();if(!body)return;
+ const {error}=await client.from('direct_messages').insert({conversation_id:activeConversationId,sender_id:user.id,body});
+ if(error){$('chatMessage').textContent=error.message;return;}
+ $('messageInput').value='';
+};;
 
 function getSetting(name,fallback){try{const v=localStorage.getItem('nan_party_'+name);return v===null?fallback:JSON.parse(v)}catch(e){return fallback}}
 function saveSetting(name,value){try{localStorage.setItem('nan_party_'+name,JSON.stringify(value))}catch(e){}}
