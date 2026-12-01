@@ -3798,3 +3798,43 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     linear-gradient(145deg,#39213f 0%,#25203b 48%,#191629 100%)!important;
 }
 #voicePanel .voice-card.voice-room-nan-special:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(circle,rgba(255,224,231,.65) 1px,transparent 1.5px);background-size:34px 34px;mask-image:linear-gradient(180deg,#000,transparent 75%)}
+
+
+/* NANORA pearl-white accent blended into the existing colorful theme */
+:root{
+ --nanora-white:#fffafc;
+ --nanora-pearl:#f7f1fb;
+ --nanora-white-glass:rgba(255,250,253,.12);
+}
+body,.phone{color:var(--nanora-white)}
+.top,.bottom-nav{
+ border-color:rgba(255,255,255,.16)!important;
+}
+.page-title h1,.section-row h2,.brand,.voice-head h2{ text-shadow:0 1px 12px rgba(255,255,255,.12) }
+.mode-card,.room,.post,.stats,.profile-menu,.auth-card,.real-chat,
+.voice-room-card,.community-profile-voice-card{
+ border-color:rgba(255,250,255,.15)!important;
+}
+.tabs button.selected,.text-btn,.outline,.community-profile-voice-enter{
+ color:#fff!important;
+}
+.tabs button.selected{border-bottom-color:#fff!important}
+.primary,.join,.composer button{
+ background:linear-gradient(105deg,#fff7fb 0%,#f4ddec 32%,#eaa9cf 58%,#a58ae9 100%)!important;
+ color:#392746!important;
+ box-shadow:0 5px 18px rgba(255,244,252,.16);
+}
+.round,.top-actions button,.voice-mini-btn{
+ border:1px solid rgba(255,255,255,.24)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+}
+.profile-avatar{border-color:rgba(255,250,255,.92)!important}
+.face,.room-avatar-stack span{border-color:rgba(255,250,255,.9)!important}
+.voice-room-lit .voice-person-avatar{border-color:rgba(255,250,255,.9)!important}
+#voicePanel .voice-room-lit .voice-person.is-speaking .voice-person-avatar{
+ box-shadow:0 0 0 3px rgba(255,255,255,.3),0 0 20px rgba(255,238,249,.55)!important;
+}
+.community-profile-voice-heading>span,.community-profile-voice-icon{
+ background:linear-gradient(135deg,#fffafd,#f5d9eb 52%,#d6c5f6)!important;
+ color:#57416d!important;
+}
