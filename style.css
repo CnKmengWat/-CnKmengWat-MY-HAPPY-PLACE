@@ -3873,3 +3873,53 @@ html,body{
  background:linear-gradient(135deg,#ffe36e,#ff557e)!important;
  color:#34142e!important;border-color:#4d285e!important;
 }
+
+
+/* NANORA: restore dark multi-colour styling on the four main navigation pages */
+html,body{background:#0b0912!important;color:#f7f2fc!important}
+.phone{background:radial-gradient(ellipse at 8% 12%,rgba(173,91,181,.17),transparent 34%),radial-gradient(ellipse at 92% 40%,rgba(77,111,191,.15),transparent 36%),linear-gradient(155deg,#191227 0%,#10101b 55%,#0b0a12 100%)!important;color:#f7f2fc!important}
+#home.page,#partychat.page,#discover.page,#messagesPage.page,
+#home.page.active,#partychat.page.active,#discover.page.active,#messagesPage.page.active{
+ background:transparent!important;color:#f7f2fc!important;
+}
+#home .page-title h1,#partychat .page-title h1,#discover .page-title h1,#messagesPage .page-title h1,
+#home .section-row h2,#partychat .section-row h2,#discover .section-row h2,#messagesPage .section-row h2,
+#home h1,#home h2,#home h3,#partychat h1,#partychat h2,#partychat h3,
+#discover h1,#discover h2,#discover h3,#messagesPage h1,#messagesPage h2,#messagesPage h3{
+ color:#f7f2fc!important;
+}
+#home .mode-card,#home .room,#home .post,#home .stats,#home .world-card,
+#partychat .room,#partychat .room-item,#partychat .party-room-card,#partychat .discover-card,
+#discover .room,#discover .post,#discover .feed-card,#discover .discover-card,
+#messagesPage .chat-conversation-row,#messagesPage .conversation,#messagesPage .chat-login-empty{
+ background:linear-gradient(145deg,rgba(57,43,75,.96),rgba(31,28,47,.98))!important;
+ color:#f7f2fc!important;border:1px solid rgba(205,174,231,.18)!important;
+ box-shadow:0 7px 22px rgba(0,0,0,.2)!important;
+}
+#home .mode-card b,#home .room-info b,#home .post-head b,
+#partychat .room-info b,#partychat .room-item b,#partychat .party-room-card b,
+#discover .room-info b,#discover .post-head b,#discover .feed-card b,
+#messagesPage .chat-conversation-open,#messagesPage .conversation b{
+ color:#f7f2fc!important;
+}
+#home .mode-card small,#home .room-info small,#home .post-head small,
+#partychat small,#discover small,#messagesPage .chat-conversation-open small,
+#messagesPage .conversation small{color:#c8bad8!important}
+#home .world-card,#home .room-banner,#partychat .world-card,#partychat .room-banner,
+#discover .world-card,#discover .room-banner{
+ background:linear-gradient(110deg,#49305d,#30304f,#3d304b)!important;
+ color:#fff!important;border:1px solid rgba(218,184,239,.2)!important;
+}
+#messagesPage .chat-conversation-open{color:#f7f2fc!important}
+#messagesPage .chat-login-empty{color:#eee5f8!important}
+#home .tabs,#partychat .tabs,#discover .tabs{border-bottom-color:rgba(255,255,255,.13)!important}
+#home .tabs button,#partychat .tabs button,#discover .tabs button{color:#b9acc8!important}
+#home .tabs button.selected,#partychat .tabs button.selected,#discover .tabs button.selected{
+ color:#ff9ac5!important;border-bottom-color:#f36ba9!important;
+}
+.bottom-nav{
+ background:rgba(22,18,34,.97)!important;border-top:1px solid rgba(255,255,255,.13)!important;
+ box-shadow:0 -6px 22px rgba(0,0,0,.28)!important;
+}
+.bottom-nav .nav{color:#b9acc8!important}
+.bottom-nav .nav.selected{color:#ff83b8!important}
