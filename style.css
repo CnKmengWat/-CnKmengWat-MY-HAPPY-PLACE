@@ -3540,3 +3540,32 @@ body.partychat-mode .nan-main-header .partychat-header-title{
 .community-public-profile .community-profile-cover{display:block!important;width:calc(100% + 32px)!important;height:205px!important;min-height:205px!important;margin:0 -16px!important;border-radius:0 0 24px 24px!important;position:relative!important;background-color:#30213e!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:inset 0 -35px 55px #17132155!important;}
 .community-public-profile .community-profile-cover.has-cover{background-color:#30213e!important;}
 @media(max-width:380px){.community-public-profile .community-profile-cover{height:195px!important;min-height:195px!important}}
+
+
+/* NANORA compact room welcome and party rules */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-rules{
+  width:min(76%,420px)!important;
+  max-width:76%!important;
+  padding:8px 10px!important;
+  gap:5px!important;
+  border-radius:11px!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-title{
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-body{
+  gap:4px!important;
+  margin-top:2px!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-item{
+  font-size:11px!important;
+  line-height:1.4!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-rules-edit{
+  width:24px!important;height:24px!important;font-size:20px!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.voice-chat-welcome{
+  max-width:76%!important;
+  padding:6px 9px!important;
+}
