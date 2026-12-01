@@ -2851,3 +2851,22 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   background:#a52f45!important;
   color:#fff!important;
 }
+
+/* FINAL FIX: keep avatar mic badge above sticker/profile layers */
+#voicePanel #voicePeople .voice-person-avatar{
+  overflow:visible!important;
+  position:relative!important;
+}
+#voicePanel #voicePeople .voice-person-avatar>.voice-mic-status{
+  position:absolute!important;
+  right:-4px!important;
+  bottom:-4px!important;
+  z-index:9999!important;
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+#voicePanel #voicePeople .voice-person-avatar>.voice-sticker-burst.voice-sticker-full-profile{
+  z-index:20!important;
+}
