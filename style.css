@@ -3543,3 +3543,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  color:#b4234b;font-weight:800
 }
 .community-profile-sheet .community-profile-moderation button:disabled{opacity:.55}
+
+/* NANORA Room Management controls */
+.community-profile-sheet .community-profile-moderation{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 8px 14px}
+.community-profile-sheet .community-profile-role-label{grid-column:1/-1;font-size:12px;font-weight:800;color:#76628f;padding:2px 3px}
+.community-profile-sheet .community-profile-moderation button{min-height:40px;padding:8px 10px;border:1px solid rgba(140,110,180,.18);border-radius:12px;background:linear-gradient(120deg,#f4edff,#fff);color:#5d3e83;font-weight:800;font-size:12px}
+.community-profile-sheet .community-profile-moderation button[data-room-action="kick"],.community-profile-sheet .community-profile-moderation button[data-room-action="ban"]{background:linear-gradient(120deg,#fff0f3,#ffe0e8);color:#b4234b}
+.community-profile-sheet .community-profile-moderation button:disabled{opacity:.5}
