@@ -113,7 +113,32 @@ async function openCommunityProfile(profileUserId){
  overlay.querySelector('#communityProfileBack').onclick=()=>overlay.remove();
  overlay.querySelector('#communityProfileCopy').onclick=async()=>{try{await navigator.clipboard.writeText(profileId);toast('បាន Copy Profile ID');}catch(e){const field=document.createElement('textarea');field.value=profileId;document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();toast('បាន Copy Profile ID');}};
  overlay.querySelector('#communityProfileMore').onclick=()=>toast('NAN PARTY 💜');
- overlay.querySelector('#communityProfileMessage').onclick=()=>{if(!user){overlay.remove();page('auth');toast('សូម Login មុនប្រើ Chat');return;}overlay.remove();document.body.classList.remove('partychat-mode');document.body.classList.add('messages-mode');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='messagesPage'));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('selected',n.dataset.nav==='messagesPage'));$('friendStrip').classList.add('hidden');$('conversationList').classList.add('hidden');$('realChat').classList.remove('hidden');$('chatTitle').textContent='NAN PARTY Chat';loadMessages();};
+ overlay.querySelector('#communityProfileMessage').addEventListener('click',event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  if(!user){overlay.remove();page('auth');toast('សូម Login មុនប្រើ Chat');return;}
+  overlay.remove();
+  const chatPage=$('messagesPage');
+  const chatPanel=$('realChat');
+  const chatList=$('conversationList');
+  if(!chatPage||!chatPanel||!chatList){toast('រកមិនឃើញផ្ទាំង Chat សូម Refresh App');return;}
+  document.body.classList.remove('partychat-mode');
+  document.body.classList.add('messages-mode');
+  document.querySelectorAll('.page').forEach(section=>section.classList.remove('active'));
+  chatPage.classList.add('active');
+  document.querySelectorAll('.nav').forEach(nav=>nav.classList.toggle('selected',nav.dataset.nav==='messagesPage'));
+  $('friendStrip')?.classList.add('hidden');
+  chatList.classList.add('hidden');
+  chatPanel.classList.remove('hidden');
+  chatPanel.style.display='block';
+  $('chatTitle').textContent='NAN PARTY Chat';
+  $('messages').innerHTML='<p class="hint">កំពុងបើក Chat...</p>';
+  $('chatMessage').textContent='';
+  loadMessages().catch(error=>{
+    console.error('Open profile chat failed:',error);
+    $('chatMessage').textContent=error?.message||'មិនអាចបើក Chat បានទេ';
+  });
+});
  overlay.querySelectorAll('[data-community-tab]').forEach(tab=>tab.onclick=()=>{
   overlay.querySelectorAll('[data-community-tab]').forEach(x=>x.classList.toggle('selected',x===tab));
   const key=tab.dataset.communityTab;
