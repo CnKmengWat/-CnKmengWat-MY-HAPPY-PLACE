@@ -2773,3 +2773,31 @@ body.partychat-mode .nan-main-header .partychat-header-title{
   line-height:1.55!important;
   overflow-wrap:anywhere!important;
 }
+
+/* NAN PARTY Admin Dashboard */
+.profile-admin-entry{padding:0 18px 12px}
+.profile-admin-entry button{width:100%;min-height:44px;border:1px solid #c99cff55;border-radius:14px;background:linear-gradient(100deg,#382453,#251a38);color:#f1ddff;font:inherit;font-weight:800}
+.admin-dashboard{min-height:100dvh;padding:0 16px 40px;background:#171321;color:#f8f2ff;overflow-y:auto}
+.admin-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 0;background:#171321ee;backdrop-filter:blur(12px)}
+.admin-top>button{border:0;background:transparent;color:white;font-size:32px}
+.admin-top>div{flex:1}.admin-top small{color:#b99bd9;font-size:10px;letter-spacing:1.5px}.admin-top h1{font-size:19px;margin:2px 0}
+.admin-top>span{padding:6px 9px;border-radius:20px;background:#7549a533;color:#d9baff;font-size:10px;font-weight:800}
+.admin-summary{padding:17px;border:1px solid #b68be52b;border-radius:17px;background:linear-gradient(130deg,#38234e,#211a32)}
+.admin-summary b{font-size:17px}.admin-summary p,.admin-room-tools p{margin:5px 0 0;color:#c9bbd8;font-size:12px}
+.admin-user-tools{margin:17px 0}
+#adminSearchForm{display:flex;gap:8px}#adminSearchForm input,.admin-room-tools input{min-width:0;flex:1;box-sizing:border-box;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0c;color:#fff;font:inherit}
+#adminSearchForm button,.admin-user-actions button,.admin-room-tools button{border:0;border-radius:12px;padding:10px 13px;background:#8054bd;color:white;font:inherit;font-weight:700}
+.admin-users-list{display:grid;gap:10px}
+.admin-user-card{padding:13px;border:1px solid #ffffff17;border-radius:15px;background:#ffffff08}
+.admin-user-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.admin-user-card b{font-size:14px}.admin-user-card small{display:block;color:#bfb2ce;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+.admin-user-role{color:#d9b6ff!important;font-weight:800}
+.admin-user-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.admin-user-actions button{font-size:11px;padding:8px 10px}
+.admin-user-actions button.danger{background:#a83f55}.admin-user-actions button.neutral{background:#554b63}
+.admin-room-tools{margin-top:22px;padding:15px;border:1px solid #ffffff19;border-radius:16px;background:#ffffff08}
+.admin-room-tools h2{font-size:16px;margin:0 0 5px}
+.admin-room-tools input{width:100%;margin-top:9px}
+.admin-room-tools>div{display:flex;gap:8px;margin-top:10px}.admin-room-tools button{flex:1}
+.admin-room-tools button[data-room-action="kick"]{background:#a83f55}
+.admin-dashboard .hint{color:#d2c2e3;font-size:12px}
