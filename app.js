@@ -359,6 +359,16 @@ function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 async function joinVoiceRoom(roomId,title,roomCode){
  currentVoiceRoomId=String(roomId);currentVoiceRoomLevel=1;
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
+ const {data:roomInfo,error:roomInfoError}=await client.from('rooms').select('host_id').eq('id',roomId).maybeSingle();
+ if(roomInfoError||!roomInfo){toast('រកព័ត៌មានម្ចាស់ Room មិនឃើញទេ');return}
+ const hostId=roomInfo.host_id;
+ if(user.id!==hostId){
+  const {data:hostMember,error:hostMemberError}=await client.from('room_members').select('user_id').eq('room_id',roomId).eq('user_id',hostId).maybeSingle();
+  if(hostMemberError){toast('ពិនិត្យស្ថានភាពម្ចាស់ Room មិនបាន');return}
+  if(!hostMember){toast('ម្ចាស់ Room មិននៅក្នុងបន្ទប់ទេ។ សូមរង់ចាំម្ចាស់ចូលសិន។');return}
+ }
+ const {error:memberError}=await client.from('room_members').upsert({room_id:roomId,user_id:user.id},{onConflict:'room_id,user_id'});
+ if(memberError){toast('ចូលសមាជិក Room មិនបាន៖ '+memberError.message);return}
  ensureVoicePanel();$('voicePanel').classList.remove('hidden');$('voicePanel').style.display='grid';$('voiceRoomTitle').textContent=title||'NAN PARTY Voice';if($('voiceRoomCode'))$('voiceRoomCode').textContent=String(roomCode||roomId);$('voiceStatus').textContent='';$('voicePeople').innerHTML='';$('voiceAudio').innerHTML='';try{
   const {data,sdk}=await requestVoiceToken(roomId);
   const {Room,RoomEvent}=sdk;liveRoom=new Room({adaptiveStream:true,dynacast:true});
@@ -366,12 +376,13 @@ async function joinVoiceRoom(roomId,title,roomCode){
   liveRoom.on(RoomEvent.DataReceived,async(payload,participant)=>{try{const item=JSON.parse(new TextDecoder().decode(payload));if(item.type==='sticker'){showVoiceSticker(participant?.identity||item.user_id,item.emoji);return}if(item.type==='chat'){const senderId=participant?.identity;let profile=senderId?voiceProfileCache[senderId]:null;if(senderId&&!profile&&client){const {data}=await client.from('profiles').select('id,display_name,avatar_url').eq('id',senderId).maybeSingle();if(data){voiceProfileCache[senderId]=data;profile=data}}if(profile){item.name=profile.display_name||item.name;item.avatarUrl=profile.avatar_url||item.avatarUrl;item.avatar=(profile.display_name||item.name||'N').slice(0,1).toUpperCase()}voiceChatHistory.push(item);renderVoiceChat();if(senderId!==liveRoom?.localParticipant?.identity)showBrowserNotification('សារ Party ថ្មី · NAN PARTY',(item.name||'មិត្តភក្តិ')+': '+String(item.text||'').slice(0,120),'nan-party-voice-'+(item.created_at||Date.now()))}}catch(e){console.warn('Invalid party message',e)}});
   liveRoom.on(RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(el=>el.remove());updateVoicePeople()});
   liveRoom.on(RoomEvent.ParticipantConnected,updateVoicePeople);liveRoom.on(RoomEvent.ParticipantDisconnected,updateVoicePeople);liveRoom.on(RoomEvent.ActiveSpeakersChanged,updateVoicePeople);
-  liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';});
+  liveRoom.on(RoomEvent.Disconnected,()=>{$('voiceStatus').textContent='បានផ្តាច់ការតភ្ជាប់';if(client&&user&&currentVoiceRoomId)client.from('room_members').delete().eq('room_id',currentVoiceRoomId).eq('user_id',user.id).then(({error})=>{if(error)console.warn('Disconnected membership cleanup failed:',error)});});
   $('voiceStatus').textContent='';
   await liveRoom.connect(data.url,data.token);
   voiceSoundMuted=!!getSetting('muteSound',false);await liveRoom.localParticipant.setMicrophoneEnabled(!!getSetting('autoMic',true));
   $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceChatHistory=[];voiceGameScore=0;$('voiceStatus').textContent='';await updateVoicePeople();
  }catch(e){
+  await client.from('room_members').delete().eq('room_id',roomId).eq('user_id',user.id);
   let message=e?.message||String(e);
   if(e?.context&&typeof e.context.clone==='function'){
    try{
@@ -384,7 +395,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
   console.error('NAN PARTY voice error',e);
  }
 }
-async function leaveVoiceRoom(){if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
+async function leaveVoiceRoom(){const leavingRoomId=currentVoiceRoomId;if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}if(client&&user&&leavingRoomId){const {error}=await client.from('room_members').delete().eq('room_id',leavingRoomId).eq('user_id',user.id);if(error)console.warn('Room member leave cleanup failed:',error)}currentVoiceRoomId=null;$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';}
 function bindRoomJoins(){
  document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើតបន្ទប់សាធារណៈ ឬ Refresh បញ្ជីបន្ទប់សិន'));
  document.querySelectorAll('[data-room-id]').forEach(b=>{
