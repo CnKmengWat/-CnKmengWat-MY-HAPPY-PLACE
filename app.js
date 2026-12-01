@@ -95,7 +95,7 @@ async function openCommunityProfile(profileUserId){
  const {data:p,error}=await client.from('profiles').select('*').eq('id',profileUserId).maybeSingle();
  if(error||!p){toast('មិនអាចបើក Profile បានទេ');return;}
  let overlay=document.getElementById('communityProfileOverlay');
- if(!overlay){overlay=document.createElement('div');overlay.id='communityProfileOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:var(--bg,#f7f4fb);color:var(--text,#222);overflow-y:auto';document.body.appendChild(overlay);}
+ if(!overlay){overlay=document.createElement('div');overlay.id='communityProfileOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:100100;background:var(--bg,#f7f4fb);color:var(--text,#222);overflow-y:auto';document.body.appendChild(overlay);}else{overlay.style.zIndex='100100';overlay.hidden=false;}
  const name=escapePostHtml(p.display_name||'NAN Friend');
  const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="Profile">':escapePostHtml((p.display_name||'N').slice(0,1).toUpperCase());
  const cover=p.cover_url||'';
@@ -222,6 +222,8 @@ function ensureVoicePanel(){
  const card=panel.querySelector('.voice-card');if(card)card.style.cssText='width:100%;max-width:none;height:100%;max-height:none;min-height:100%;overflow:auto;box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#45266f 0%,transparent 55%),linear-gradient(160deg,#21143e,#130d29 58%,#100b20);color:#fff;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start;';
  document.body.appendChild(panel);
  panel.addEventListener('click',async event=>{
+  const profileSeat=event.target.closest('#voicePeople .voice-person.occupied[data-voice-user]');
+  if(profileSeat){const profileUserId=profileSeat.dataset.voiceUser;if(profileUserId){event.preventDefault();event.stopPropagation();await openCommunityProfile(profileUserId);}return;}
   const button=event.target.closest('[data-copy-voice-id]');
   if(!button)return;
   const value=button.dataset.copyVoiceId==='room'?currentVoiceDisplayId:user?.user_metadata?.profile_id;
