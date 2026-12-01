@@ -19,7 +19,7 @@ function updateNotificationButton(){
  button.disabled=false;
  button.textContent=Notification.permission==='granted'?'បានបើក':Notification.permission==='denied'?'បើកក្នុង Browser':'បើក';
 }
-function startNotificationListener();startBanListener(){
+function startNotificationListener(){
  if(!client||!user)return;
  if(notificationChannel)client.removeChannel(notificationChannel);
  const notify=async(title,actorId,body,tag)=>{
