@@ -590,9 +590,7 @@ async function updateVoicePeople(){
  for(const id of voiceSeatAssignments.keys())if(!activeIds.has(String(id)))voiceSeatAssignments.delete(id);
  const occupiedSeats=new Set([...voiceSeatAssignments.values()].filter(index=>Number.isInteger(index)&&index>=0&&index<seatLimit));
  if(String(user?.id)===String(currentVoiceHostId)){
-  const ordered=[...activePeople].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
-  // Owner and Admin are not assigned reserved seats; everyone uses the same open seats.
-  ordered.forEach(person=>{if(!voiceSeatAssignments.has(person.id)){let index=0;while(occupiedSeats.has(index))index++;if(index<seatLimit){voiceSeatAssignments.set(person.id,index);occupiedSeats.add(index);}}});
+  // New arrivals wait below the seats until they press Join.
  }
  const localPerson=people.find(p=>p.local);
  if(localPerson&&voiceSeatAssignments.has(localPerson.id))myVoiceSeatIndex=voiceSeatAssignments.get(localPerson.id);
@@ -616,7 +614,9 @@ async function updateVoicePeople(){
   return '<div class="voice-person occupied '+roleClass+(speaking?' speaking':'')+'" data-voice-user="'+escapeVoiceText(p.id)+'"><div class="voice-person-avatar"'+glowStyle+'>'+avatar+micBadge+'</div><b>'+escapeVoiceText(name)+'</b><small class="voice-role-badge '+roleClass+'">'+roleLabel+'</small></div>';
  });
  if($('voiceSeatLevel'))$('voiceSeatLevel').textContent='ROOM LEVEL '+currentVoiceRoomLevel+' · '+seatLimit+' កៅអី';
- $('voicePeople').innerHTML=seatsHtml.join('');
+ const waitingPeople=activePeople.filter(person=>!voiceSeatAssignments.has(String(person.id)));
+ const waitingHtml=waitingPeople.length?'<div class="voice-waiting-list"><div class="voice-waiting-title">សមាជិកកំពុងរង់ចាំអង្គុយ</div><div class="voice-waiting-members">'+waitingPeople.map(person=>{const profile=voiceProfileCache[person.id]||{};const name=profile.display_name||(person.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());return '<div class="voice-waiting-member"><span class="voice-waiting-avatar">'+avatar+'</span><span class="voice-waiting-name">'+escapeVoiceText(name)+'</span>'+(person.local?'<button type="button" class="voice-waiting-join" data-waiting-join="1">Join</button>':'<small>រង់ចាំ</small>')+'</div>';}).join('')+'</div></div>':'';
+ $('voicePeople').innerHTML=seatsHtml.join('')+waitingHtml;
  $('voicePeople').querySelectorAll('.voice-person.occupied[data-voice-user]').forEach(seat=>{
   seat.style.cursor='pointer';
   seat.setAttribute('role','button');
@@ -631,12 +631,22 @@ async function updateVoicePeople(){
    if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();const profileUserId=seat.dataset.voiceUser;if(profileUserId)await openCommunityProfile(profileUserId);}
   });
  });
- $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',async()=>{
-  const next=Number(seat.dataset.emptySeat);
+ const requestSeat=async next=>{
   if(!Number.isInteger(next)||next<0||next>=seatLimit)return;
-  myVoiceSeatIndex=next;
-  await broadcastVoiceSeat();
- }));
+  if(String(user?.id)===String(currentVoiceHostId)){
+   const occupiedBy=[...voiceSeatAssignments.entries()].find(([id,index])=>id!==String(user.id)&&index===next);
+   if(occupiedBy){toast('កៅអីនេះមានអ្នកអង្គុយហើយ');return;}
+   voiceSeatAssignments.set(String(user.id),next);myVoiceSeatIndex=next;
+   await broadcastVoiceSeatSnapshot();updateVoicePeople();return;
+  }
+  myVoiceSeatIndex=next;await broadcastVoiceSeat();
+ };
+ $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',async()=>requestSeat(Number(seat.dataset.emptySeat))));
+ $('voicePeople').querySelector('[data-waiting-join]')?.addEventListener('click',async()=>{
+  const firstEmpty=seatPeople.findIndex(person=>!person);
+  if(firstEmpty<0){toast('កៅអីពេញហើយ');return;}
+  await requestSeat(firstEmpty);
+ });
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title,roomCode){
