@@ -4322,3 +4322,24 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .nan-room-pin-cancel{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#eee}
 .nan-room-pin-confirm{border:1px solid rgba(215,185,255,.55);background:linear-gradient(135deg,#a66aff,#7541c7);color:#fff;box-shadow:0 7px 20px rgba(130,76,211,.28)}
 @keyframes nanPinFade{from{opacity:0}to{opacity:1}}
+
+
+/* Make the four-digit room PIN entry field visibly framed. */
+.nan-room-pin-input-wrap{
+  border:2px solid rgba(196,155,255,.9)!important;
+  border-radius:17px!important;
+  background:rgba(8,5,22,.72)!important;
+  box-shadow:0 0 0 4px rgba(174,121,255,.13),inset 0 2px 10px rgba(0,0,0,.3),0 0 22px rgba(166,106,255,.16)!important;
+}
+.nan-room-pin-input-wrap input{
+  box-sizing:border-box!important;
+  height:42px!important;
+  border:1.5px solid rgba(224,205,255,.55)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.055)!important;
+  padding:0 8px 0 18px!important;
+}
+.nan-room-pin-input-wrap input:focus{
+  border-color:#d8b8ff!important;
+  box-shadow:0 0 0 2px rgba(190,150,255,.2)!important;
+}
