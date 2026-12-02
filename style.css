@@ -4366,3 +4366,11 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .voice-waiting-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#59418c;color:white;font-size:15px;font-weight:700;border:1px solid rgba(190,160,255,.5)}
 .voice-waiting-avatar img{width:100%;height:100%;object-fit:cover}
 .voice-waiting-name{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#fff;font-size:10px;font-weight:600}
+
+
+/* NANORA: remove the white panel behind the room seats */
+#voicePanel .voice-room-lit .voice-people{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
