@@ -4184,3 +4184,105 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .online-friend-room{font-size:11px;color:#20b86b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .online-friend-join{flex:0 0 auto;border:0;border-radius:18px;padding:8px 12px;background:linear-gradient(135deg,#8b5cf6,#c084fc);color:#fff;font-size:11px;font-weight:700;cursor:pointer}
 .online-friend-join:disabled{opacity:.55;cursor:wait}
+
+
+/* Public profiles use the same visual hierarchy as the signed-in account profile,
+   while remaining a bottom sheet from Party, Chat, Discover and Voice Room. */
+.community-profile-sheet .community-profile-cover{
+  height:205px!important;
+  margin:0 -16px!important;
+  border-radius:0 0 26px 26px!important;
+  background-size:cover!important;
+  background-position:center!important;
+}
+.community-profile-sheet .community-profile-account-heading{
+  display:block;
+  position:relative;
+  padding:0 8px;
+  margin-top:-52px;
+  z-index:2;
+}
+.community-profile-sheet .community-profile-account-heading .profile-avatar{
+  width:96px;height:96px;flex-basis:96px;
+  margin:0 0 15px 2px;
+  border:4px solid #21182f;
+  outline:2px solid #e77bc5;
+}
+.community-profile-sheet .community-profile-account-heading .lit-profile-identity{
+  padding:0!important;
+}
+.community-profile-sheet .community-profile-account-heading .lit-profile-identity h1{
+  font-size:25px;
+  line-height:1.2;
+  margin:0;
+}
+.community-profile-sheet .community-profile-account-heading .profile-id-row{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+  padding:8px 12px;
+  border:1px solid #d99be544;
+  border-radius:14px;
+  background:#8e65b522;
+}
+.community-profile-sheet .community-profile-account-heading .profile-id-row small{
+  margin:0;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.5px;
+}
+.community-profile-sheet .community-profile-account-heading .profile-id-row button{
+  font-size:16px;
+}
+.community-profile-sheet .community-profile-account-heading .lit-profile-identity p{
+  margin:12px 0;
+  color:#f0d9ef!important;
+  font-size:14px;
+}
+.community-profile-sheet .profile-member-badge{
+  display:inline-flex;
+  margin:0 0 8px;
+  padding:7px 12px;
+  border:1px solid #d99be566;
+  border-radius:18px;
+  background:linear-gradient(100deg,#754b9b66,#d65d9b33);
+  color:#f3d9ff;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.7px;
+}
+.community-profile-sheet .community-profile-actions{
+  padding:12px 8px 8px!important;
+}
+.community-profile-sheet .community-profile-actions button{
+  min-height:48px;
+}
+.community-profile-sheet .lit-profile-stats{
+  margin:14px 0 18px!important;
+  padding:16px 5px!important;
+  background:linear-gradient(90deg,#ffffff08,#c17ad012,#ffffff08)!important;
+  border:1px solid #d99be533!important;
+  border-radius:18px!important;
+}
+.community-profile-sheet .community-profile-tabs{
+  display:flex;
+  gap:18px;
+  overflow-x:auto;
+  margin:14px 0;
+  border-bottom:1px solid #ffffff18;
+}
+.community-profile-sheet .community-profile-tabs button{
+  flex:0 0 auto;
+  padding:11px 3px;
+  border:0;
+  border-bottom:2px solid transparent;
+  background:none;
+  color:#bdb1cb;
+  font:inherit;
+  font-size:12px;
+}
+.community-profile-sheet .community-profile-tabs button.selected{
+  color:#e8caff;
+  border-bottom-color:#d47cdb;
+}
