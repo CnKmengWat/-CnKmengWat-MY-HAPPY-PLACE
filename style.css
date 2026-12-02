@@ -4408,3 +4408,21 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 }
 #voicePanel :where(input,textarea,select){color:#fff!important}
 #voicePanel :where(input,textarea,select)::placeholder{color:#c9bdd5!important}
+
+
+/* FINAL OVERRIDE: remove the white seat panel (later theme rules had higher specificity) */
+#voicePanel .voice-card.voice-room-lit .voice-people,
+#voicePanel .voice-room-lit .voice-people{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#voicePanel .voice-card.voice-room-lit .voice-person,
+#voicePanel .voice-card.voice-room-lit .voice-chat-messages,
+#voicePanel .voice-card.voice-room-lit .voice-chat-line{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
