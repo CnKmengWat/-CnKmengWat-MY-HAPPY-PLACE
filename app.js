@@ -248,13 +248,28 @@ async function requestVoiceToken(roomId){
  const key=String(roomId),cached=voiceTokenCache.get(key);
  if(cached&&cached.expires>Date.now())return cached.promise;
  const promise=(async()=>{
-  const [{data:sessionData},sdk]=await Promise.all([
-   client.auth.getSession(),
-   liveKitModule?Promise.resolve(liveKitModule):import('https://cdn.jsdelivr.net/npm/livekit-client@2/+esm').then(mod=>(liveKitModule=mod))
-  ]);
-  const accessToken=sessionData.session?.access_token;
-  if(!accessToken)throw new Error('សូម Login ម្តងទៀត');
-  const result=await client.functions.invoke('livekit-token',{body:{roomName:key},headers:{Authorization:`Bearer ${accessToken}`}});
+  const sdkPromise=liveKitModule?Promise.resolve(liveKitModule):import('https://cdn.jsdelivr.net/npm/livekit-client@2/+esm').then(mod=>(liveKitModule=mod));
+  async function getFreshAccessToken(forceRefresh=false){
+   let sessionResult=await client.auth.getSession();
+   if(sessionResult.error)throw sessionResult.error;
+   let session=sessionResult.data.session;
+   if(forceRefresh||!session?.access_token||(session.expires_at&&session.expires_at*1000<Date.now()+60000)){
+    const refreshed=await client.auth.refreshSession();
+    if(refreshed.error)throw refreshed.error;
+    session=refreshed.data.session;
+   }
+   if(!session?.access_token)throw new Error('សូមចូលគណនី NANORA ម្តងទៀត');
+   return session.access_token;
+  }
+  const sdk=await sdkPromise;
+  let accessToken=await getFreshAccessToken();
+  let result=await client.functions.invoke('livekit-token',{body:{roomName:key},headers:{Authorization:`Bearer ${accessToken}`}});
+  const status=result.error?.context?.status;
+  const message=String(result.error?.message||'');
+  if(result.error&&(status===401||/unauthorized|jwt|token expired/i.test(message))){
+   accessToken=await getFreshAccessToken(true);
+   result=await client.functions.invoke('livekit-token',{body:{roomName:key},headers:{Authorization:`Bearer ${accessToken}`}});
+  }
   if(result.error)throw result.error;
   if(!result.data?.token||!result.data?.url)throw new Error(result.data?.error||'Token ឬ LiveKit URL មិនមាន');
   return {data:result.data,sdk};
