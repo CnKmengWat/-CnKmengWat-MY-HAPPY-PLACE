@@ -132,12 +132,16 @@ async function openCommunityProfile(profileUserId){
  const moderationBox=overlay.querySelector('#communityProfileModeration');
  if(moderationBox)moderationBox.querySelectorAll('[data-room-action]').forEach(button=>button.onclick=async()=>{
   const action=button.dataset.roomAction;const labels={kick:'Kick សមាជិកនេះចេញពី Room?',ban:'Ban សមាជិកនេះពី Room?',promote_admin:'តែងតាំងសមាជិកនេះជា Admin?',remove_admin:'ដកសិទ្ធិ Admin របស់សមាជិកនេះ?',unban:'Unban សមាជិកនេះ?'};
+  if(!client||!user||!currentVoiceRoomId){toast('សូមចូលក្នុង Voice Room មុនគ្រប់គ្រងសមាជិក');return;}
   if(labels[action]&&!confirm(labels[action]))return;
   button.disabled=true;
-  const {error}=await client.rpc('nan_room_moderate_member',{target_room_id:currentVoiceRoomId,target_user_id:profileUserId,moderation_action:action});
-  if(error){button.disabled=false;toast('ធ្វើសកម្មភាពមិនបាន៖ '+error.message);return;}
-  toast(({kick:'បាន Kick សមាជិកចេញពី Room',mute:'បាន Mute Mic',unmute:'បាន Unmute Mic',ban:'បាន Ban សមាជិក',unban:'បាន Unban សមាជិក',promote_admin:'បានតែងតាំងជា Admin',remove_admin:'បានដកសិទ្ធិ Admin'})[action]||'បានធ្វើបច្ចុប្បន្នភាព');
-  if(['kick','ban','promote_admin','remove_admin','unban'].includes(action)){if(action==='promote_admin'||action==='remove_admin')voiceBroadcast({type:'roles_refresh'});overlay.remove();voiceRoleCache={};await updateVoicePeople();}else button.disabled=false;
+  try{
+   const {data,error}=await client.rpc('nan_room_moderate_member',{target_room_id:currentVoiceRoomId,target_user_id:profileUserId,moderation_action:action});
+   if(error)throw error;
+   if(data===false)throw new Error('សកម្មភាពមិនត្រូវបានអនុវត្ត');
+   toast(({kick:'បាន Kick សមាជិកចេញពី Room',mute:'បាន Mute Mic',unmute:'បាន Unmute Mic',ban:'បាន Ban សមាជិក',unban:'បាន Unban សមាជិក',promote_admin:'បានតែងតាំងជា Admin',remove_admin:'បានដកសិទ្ធិ Admin'})[action]||'បានធ្វើបច្ចុប្បន្នភាព');
+   if(['kick','ban','promote_admin','remove_admin','unban'].includes(action)){if(action==='promote_admin'||action==='remove_admin')voiceBroadcast({type:'roles_refresh'});overlay.remove();voiceRoleCache={};await updateVoicePeople();}else button.disabled=false;
+  }catch(error){button.disabled=false;toast('ធ្វើសកម្មភាពមិនបាន៖ '+(error?.message||String(error)));}
  });
  overlay.querySelector('#communityProfileMessage').addEventListener('click',async event=>{
   event.preventDefault();
@@ -620,8 +624,8 @@ async function joinVoiceRoom(roomId,title,roomCode){
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'room_moderation',filter:'room_id=eq.'+roomId},async payload=>{
     const action=payload.new;if(!action||action.user_id!==user?.id)return;
     if(action.action==='kick'||action.action==='ban'){toast(action.action==='ban'?'អ្នកត្រូវបាន Ban ពី Party Room':'អ្នកត្រូវបាន Kick ចេញពី Party Room');await leaveVoiceRoom();return}
-    if(action.action==='mute'){try{await liveRoom?.localParticipant.setMicrophoneEnabled(false);$('voiceMute').textContent='🔇';$('voiceStatus').textContent='Admin បាន Mute Mic របស់អ្នក'}catch(e){console.warn('Admin mute failed',e)}}
-    if(action.action==='unmute'){$('voiceStatus').textContent='Admin បាន Unmute អ្នក។ អ្នកអាចបើក Mic វិញបាន';}
+    if(action.action==='mute'){try{await liveRoom?.localParticipant.setMicrophoneEnabled(false);if($('voiceMute')){$('voiceMute').textContent='🔇';$('voiceMute').title='Admin បានបិទ Mic';}$('voiceStatus').textContent='Admin បាន Mute Mic របស់អ្នក';}catch(e){console.warn('Admin mute failed',e);$('voiceStatus').textContent='មិនអាចបិទ Mic បាន៖ '+e.message}}
+    if(action.action==='unmute'){try{await liveRoom?.localParticipant.setMicrophoneEnabled(true);if($('voiceMute')){$('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';}$('voiceStatus').textContent='Admin បាន Unmute អ្នក។ Mic អាចប្រើបានហើយ';}catch(e){console.warn('Admin unmute failed',e);$('voiceStatus').textContent='មិនអាចបើក Mic បាន៖ '+e.message}}
    }).subscribe();
   voiceSoundMuted=!!getSetting('muteSound',false);if($('voiceMenuLockRoom'))$('voiceMenuLockRoom').textContent=currentVoiceRoomLocked?'🔓 Unlock Room':'🔒 Lock Room';await liveRoom.localParticipant.setMicrophoneEnabled(!!getSetting('autoMic',true));
   $('voiceMute').textContent='🎤';$('voiceMute').title='បិទ Mic';$('voiceSound').textContent='🔊';$('voiceSound').title='បិទសំឡេង';voiceSoundMuted=false;voiceGameScore=0;$('voiceStatus').textContent='';await updateVoicePeople();if(voiceRoleRefreshTimer)clearInterval(voiceRoleRefreshTimer);voiceRoleRefreshTimer=setInterval(()=>{if(liveRoom&&currentVoiceRoomId){voiceRoleCache={};voiceRoleRoomId=currentVoiceRoomId;updateVoicePeople();}else{clearInterval(voiceRoleRefreshTimer);voiceRoleRefreshTimer=null;}},5000);await requestVoiceSeatSnapshot();
