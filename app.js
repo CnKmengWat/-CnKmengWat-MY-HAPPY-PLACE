@@ -189,12 +189,9 @@ async function loadOnlineFriends(){
  const ids=[...new Set((followRows||[]).map(x=>String(x.following_id||'')).filter(x=>x&&x!==user.id))];
  if(!ids.length){box.innerHTML='<p class="hint">មិនទាន់មានមិត្តភក្តិទេ។ ចាប់ផ្ដើម Add Friend ជាមុន។</p>';return}
  const presenceMap=onlinePresenceMap(),online=onlinePresenceIds();
- const [profilesResult,membersResult]=await Promise.all([
-  client.from('profiles').select('id,display_name,avatar_url').in('id',ids),
-  client.from('room_members').select('user_id,room_id').in('user_id',ids)
- ]);
+ const profilesResult=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);
  if(profilesResult.error){box.innerHTML='<p class="hint">ទាញ Profile មិត្តភក្តិមិនបាន។</p>';console.warn(profilesResult.error);return}
- const memberRows=membersResult.error?[]:(membersResult.data||[]);
+ // Live Presence alone determines online and current-room status; old room_members rows are ignored.
  const roomIds=[...new Set([...memberRows.map(row=>String(row.room_id||'')),...ids.map(id=>String(presenceMap.get(id)?.room_id||''))].filter(Boolean))];
  let roomMap=new Map();
  if(roomIds.length){
@@ -209,25 +206,23 @@ async function loadOnlineFriends(){
   if(!ownersResult.error)ownerMap=new Map((ownersResult.data||[]).map(owner=>[String(owner.id),owner.display_name||'ម្ចាស់ Room']));
   else console.warn('Room owner lookup failed:',ownersResult.error);
  }
- const memberRoomMap=new Map();
- memberRows.forEach(row=>{const room=roomMap.get(String(row.room_id));if(room&&!memberRoomMap.has(String(row.user_id)))memberRoomMap.set(String(row.user_id),room)});
  const profiles=new Map((profilesResult.data||[]).map(p=>[String(p.id),p]));
- const visible=ids.filter(id=>online.has(id)||memberRoomMap.has(id));
- const people=visible.map(id=>{const presence=presenceMap.get(id)||{};const presenceRoom=presence.room_id?roomMap.get(String(presence.room_id)):null;return {profile:profiles.get(id),presence,room:presenceRoom||memberRoomMap.get(id)||null}}).filter(x=>x.profile);
- if(!people.length){box.innerHTML='<p class="hint">មិនមានមិត្តភក្តិកំពុង Online ទេ។</p>';return}
- box.innerHTML=people.map(({profile:p,presence,room})=>{
-  const name=p.display_name||'មិត្តភក្តិ';
-  const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="'+escapePostHtml(name)+'">':'<span>'+escapePostHtml(name.slice(0,1).toUpperCase())+'</span>';
-  const roomId=room?.id||presence.room_id||'';
-  const roomTitle=String(room?.title||presence.room_title||'NANORA Voice');
-  const roomCode=String(room?.room_code||presence.room_code||'');
-  const ownerName=(room?.host_id?ownerMap.get(String(room.host_id)):null)||presence.room_owner_name||'ម្ចាស់ Room មិនស្គាល់';
-  const inRoom=!!roomId;
-  const roomStatus=inRoom?'<small class="online-friend-room">🎙️ កំពុងនៅក្នុង Room របស់ '+escapePostHtml(ownerName)+'</small>':'<small class="online-friend-room">🟢 Online</small>';
-  const joinButton=inRoom?'<button type="button" class="online-friend-join" data-friend-room-id="'+escapePostHtml(roomId)+'" data-friend-room-title="'+escapePostHtml(roomTitle)+'" data-friend-room-code="'+escapePostHtml(roomCode)+'">ចូលតាមមិត្ត</button>':'';
-  return '<div class="person online-friend-card" title="'+escapePostHtml(name)+'"><div class="face online-friend-avatar">'+avatar+'<i class="online-friend-dot" aria-label="Online"></i></div><div class="online-friend-meta"><b>'+escapePostHtml(name)+'</b>'+roomStatus+'</div>'+joinButton+'</div>';
- }).join('');
- box.querySelectorAll('[data-friend-room-id]').forEach(b=>{b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}if(b.dataset.joining==='true')return;b.dataset.joining='true';b.disabled=true;try{await joinVoiceRoom(b.dataset.friendRoomId,b.dataset.friendRoomTitle||'NANORA Voice',b.dataset.friendRoomCode||'')}catch(e){toast('ចូល Room មិត្តភក្តិមិនបាន៖ '+(e.message||String(e)))}finally{b.dataset.joining='false';b.disabled=false}}});
+  const people=ids.map(id=>{const presence=presenceMap.get(id)||{};const room=presence.room_id?roomMap.get(String(presence.room_id)):null;return {profile:profiles.get(id),presence,room:room||null,isOnline:online.has(id)}}).filter(x=>x.profile);
+  if(!people.length){box.innerHTML='<p class="hint">មិនទាន់មានមិត្តភក្តិទេ។ ចាប់ផ្ដើម Add Friend ជាមុន។</p>';return}
+  box.innerHTML=people.map(({profile:p,presence,room,isOnline})=>{
+   const name=p.display_name||'មិត្តភក្តិ';
+   const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="'+escapePostHtml(name)+'">':'<span>'+escapePostHtml(name.slice(0,1).toUpperCase())+'</span>';
+   const roomId=room?.id||'';
+   const roomTitle=String(room?.title||presence.room_title||'NANORA Voice');
+   const roomCode=String(room?.room_code||presence.room_code||'');
+   const ownerName=(room?.host_id?ownerMap.get(String(room.host_id)):null)||presence.room_owner_name||'ម្ចាស់ Room មិនស្គាល់';
+   const inRoom=isOnline&&!!roomId;
+   const statusText=!isOnline?'⚫ Offline':inRoom?'🎙️ កំពុងនៅក្នុង Room របស់ '+escapePostHtml(ownerName):'🟢 Online';
+   const roomStatus='<small class="online-friend-room">'+statusText+'</small>';
+   const joinButton=inRoom?'<button type="button" class="online-friend-join" data-friend-room-id="'+escapePostHtml(roomId)+'" data-friend-room-title="'+escapePostHtml(roomTitle)+'" data-friend-room-code="'+escapePostHtml(roomCode)+'">ចូលតាមមិត្ត</button>':'';
+   return '<div class="person online-friend-card" title="'+escapePostHtml(name)+'"><div class="face online-friend-avatar">'+avatar+(isOnline?'<i class="online-friend-dot" aria-label="Online"></i>':'')+'</div><div class="online-friend-meta"><b>'+escapePostHtml(name)+'</b>'+roomStatus+'</div>'+joinButton+'</div>';
+  }).join('');
+  box.querySelectorAll('[data-friend-room-id]').forEach(b=>{b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}if(b.dataset.joining==='true')return;b.dataset.joining='true';b.disabled=true;try{await joinVoiceRoom(b.dataset.friendRoomId,b.dataset.friendRoomTitle||'NANORA Voice',b.dataset.friendRoomCode||'')}catch(e){toast('ចូល Room មិត្តភក្តិមិនបាន៖ '+(e.message||String(e)))}finally{b.dataset.joining='false';b.disabled=false}}});
 }
 let onlineFriendsRefreshTimer=null;
 function startOnlinePresence(){
