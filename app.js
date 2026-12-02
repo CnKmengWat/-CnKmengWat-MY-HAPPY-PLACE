@@ -183,8 +183,25 @@ function onlinePresenceIds(){return new Set(onlinePresenceEntries().map(entry=>S
 async function trackOnlineRoom(roomId=currentVoiceRoomId,title=$('voiceRoomTitle')?.textContent||'',roomCode=currentVoiceDisplayId||''){if(!onlinePresenceChannel||!user)return;let ownerName='';if(roomId&&currentVoiceHostId){const {data}=await client.from('profiles').select('display_name').eq('id',currentVoiceHostId).maybeSingle();ownerName=data?.display_name||''}const payload={user_id:user.id,online_at:new Date().toISOString(),room_id:roomId?String(roomId):null,room_title:roomId?String(title||'NANORA Voice'):'',room_code:roomId?String(roomCode||''):'',room_owner_id:roomId?String(currentVoiceHostId||''):'',room_owner_name:roomId?String(ownerName||''):'',};const {error}=await onlinePresenceChannel.track(payload);if(error)console.warn('Online room presence update failed:',error)}
 async function loadOnlineFriends(){
  const box=$('people');if(!box)return;
- if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>';return}
- const {data:followRows,error:followError}=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
+ if(!client){box.innerHTML='<p class="hint">មិនអាចភ្ជាប់ Database បានទេ។ សូម Refresh App។</p>';return}
+ // Recover the authenticated account from Supabase when the page renders before auth state is restored.
+ if(!user){
+  box.innerHTML='<p class="hint">កំពុងពិនិត្យគណនី...</p>';
+  try{
+   const {data:sessionData,error:sessionError}=await client.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(sessionData?.session?.user){
+    user=sessionData.session.user;
+    updateProfile();
+    startNotificationListener();
+    startBanListener();
+    startOnlinePresence();
+   }
+  }catch(sessionError){console.warn('Online friends session recovery failed:',sessionError)}
+ }
+ if(!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>';return}
+ const accountId=user.id;
+ const {data:followRows,error:followError}=await client.from('user_follows').select('following_id').eq('follower_id',accountId);
  if(followError){box.innerHTML='<p class="hint">ទាញបញ្ជីមិត្តភក្តិមិនបាន។</p>';console.warn(followError);return}
  const ids=[...new Set((followRows||[]).map(x=>String(x.following_id||'')).filter(x=>x&&x!==user.id))];
  if(!ids.length){box.innerHTML='<p class="hint">មិនទាន់មានមិត្តភក្តិទេ។ ចាប់ផ្ដើម Add Friend ជាមុន។</p>';return}
