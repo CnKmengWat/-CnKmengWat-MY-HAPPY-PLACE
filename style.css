@@ -4592,3 +4592,55 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 #voicePanel .voice-room-lit .voice-people{
   flex:0 0 auto!important;
 }
+
+/* Fix latest Party chat: show both sender name and the actual message text. */
+#voicePanel #voiceChatMessages .voice-chat-line:not(.voice-chat-system){
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:6px!important;
+ width:100%!important;
+ height:24px!important;
+ min-height:24px!important;
+ max-height:24px!important;
+ overflow:hidden!important;
+ white-space:nowrap!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ padding:0!important;
+}
+#voicePanel #voiceChatMessages .voice-chat-line:not(.voice-chat-system) .voice-chat-name{
+ display:inline-block!important;
+ flex:0 0 auto!important;
+ width:auto!important;
+ max-width:35%!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ white-space:nowrap!important;
+ visibility:visible!important;
+ opacity:1!important;
+ color:#f0aee0!important;
+ font-size:11px!important;
+ line-height:24px!important;
+}
+#voicePanel #voiceChatMessages .voice-chat-line:not(.voice-chat-system) .voice-chat-text{
+ display:inline-block!important;
+ flex:0 1 auto!important;
+ width:auto!important;
+ max-width:65%!important;
+ min-width:0!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ white-space:nowrap!important;
+ visibility:visible!important;
+ opacity:1!important;
+ color:#fff!important;
+ font-size:11px!important;
+ line-height:24px!important;
+ background:transparent!important;
+ border:0!important;
+ padding:0!important;
+}
