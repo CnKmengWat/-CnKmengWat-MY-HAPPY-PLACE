@@ -635,7 +635,7 @@ async function joinVoiceRoom(roomId,title,roomCode){
  const {data:roomAccess,error:roomAccessError}=await client.rpc('nan_room_check_access',{target_room_id:roomId});
  if(roomAccessError){toast('ពិនិត្យសិទ្ធិចូល Room មិនបាន៖ '+roomAccessError.message);return;}
  if(roomAccess==='banned'){toast('អ្នកត្រូវបាន Ban ពី Room នេះ');return;}
- if(roomAccess==='locked'){toast('🔒 Room កំពុង Lock · មិនអាចចូលបានទេ');return}
+ if(roomAccess==='locked'){currentVoiceRoomId=null;currentVoiceHostId=null;toast('🔒 Room កំពុង Lock · មិនអាចចូលបានទេ');return}
  if(user.id!==hostId){
   const {data:hostMember,error:hostMemberError}=await client.from('room_members').select('user_id').eq('room_id',roomId).eq('user_id',hostId).maybeSingle();
   if(hostMemberError){toast('ពិនិត្យស្ថានភាពម្ចាស់ Room មិនបាន');return}
