@@ -4374,3 +4374,28 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* Party chat: plain message text only; keep the typing field */
+#voicePanel .voice-chat-inline,
+#voicePanel .voice-chat-inline .voice-chat-line,
+#voicePanel .voice-chat-inline .voice-chat-line.is-own,
+#voicePanel .voice-chat-inline .voice-chat-text,
+#voicePanel .voice-chat-inline .voice-chat-name{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;outline:0!important;
+}
+#voicePanel .voice-chat-inline .voice-chat-line{
+  display:flex!important;align-items:baseline!important;justify-content:center!important;
+  width:100%!important;min-height:0!important;margin:0!important;padding:1px 0!important;
+}
+#voicePanel .voice-chat-inline .voice-chat-text{
+  padding:0!important;color:#fff!important;font-size:10px!important;
+}
+#voicePanel .voice-chat-inline-form{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#voicePanel .voice-chat-inline-form input{
+  display:block!important;min-width:0!important;width:100%!important;
+  background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.35)!important;
+  border-radius:24px!important;color:#fff!important;padding:10px 14px!important;
+}
+#voicePanel .voice-chat-inline-form input::placeholder{color:#c9bdd5!important}
