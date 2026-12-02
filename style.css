@@ -4175,3 +4175,12 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .person .online-friend-avatar>span{display:grid;width:100%;height:100%;place-items:center;border-radius:50%;font-size:19px;font-weight:700;color:#fff;}
 .person .online-friend-dot{position:absolute;right:-1px;bottom:1px;width:12px;height:12px;border:2px solid #100e14;border-radius:50%;background:#35d879;}
 .person>span{display:block;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 auto;}
+
+
+/* Online friends: show current voice room and one-tap join */
+.online-friend-card{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box}
+.online-friend-meta{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;text-align:left}
+.online-friend-meta b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.online-friend-room{font-size:11px;color:#20b86b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.online-friend-join{flex:0 0 auto;border:0;border-radius:18px;padding:8px 12px;background:linear-gradient(135deg,#8b5cf6,#c084fc);color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.online-friend-join:disabled{opacity:.55;cursor:wait}
