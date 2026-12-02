@@ -4501,3 +4501,27 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 #voicePanel .voice-chat-line{
   border-radius:0!important;
 }
+
+
+/* Final targeted fix: plain Party messages, without message-card frames or fills.
+   Leave system/rules cards and the rest of the Room design untouched. */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line:not(.voice-chat-system){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  padding:2px 0!important;
+  margin:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:0!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line:not(.voice-chat-system).is-own{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
