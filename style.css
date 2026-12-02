@@ -4401,13 +4401,23 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 #voicePanel .voice-chat-inline-form input::placeholder{color:#c9bdd5!important}
 
 
-/* NAN PARTY room: remove white surfaces and white outlines; preserve white text/icons */
-#voicePanel :where(div,section,article,form,input,textarea,select,button){
+/* Remove only the white-filled controls in the Party Room.
+   Keep the room's purple gradients, panels, avatars and seat styling unchanged. */
+#voicePanel .voice-close,
+#voicePanel .voice-more-wrap .voice-menu-button,
+#voicePanel .voice-seat-level,
+#voicePanel .voice-tool-row .voice-round-btn,
+#voicePanel .voice-chat-inline-form input{
   background-color:transparent!important;
-  border-color:rgba(255,255,255,0)!important;
+  background-image:none!important;
+  box-shadow:none!important;
 }
-#voicePanel :where(input,textarea,select){color:#fff!important}
-#voicePanel :where(input,textarea,select)::placeholder{color:#c9bdd5!important}
+#voicePanel .voice-chat-inline-form input{
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+}
+#voicePanel .voice-chat-inline-form input::placeholder{color:rgba(255,255,255,.68)!important}
+
 
 
 /* FINAL OVERRIDE: remove the white seat panel (later theme rules had higher specificity) */
