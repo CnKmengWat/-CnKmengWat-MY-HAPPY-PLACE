@@ -178,10 +178,59 @@ async function openCommunityProfile(profileUserId){
  await loadDatabaseFeed('Recent','communityProfilePosts',profileUserId);
 }
 function onlinePresenceEntries(){if(!onlinePresenceChannel)return [];const state=onlinePresenceChannel.presenceState()||{};return Object.values(state).flat().filter(entry=>entry?.user_id&&String(entry.user_id)!==String(user?.id))}
+function onlinePresenceMap(){const map=new Map();onlinePresenceEntries().forEach(entry=>{const id=String(entry.user_id);const old=map.get(id);if(!old||(!old.room_id&&entry.room_id))map.set(id,entry)});return map}
 function onlinePresenceIds(){return new Set(onlinePresenceEntries().map(entry=>String(entry.user_id)))}
 async function trackOnlineRoom(roomId=currentVoiceRoomId,title=$('voiceRoomTitle')?.textContent||'',roomCode=currentVoiceDisplayId||''){if(!onlinePresenceChannel||!user)return;const payload={user_id:user.id,online_at:new Date().toISOString(),room_id:roomId?String(roomId):null,room_title:roomId?String(title||'NANORA Voice'):'',room_code:roomId?String(roomCode||''):''};const {error}=await onlinePresenceChannel.track(payload);if(error)console.warn('Online room presence update failed:',error)}
-async function loadOnlineFriends(){const box=$('people');if(!box)return;if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>';return}const {data:followRows,error:followError}=await client.from('user_follows').select('following_id').eq('follower_id',user.id);if(followError){box.innerHTML='<p class="hint">ទាញបញ្ជីមិត្តភក្តិមិនបាន។</p>';console.warn(followError);return}const ids=[...new Set((followRows||[]).map(x=>String(x.following_id||'')).filter(x=>x&&x!==user.id))];if(!ids.length){box.innerHTML='<p class="hint">មិនទាន់មានមិត្តភក្តិទេ។ ចាប់ផ្ដើម Add Friend ជាមុន។</p>';return}const entries=onlinePresenceEntries();const presenceById=new Map(entries.map(entry=>[String(entry.user_id),entry]));const online=onlinePresenceIds();const visible=ids.filter(id=>online.has(id));if(!visible.length){box.innerHTML='<p class="hint">មិនមានមិត្តភក្តិកំពុង Online ទេ។</p>';return}const {data:profiles,error}=await client.from('profiles').select('id,display_name,avatar_url').in('id',visible);if(error){box.innerHTML='<p class="hint">ទាញ Profile មិត្តភក្តិមិនបាន។</p>';console.warn(error);return}const map=new Map((profiles||[]).map(p=>[String(p.id),p]));const people=visible.map(id=>map.get(id)).filter(Boolean);box.innerHTML=people.length?people.map(p=>{const name=p.display_name||'មិត្តភក្តិ';const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="'+escapePostHtml(name)+'">':'<span>'+escapePostHtml(name.slice(0,1).toUpperCase())+'</span>';const presence=presenceById.get(String(p.id))||{};const inRoom=!!presence.room_id;const roomTitle=String(presence.room_title||'NANORA Voice');const roomCode=String(presence.room_code||'');const roomStatus=inRoom?'<small class="online-friend-room">🎙️ នៅក្នុង Room · '+escapePostHtml(roomTitle)+'</small>':'<small class="online-friend-room">🟢 Online</small>';const joinButton=inRoom?'<button type="button" class="online-friend-join" data-friend-room-id="'+escapePostHtml(presence.room_id)+'" data-friend-room-title="'+escapePostHtml(roomTitle)+'" data-friend-room-code="'+escapePostHtml(roomCode)+'">ចូលតាមមិត្ត</button>':'';return '<div class="person online-friend-card" title="'+escapePostHtml(name)+'"><div class="face online-friend-avatar">'+avatar+'<i class="online-friend-dot" aria-label="Online"></i></div><div class="online-friend-meta"><b>'+escapePostHtml(name)+'</b>'+roomStatus+'</div>'+joinButton+'</div>'}).join(''):'<p class="hint">មិនមានមិត្តភក្តិកំពុង Online ទេ។</p>';box.querySelectorAll('[data-friend-room-id]').forEach(b=>{b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}if(b.dataset.joining==='true')return;b.dataset.joining='true';b.disabled=true;try{await joinVoiceRoom(b.dataset.friendRoomId,b.dataset.friendRoomTitle||'NANORA Voice',b.dataset.friendRoomCode||'')}catch(e){toast('ចូល Room មិត្តភក្តិមិនបាន៖ '+(e.message||String(e)))}finally{b.dataset.joining='false';b.disabled=false}}})}
-function startOnlinePresence(){if(!client||!user)return;if(onlinePresenceChannel){client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null}const accountId=user.id;onlinePresenceChannel=client.channel('nanora-online-presence',{config:{presence:{key:accountId}}}).on('presence',{event:'sync'},()=>{if(user?.id===accountId)loadOnlineFriends()}).subscribe(async status=>{if(status==='SUBSCRIBED'&&user?.id===accountId){const {error}=await onlinePresenceChannel.track({user_id:accountId,online_at:new Date().toISOString()});if(error)console.warn('Presence track failed:',error);await loadOnlineFriends()}})}
+async function loadOnlineFriends(){
+ const box=$('people');if(!box)return;
+ if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>';return}
+ const {data:followRows,error:followError}=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
+ if(followError){box.innerHTML='<p class="hint">ទាញបញ្ជីមិត្តភក្តិមិនបាន។</p>';console.warn(followError);return}
+ const ids=[...new Set((followRows||[]).map(x=>String(x.following_id||'')).filter(x=>x&&x!==user.id))];
+ if(!ids.length){box.innerHTML='<p class="hint">មិនទាន់មានមិត្តភក្តិទេ។ ចាប់ផ្ដើម Add Friend ជាមុន។</p>';return}
+ const presenceMap=onlinePresenceMap(),online=onlinePresenceIds();
+ const [profilesResult,membersResult]=await Promise.all([
+  client.from('profiles').select('id,display_name,avatar_url').in('id',ids),
+  client.from('room_members').select('user_id,room_id').in('user_id',ids)
+ ]);
+ if(profilesResult.error){box.innerHTML='<p class="hint">ទាញ Profile មិត្តភក្តិមិនបាន។</p>';console.warn(profilesResult.error);return}
+ const memberRows=membersResult.error?[]:(membersResult.data||[]);
+ const roomIds=[...new Set(memberRows.map(row=>String(row.room_id||'')).filter(Boolean))];
+ let roomMap=new Map();
+ if(roomIds.length){const roomsResult=await client.from('rooms').select('id,title,room_code').in('id',roomIds);if(!roomsResult.error)roomMap=new Map((roomsResult.data||[]).map(room=>[String(room.id),room]));else console.warn('Friend room lookup failed:',roomsResult.error)}
+ const memberRoomMap=new Map();
+ memberRows.forEach(row=>{const room=roomMap.get(String(row.room_id));if(room&&!memberRoomMap.has(String(row.user_id)))memberRoomMap.set(String(row.user_id),room)});
+ const profiles=new Map((profilesResult.data||[]).map(p=>[String(p.id),p]));
+ const visible=ids.filter(id=>online.has(id)||memberRoomMap.has(id));
+ const people=visible.map(id=>({profile:profiles.get(id),presence:presenceMap.get(id)||{},room:memberRoomMap.get(id)||null})).filter(x=>x.profile);
+ if(!people.length){box.innerHTML='<p class="hint">មិនមានមិត្តភក្តិកំពុង Online ទេ។</p>';return}
+ box.innerHTML=people.map(({profile:p,presence,room})=>{
+  const name=p.display_name||'មិត្តភក្តិ';
+  const avatar=p.avatar_url?'<img src="'+escapePostHtml(p.avatar_url)+'" alt="'+escapePostHtml(name)+'">':'<span>'+escapePostHtml(name.slice(0,1).toUpperCase())+'</span>';
+  const roomId=room?.id||presence.room_id||'';
+  const roomTitle=String(room?.title||presence.room_title||'NANORA Voice');
+  const roomCode=String(room?.room_code||presence.room_code||'');
+  const inRoom=!!roomId;
+  const roomStatus=inRoom?'<small class="online-friend-room">🟢 Online · 🎙️ នៅក្នុង Room · '+escapePostHtml(roomTitle)+'</small>':'<small class="online-friend-room">🟢 Online</small>';
+  const joinButton=inRoom?'<button type="button" class="online-friend-join" data-friend-room-id="'+escapePostHtml(roomId)+'" data-friend-room-title="'+escapePostHtml(roomTitle)+'" data-friend-room-code="'+escapePostHtml(roomCode)+'">ចូលតាមមិត្ត</button>':'';
+  return '<div class="person online-friend-card" title="'+escapePostHtml(name)+'"><div class="face online-friend-avatar">'+avatar+'<i class="online-friend-dot" aria-label="Online"></i></div><div class="online-friend-meta"><b>'+escapePostHtml(name)+'</b>'+roomStatus+'</div>'+joinButton+'</div>';
+ }).join('');
+ box.querySelectorAll('[data-friend-room-id]').forEach(b=>{b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}if(b.dataset.joining==='true')return;b.dataset.joining='true';b.disabled=true;try{await joinVoiceRoom(b.dataset.friendRoomId,b.dataset.friendRoomTitle||'NANORA Voice',b.dataset.friendRoomCode||'')}catch(e){toast('ចូល Room មិត្តភក្តិមិនបាន៖ '+(e.message||String(e)))}finally{b.dataset.joining='false';b.disabled=false}}});
+}
+function startOnlinePresence(){
+ if(!client||!user)return;
+ if(onlinePresenceChannel){client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null}
+ const accountId=user.id;
+ onlinePresenceChannel=client.channel('nanora-online-presence',{config:{presence:{key:accountId}}})
+ .on('presence',{event:'sync'},()=>{if(user?.id===accountId)loadOnlineFriends()})
+ .subscribe(async status=>{
+  if(status==='SUBSCRIBED'&&user?.id===accountId){
+   if(currentVoiceRoomId)await trackOnlineRoom(currentVoiceRoomId,$('voiceRoomTitle')?.textContent||'NANORA Voice',currentVoiceDisplayId||'');
+   else {const {error}=await onlinePresenceChannel.track({user_id:accountId,online_at:new Date().toISOString(),room_id:null,room_title:'',room_code:''});if(error)console.warn('Presence track failed:',error)}
+   await loadOnlineFriends();
+  }
+ });
+}
 function stopOnlinePresence(){if(onlinePresenceChannel&&client)client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null;const box=$('people');if(box)box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>'}
 function renderPeople(){loadOnlineFriends()}
 function roomHtml(r){
