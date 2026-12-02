@@ -615,7 +615,7 @@ async function updateVoicePeople(){
  });
  if($('voiceSeatLevel'))$('voiceSeatLevel').textContent='ROOM LEVEL '+currentVoiceRoomLevel+' · '+seatLimit+' កៅអី';
  const waitingPeople=activePeople.filter(person=>!voiceSeatAssignments.has(String(person.id)));
- const waitingHtml=waitingPeople.length?'<div class="voice-waiting-list"><div class="voice-waiting-members">'+waitingPeople.map(person=>{const profile=voiceProfileCache[person.id]||{};const name=profile.display_name||(person.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());return '<div class="voice-waiting-member"><span class="voice-waiting-avatar">'+avatar+'</span><span class="voice-waiting-name">'+escapeVoiceText(name)+'</span></div>';}).join('')+'</div></div>':'';
+ const waitingHtml=waitingPeople.length?'<div class="voice-waiting-list"><div class="voice-waiting-title">សមាជិកកំពុងរង់ចាំអង្គុយ</div><div class="voice-waiting-members">'+waitingPeople.map(person=>{const profile=voiceProfileCache[person.id]||{};const name=profile.display_name||(person.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());return '<div class="voice-waiting-member"><span class="voice-waiting-avatar">'+avatar+'</span><span class="voice-waiting-name">'+escapeVoiceText(name)+'</span></div>';}).join('')+'</div></div>':'';
  $('voicePeople').innerHTML=seatsHtml.join('')+waitingHtml;
  $('voicePeople').querySelectorAll('.voice-person.occupied[data-voice-user]').forEach(seat=>{
   seat.style.cursor='pointer';
