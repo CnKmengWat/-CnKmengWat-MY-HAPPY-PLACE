@@ -615,7 +615,7 @@ async function updateVoicePeople(){
  });
  if($('voiceSeatLevel'))$('voiceSeatLevel').textContent='ROOM LEVEL '+currentVoiceRoomLevel+' · '+seatLimit+' កៅអី';
  const waitingPeople=activePeople.filter(person=>!voiceSeatAssignments.has(String(person.id)));
- const waitingHtml=waitingPeople.length?'<div class="voice-waiting-list"><div class="voice-waiting-title">សមាជិកកំពុងរង់ចាំអង្គុយ</div><div class="voice-waiting-members">'+waitingPeople.map(person=>{const profile=voiceProfileCache[person.id]||{};const name=profile.display_name||(person.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());return '<div class="voice-waiting-member"><span class="voice-waiting-avatar">'+avatar+'</span><span class="voice-waiting-name">'+escapeVoiceText(name)+'</span>'+(person.local?'<button type="button" class="voice-waiting-join" data-waiting-join="1">Join</button>':'<small>រង់ចាំ</small>')+'</div>';}).join('')+'</div></div>':'';
+ const waitingHtml=waitingPeople.length?'<div class="voice-waiting-list"><div class="voice-waiting-members">'+waitingPeople.map(person=>{const profile=voiceProfileCache[person.id]||{};const name=profile.display_name||(person.local?(user?.user_metadata?.display_name||'អ្នក (បង)'):'មិត្តភក្តិ');const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());return '<div class="voice-waiting-member"><span class="voice-waiting-avatar">'+avatar+'</span><span class="voice-waiting-name">'+escapeVoiceText(name)+'</span></div>';}).join('')+'</div></div>':'';
  $('voicePeople').innerHTML=seatsHtml.join('')+waitingHtml;
  $('voicePeople').querySelectorAll('.voice-person.occupied[data-voice-user]').forEach(seat=>{
   seat.style.cursor='pointer';
@@ -642,11 +642,6 @@ async function updateVoicePeople(){
   myVoiceSeatIndex=next;await broadcastVoiceSeat();
  };
  $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',async()=>requestSeat(Number(seat.dataset.emptySeat))));
- $('voicePeople').querySelector('[data-waiting-join]')?.addEventListener('click',async()=>{
-  const firstEmpty=seatPeople.findIndex(person=>!person);
-  if(firstEmpty<0){toast('កៅអីពេញហើយ');return;}
-  await requestSeat(firstEmpty);
- });
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title,roomCode){
