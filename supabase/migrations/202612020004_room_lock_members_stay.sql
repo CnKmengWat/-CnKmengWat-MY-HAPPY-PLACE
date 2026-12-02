@@ -134,3 +134,18 @@ begin
   end if;
 end
 $$;
+
+-- Members of private rooms must be able to read their own room state,
+-- including realtime lock/unlock updates.
+drop policy if exists "Rooms are viewable by everyone" on public.rooms;
+create policy "Rooms are viewable by everyone"
+on public.rooms
+for select
+using (
+  room_type = 'Public'
+  or auth.uid() = host_id
+  or exists (
+    select 1 from public.room_members rm
+    where rm.room_id = id and rm.user_id = auth.uid()
+  )
+);
