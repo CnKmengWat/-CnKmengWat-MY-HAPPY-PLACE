@@ -978,6 +978,7 @@ $('authForm').onsubmit=async e=>{
   $('authMessage').textContent='បានចូលគណនីជោគជ័យ!';
   toast('បានចូលគណនីជោគជ័យ!');
   try{await ensureProfile()}catch(profileError){console.warn('Profile initialization failed:',profileError);$('authMessage').textContent='ចូលគណនីបានហើយ ប៉ុន្តែទាញ Profile មិនបាន៖ '+(profileError.message||'Database/RLS error')}
+  startNotificationListener();startBanListener();startOnlinePresence();
   if(action==='signup'&&$('avatarFile').files[0]){
    try{await uploadAvatar($('avatarFile').files[0])}
    catch(err){$('authMessage').textContent='ចូលគណនីបានហើយ ប៉ុន្តែរូប Profile មិនទាន់ Upload៖ '+err.message}
