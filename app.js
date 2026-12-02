@@ -180,7 +180,7 @@ async function openCommunityProfile(profileUserId){
 function onlinePresenceEntries(){if(!onlinePresenceChannel)return [];const state=onlinePresenceChannel.presenceState()||{};return Object.values(state).flat().filter(entry=>entry?.user_id&&String(entry.user_id)!==String(user?.id))}
 function onlinePresenceMap(){const map=new Map();onlinePresenceEntries().forEach(entry=>{const id=String(entry.user_id);const old=map.get(id);if(!old||(!old.room_id&&entry.room_id))map.set(id,entry)});return map}
 function onlinePresenceIds(){return new Set(onlinePresenceEntries().map(entry=>String(entry.user_id)))}
-async function trackOnlineRoom(roomId=currentVoiceRoomId,title=$('voiceRoomTitle')?.textContent||'',roomCode=currentVoiceDisplayId||''){if(!onlinePresenceChannel||!user)return;const payload={user_id:user.id,online_at:new Date().toISOString(),room_id:roomId?String(roomId):null,room_title:roomId?String(title||'NANORA Voice'):'',room_code:roomId?String(roomCode||''):''};const {error}=await onlinePresenceChannel.track(payload);if(error)console.warn('Online room presence update failed:',error)}
+async function trackOnlineRoom(roomId=currentVoiceRoomId,title=$('voiceRoomTitle')?.textContent||'',roomCode=currentVoiceDisplayId||''){if(!onlinePresenceChannel||!user)return;let ownerName='';if(roomId&&currentVoiceHostId){const {data}=await client.from('profiles').select('display_name').eq('id',currentVoiceHostId).maybeSingle();ownerName=data?.display_name||''}const payload={user_id:user.id,online_at:new Date().toISOString(),room_id:roomId?String(roomId):null,room_title:roomId?String(title||'NANORA Voice'):'',room_code:roomId?String(roomCode||''):'',room_owner_id:roomId?String(currentVoiceHostId||''):'',room_owner_name:roomId?String(ownerName||''):'',};const {error}=await onlinePresenceChannel.track(payload);if(error)console.warn('Online room presence update failed:',error)}
 async function loadOnlineFriends(){
  const box=$('people');if(!box)return;
  if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>';return}
@@ -221,7 +221,7 @@ async function loadOnlineFriends(){
   const roomId=room?.id||presence.room_id||'';
   const roomTitle=String(room?.title||presence.room_title||'NANORA Voice');
   const roomCode=String(room?.room_code||presence.room_code||'');
-  const ownerName=room?.host_id?ownerMap.get(String(room.host_id))||'ម្ចាស់ Room': 'ម្ចាស់ Room មិនស្គាល់';
+  const ownerName=(room?.host_id?ownerMap.get(String(room.host_id)):null)||presence.room_owner_name||'ម្ចាស់ Room មិនស្គាល់';
   const inRoom=!!roomId;
   const roomStatus=inRoom?'<small class="online-friend-room">🎙️ កំពុងនៅក្នុង Room របស់ '+escapePostHtml(ownerName)+'</small>':'<small class="online-friend-room">🟢 Online</small>';
   const joinButton=inRoom?'<button type="button" class="online-friend-join" data-friend-room-id="'+escapePostHtml(roomId)+'" data-friend-room-title="'+escapePostHtml(roomTitle)+'" data-friend-room-code="'+escapePostHtml(roomCode)+'">ចូលតាមមិត្ត</button>':'';
@@ -229,8 +229,10 @@ async function loadOnlineFriends(){
  }).join('');
  box.querySelectorAll('[data-friend-room-id]').forEach(b=>{b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}if(b.dataset.joining==='true')return;b.dataset.joining='true';b.disabled=true;try{await joinVoiceRoom(b.dataset.friendRoomId,b.dataset.friendRoomTitle||'NANORA Voice',b.dataset.friendRoomCode||'')}catch(e){toast('ចូល Room មិត្តភក្តិមិនបាន៖ '+(e.message||String(e)))}finally{b.dataset.joining='false';b.disabled=false}}});
 }
+let onlineFriendsRefreshTimer=null;
 function startOnlinePresence(){
  if(!client||!user)return;
+ if(onlineFriendsRefreshTimer){clearInterval(onlineFriendsRefreshTimer);onlineFriendsRefreshTimer=null}
  if(onlinePresenceChannel){client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null}
  const accountId=user.id;
  onlinePresenceChannel=client.channel('nanora-online-presence',{config:{presence:{key:accountId}}})
@@ -240,10 +242,11 @@ function startOnlinePresence(){
    if(currentVoiceRoomId)await trackOnlineRoom(currentVoiceRoomId,$('voiceRoomTitle')?.textContent||'NANORA Voice',currentVoiceDisplayId||'');
    else {const {error}=await onlinePresenceChannel.track({user_id:accountId,online_at:new Date().toISOString(),room_id:null,room_title:'',room_code:''});if(error)console.warn('Presence track failed:',error)}
    await loadOnlineFriends();
+   if(!onlineFriendsRefreshTimer)onlineFriendsRefreshTimer=setInterval(()=>{if(user?.id===accountId)loadOnlineFriends()},5000);
   }
  });
 }
-function stopOnlinePresence(){if(onlinePresenceChannel&&client)client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null;const box=$('people');if(box)box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>'}
+function stopOnlinePresence(){if(onlineFriendsRefreshTimer){clearInterval(onlineFriendsRefreshTimer);onlineFriendsRefreshTimer=null}if(onlinePresenceChannel&&client)client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null;const box=$('people');if(box)box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>'}
 function renderPeople(){loadOnlineFriends()}
 function roomHtml(r){
  const roomCode=String(r[4]||'');
