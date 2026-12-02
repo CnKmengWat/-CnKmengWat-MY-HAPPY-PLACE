@@ -4,7 +4,7 @@ const url=window.NAN_PARTY_SUPABASE_URL,key=window.NAN_PARTY_SUPABASE_ANON_KEY;l
 if(url&&key&&!url.includes('YOUR_')&&!key.includes('YOUR_')&&window.supabase)client=window.supabase.createClient(url,key);
 const demoPeople=[['🐱','Mey 💗'],['🦊','Nirk ke'],['🐼','CG Team'],['🐻','Ra'],['🐸','Chuan CG']];
 const demoRooms=[['🎙️','សួស្តីមិត្តថ្មី room NAN','អ្នកស្តាប់ 12'],['🌙','Late Night Talk','អ្នកស្តាប់ 8'],['🎵','Music & Chill','អ្នកស្តាប់ 24'],['💜','Friendship Zone','អ្នកស្តាប់ 6']];
-function toast(t){let x=$('toast');if(!x){console.log(t);return}x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2300)}
+function toast(t){let x=$('toast');if(!x){x=document.createElement('div');x.id='toast';x.className='toast';}if(x.parentElement!==document.body)document.body.appendChild(x);x.textContent=t;x.classList.add('show');clearTimeout(x._hideTimer);x._hideTimer=setTimeout(()=>x.classList.remove('show'),2300)}
 async function showBrowserNotification(title,body,tag){
  if(!('Notification'in window)||Notification.permission!=='granted'||!document.hidden)return;
  try{
