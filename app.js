@@ -192,7 +192,7 @@ async function loadOnlineFriends(){
  const profilesResult=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);
  if(profilesResult.error){box.innerHTML='<p class="hint">ទាញ Profile មិត្តភក្តិមិនបាន។</p>';console.warn(profilesResult.error);return}
  // Live Presence alone determines online and current-room status; old room_members rows are ignored.
- const roomIds=[...new Set([...memberRows.map(row=>String(row.room_id||'')),...ids.map(id=>String(presenceMap.get(id)?.room_id||''))].filter(Boolean))];
+ const roomIds=[...new Set(ids.map(id=>String(presenceMap.get(id)?.room_id||'')).filter(Boolean))];
  let roomMap=new Map();
  if(roomIds.length){
   const roomsResult=await client.from('rooms').select('id,title,room_code,host_id').in('id',roomIds);
@@ -241,7 +241,7 @@ function startOnlinePresence(){
   }
  });
 }
-function stopOnlinePresence(){if(onlineFriendsRefreshTimer){clearInterval(onlineFriendsRefreshTimer);onlineFriendsRefreshTimer=null}if(onlinePresenceChannel&&client)client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null;const box=$('people');if(box)box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>'}
+function stopOnlinePresence(){if(onlineFriendsRefreshTimer){clearInterval(onlineFriendsRefreshTimer);onlineFriendsRefreshTimer=null}if(onlinePresenceChannel&&client)client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null;const box=$('people');if(box&&!user)box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>'}
 function renderPeople(){loadOnlineFriends()}
 function roomHtml(r){
  const roomCode=String(r[4]||'');
@@ -1146,6 +1146,6 @@ $('settingsNotifications').onclick=async()=>{
 };
 applySettings();
 $('logoutBtn').onclick=async()=>{stopOnlinePresence();if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
-if(client){client.auth.onAuthStateChange((event,session)=>{if(session?.user){const changed=user?.id!==session.user.id;user=session.user;updateProfile();if(changed){startNotificationListener();startBanListener();startOnlinePresence();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}}else if(user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}stopOnlinePresence();if(banChannel){client.removeChannel(banChannel);banChannel=null}user=null;updateProfile();page('auth')}});client.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session?.user){user=data.session.user;updateProfile();if(await checkMyBan())return;try{await ensureProfile();startNotificationListener();startBanListener();startOnlinePresence()}catch(err){console.warn('Profile initialization failed:',err);toast('ទិន្នន័យ Profile មិនអាចទាញបានទេ។ សូមពិនិត្យ Database/RLS។')}}}).catch(err=>console.warn('Session restore failed:',err))}
+if(client){client.auth.onAuthStateChange((event,session)=>{if(session?.user){const changed=user?.id!==session.user.id;user=session.user;updateProfile();if(changed){startNotificationListener();startBanListener();startOnlinePresence();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}}else if(event==='SIGNED_OUT'&&user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;stopOnlinePresence();if(banChannel){client.removeChannel(banChannel);banChannel=null}updateProfile();page('auth')}});client.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session?.user){user=data.session.user;updateProfile();if(await checkMyBan())return;try{await ensureProfile();startNotificationListener();startBanListener();startOnlinePresence()}catch(err){console.warn('Profile initialization failed:',err);toast('ទិន្នន័យ Profile មិនអាចទាញបានទេ។ សូមពិនិត្យ Database/RLS។')}}}).catch(err=>console.warn('Session restore failed:',err))}
 else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
 })();
