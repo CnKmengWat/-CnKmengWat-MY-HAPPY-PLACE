@@ -591,11 +591,7 @@ async function updateVoicePeople(){
  const occupiedSeats=new Set([...voiceSeatAssignments.values()].filter(index=>Number.isInteger(index)&&index>=0&&index<seatLimit));
  if(String(user?.id)===String(currentVoiceHostId)){
   const ordered=[...activePeople].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
-  const owner=ordered.find(person=>String(person.id)===String(currentVoiceHostId));
-  const admins=ordered.filter(person=>voiceRoleCache[person.id]==='admin');
-  const placeAt=(person,index)=>{if(!person||index>=seatLimit)return;for(const [otherId,otherIndex] of voiceSeatAssignments.entries())if(otherId!==person.id&&otherIndex===index){voiceSeatAssignments.delete(otherId);occupiedSeats.delete(index)}const previous=voiceSeatAssignments.get(person.id);if(previous!==undefined)occupiedSeats.delete(previous);voiceSeatAssignments.set(person.id,index);occupiedSeats.add(index)};
-  if(owner)placeAt(owner,0);
-  if(admins.length&&seatLimit>2)placeAt(admins[0],2);
+  // Owner and Admin are not assigned reserved seats; everyone uses the same open seats.
   ordered.forEach(person=>{if(!voiceSeatAssignments.has(person.id)){let index=0;while(occupiedSeats.has(index))index++;if(index<seatLimit){voiceSeatAssignments.set(person.id,index);occupiedSeats.add(index);}}});
  }
  const localPerson=people.find(p=>p.local);
