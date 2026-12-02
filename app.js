@@ -213,7 +213,7 @@ async function loadOnlineFriends(){
  memberRows.forEach(row=>{const room=roomMap.get(String(row.room_id));if(room&&!memberRoomMap.has(String(row.user_id)))memberRoomMap.set(String(row.user_id),room)});
  const profiles=new Map((profilesResult.data||[]).map(p=>[String(p.id),p]));
  const visible=ids.filter(id=>online.has(id)||memberRoomMap.has(id));
- const people=visible.map(id=>({profile:profiles.get(id),presence:presenceMap.get(id)||{},room:memberRoomMap.get(id)||roomMap.get(String(presenceMap.get(id)?.room_id||''))||null})).filter(x=>x.profile);
+ const people=visible.map(id=>{const presence=presenceMap.get(id)||{};const presenceRoom=presence.room_id?roomMap.get(String(presence.room_id)):null;return {profile:profiles.get(id),presence,room:presenceRoom||memberRoomMap.get(id)||null}}).filter(x=>x.profile);
  if(!people.length){box.innerHTML='<p class="hint">មិនមានមិត្តភក្តិកំពុង Online ទេ។</p>';return}
  box.innerHTML=people.map(({profile:p,presence,room})=>{
   const name=p.display_name||'មិត្តភក្តិ';
