@@ -4343,3 +4343,17 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   border-color:#d8b8ff!important;
   box-shadow:0 0 0 2px rgba(190,150,255,.2)!important;
 }
+
+
+.nan-room-pin-error{
+  display:block;
+  margin-top:8px;
+  color:#ff9cae;
+  font-size:11px;
+  font-weight:700;
+  text-align:left;
+}
+.nan-room-pin-input-wrap input[aria-invalid="true"]{
+  border-color:#ff8298!important;
+  box-shadow:0 0 0 2px rgba(255,110,140,.16)!important;
+}
