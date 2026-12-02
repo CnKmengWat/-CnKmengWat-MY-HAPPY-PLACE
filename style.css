@@ -4426,3 +4426,50 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   border-color:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* NAN PARTY: final transparent room theme — remove every pale/white surface */
+#voicePanel .voice-card.voice-room-lit,
+#voicePanel .voice-lit-header,
+#voicePanel .voice-room-reward,
+#voicePanel .voice-room-lit .voice-status,
+#voicePanel .voice-room-lit .voice-seat-level,
+#voicePanel .voice-room-lit .voice-people,
+#voicePanel .voice-room-lit .voice-person,
+#voicePanel .voice-room-lit .voice-person-avatar,
+#voicePanel .voice-room-lit .empty-seat-icon,
+#voicePanel .voice-room-lit .empty-seat b,
+#voicePanel .voice-room-lit .voice-party-tools,
+#voicePanel .voice-room-lit .voice-chat-messages,
+#voicePanel .voice-room-lit .voice-chat-inline-form,
+#voicePanel .voice-room-lit .voice-chat-inline-form input,
+#voicePanel .voice-room-lit .voice-tool-row .voice-round-btn,
+#voicePanel .voice-room-lit .voice-more-wrap .voice-menu-button,
+#voicePanel .voice-close,
+#voicePanel .voice-id-copy,
+#voicePanel .voice-member-count{
+  background:transparent!important;background-color:transparent!important;box-shadow:none!important;
+}
+#voicePanel .voice-lit-header,#voicePanel .voice-room-reward,
+#voicePanel .voice-room-lit .voice-status,#voicePanel .voice-room-lit .voice-seat-level,
+#voicePanel .voice-room-lit .voice-people,#voicePanel .voice-room-lit .voice-person-avatar,
+#voicePanel .voice-room-lit .empty-seat-icon,#voicePanel .voice-room-lit .voice-chat-inline-form,
+#voicePanel .voice-room-lit .voice-tool-row .voice-round-btn,
+#voicePanel .voice-room-lit .voice-more-wrap .voice-menu-button,
+#voicePanel .voice-close,#voicePanel .voice-id-copy,#voicePanel .voice-member-count{
+  border-color:rgba(221,190,255,.28)!important;
+}
+#voicePanel .voice-lit-header,#voicePanel .voice-lit-title h2,#voicePanel .voice-room-reward,
+#voicePanel .voice-room-lit .voice-status,#voicePanel .voice-room-lit .voice-seat-level,
+#voicePanel .voice-room-lit .voice-person,#voicePanel .voice-room-lit .voice-person b,
+#voicePanel .voice-room-lit .voice-person small,#voicePanel .voice-room-lit .voice-person-name,
+#voicePanel .voice-room-lit .voice-chat-line,#voicePanel .voice-room-lit .voice-chat-name,
+#voicePanel .voice-room-lit .voice-chat-text,#voicePanel .voice-close,
+#voicePanel .voice-room-lit .voice-tool-row .voice-round-btn,
+#voicePanel .voice-room-lit .voice-more-wrap .voice-menu-button{
+  color:#fff!important;
+}
+#voicePanel .voice-id-row small,#voicePanel .voice-room-lit .voice-chat-inline-form input::placeholder{color:rgba(255,255,255,.68)!important}
+#voicePanel .voice-room-lit .voice-chat-inline-form input{color:#fff!important;border:0!important}
+#voicePanel .voice-room-lit .empty-seat b{background:transparent!important;border:1px solid rgba(221,190,255,.25)!important;color:#fff!important}
+#voicePanel .voice-room-lit .voice-person-avatar,#voicePanel .voice-room-lit .empty-seat-icon{border-color:rgba(221,190,255,.35)!important}
