@@ -195,14 +195,25 @@ async function loadOnlineFriends(){
  ]);
  if(profilesResult.error){box.innerHTML='<p class="hint">ទាញ Profile មិត្តភក្តិមិនបាន។</p>';console.warn(profilesResult.error);return}
  const memberRows=membersResult.error?[]:(membersResult.data||[]);
- const roomIds=[...new Set(memberRows.map(row=>String(row.room_id||'')).filter(Boolean))];
+ const roomIds=[...new Set([...memberRows.map(row=>String(row.room_id||'')),...ids.map(id=>String(presenceMap.get(id)?.room_id||''))].filter(Boolean))];
  let roomMap=new Map();
- if(roomIds.length){const roomsResult=await client.from('rooms').select('id,title,room_code').in('id',roomIds);if(!roomsResult.error)roomMap=new Map((roomsResult.data||[]).map(room=>[String(room.id),room]));else console.warn('Friend room lookup failed:',roomsResult.error)}
+ if(roomIds.length){
+  const roomsResult=await client.from('rooms').select('id,title,room_code,host_id').in('id',roomIds);
+  if(!roomsResult.error)roomMap=new Map((roomsResult.data||[]).map(room=>[String(room.id),room]));
+  else console.warn('Friend room lookup failed:',roomsResult.error);
+ }
+ const ownerIds=[...new Set([...roomMap.values()].map(room=>String(room.host_id||'')).filter(Boolean))];
+ let ownerMap=new Map();
+ if(ownerIds.length){
+  const ownersResult=await client.from('profiles').select('id,display_name').in('id',ownerIds);
+  if(!ownersResult.error)ownerMap=new Map((ownersResult.data||[]).map(owner=>[String(owner.id),owner.display_name||'ម្ចាស់ Room']));
+  else console.warn('Room owner lookup failed:',ownersResult.error);
+ }
  const memberRoomMap=new Map();
  memberRows.forEach(row=>{const room=roomMap.get(String(row.room_id));if(room&&!memberRoomMap.has(String(row.user_id)))memberRoomMap.set(String(row.user_id),room)});
  const profiles=new Map((profilesResult.data||[]).map(p=>[String(p.id),p]));
  const visible=ids.filter(id=>online.has(id)||memberRoomMap.has(id));
- const people=visible.map(id=>({profile:profiles.get(id),presence:presenceMap.get(id)||{},room:memberRoomMap.get(id)||null})).filter(x=>x.profile);
+ const people=visible.map(id=>({profile:profiles.get(id),presence:presenceMap.get(id)||{},room:memberRoomMap.get(id)||roomMap.get(String(presenceMap.get(id)?.room_id||''))||null})).filter(x=>x.profile);
  if(!people.length){box.innerHTML='<p class="hint">មិនមានមិត្តភក្តិកំពុង Online ទេ។</p>';return}
  box.innerHTML=people.map(({profile:p,presence,room})=>{
   const name=p.display_name||'មិត្តភក្តិ';
@@ -210,8 +221,9 @@ async function loadOnlineFriends(){
   const roomId=room?.id||presence.room_id||'';
   const roomTitle=String(room?.title||presence.room_title||'NANORA Voice');
   const roomCode=String(room?.room_code||presence.room_code||'');
+  const ownerName=room?.host_id?ownerMap.get(String(room.host_id))||'ម្ចាស់ Room': 'ម្ចាស់ Room មិនស្គាល់';
   const inRoom=!!roomId;
-  const roomStatus=inRoom?'<small class="online-friend-room">🟢 Online · 🎙️ នៅក្នុង Room · '+escapePostHtml(roomTitle)+'</small>':'<small class="online-friend-room">🟢 Online</small>';
+  const roomStatus=inRoom?'<small class="online-friend-room">🎙️ កំពុងនៅក្នុង Room របស់ '+escapePostHtml(ownerName)+'</small>':'<small class="online-friend-room">🟢 Online</small>';
   const joinButton=inRoom?'<button type="button" class="online-friend-join" data-friend-room-id="'+escapePostHtml(roomId)+'" data-friend-room-title="'+escapePostHtml(roomTitle)+'" data-friend-room-code="'+escapePostHtml(roomCode)+'">ចូលតាមមិត្ត</button>':'';
   return '<div class="person online-friend-card" title="'+escapePostHtml(name)+'"><div class="face online-friend-avatar">'+avatar+'<i class="online-friend-dot" aria-label="Online"></i></div><div class="online-friend-meta"><b>'+escapePostHtml(name)+'</b>'+roomStatus+'</div>'+joinButton+'</div>';
  }).join('');
