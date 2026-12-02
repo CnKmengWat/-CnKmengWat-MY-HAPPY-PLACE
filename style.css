@@ -4168,3 +4168,10 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   #profile.lit-profile .lit-profile-heading{gap:12px!important;margin-top:-70px!important}
   #profile.lit-profile .profile-avatar{width:88px!important;height:88px!important;min-width:88px!important;flex-basis:88px!important}
 }
+
+/* Live online friend avatar treatment */
+.person .online-friend-avatar{position:relative;overflow:visible;background:#282431;border:2px solid #45d483;}
+.person .online-friend-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.person .online-friend-avatar>span{display:grid;width:100%;height:100%;place-items:center;border-radius:50%;font-size:19px;font-weight:700;color:#fff;}
+.person .online-friend-dot{position:absolute;right:-1px;bottom:1px;width:12px;height:12px;border:2px solid #100e14;border-radius:50%;background:#35d879;}
+.person>span{display:block;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 auto;}
