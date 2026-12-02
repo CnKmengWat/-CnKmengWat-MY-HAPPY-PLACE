@@ -4483,3 +4483,21 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 #voicePanel .voice-room-lit .voice-chat-inline-form input{color:#fff!important;border:0!important}
 #voicePanel .voice-room-lit .empty-seat b{background:transparent!important;border:1px solid rgba(221,190,255,.25)!important;color:#fff!important}
 #voicePanel .voice-room-lit .voice-person-avatar,#voicePanel .voice-room-lit .empty-seat-icon{border-color:rgba(221,190,255,.35)!important}
+
+
+/* Party chat: remove message boxes and outlines only; keep message text and controls. */
+#voicePanel .voice-chat-messages,
+#voicePanel .voice-chat-inline,
+#voicePanel .voice-chat-line,
+#voicePanel .voice-chat-line.is-own,
+#voicePanel .voice-chat-name,
+#voicePanel .voice-chat-text{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#voicePanel .voice-chat-line{
+  border-radius:0!important;
+}
