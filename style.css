@@ -4286,3 +4286,15 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   color:#e8caff;
   border-bottom-color:#d47cdb;
 }
+
+
+/* NANORA: compact ROOM LOCKED badge */
+#voicePanel #voiceRoomLockIndicator{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:max-content!important;
+  height:17px!important;min-height:17px!important;max-height:17px!important;
+  margin:0!important;padding:1px 4px!important;box-sizing:border-box!important;
+  border-radius:7px!important;font-size:8px!important;line-height:1!important;
+  font-weight:700!important;letter-spacing:0!important;white-space:nowrap!important;
+}
+#voicePanel #voiceRoomLockIndicator[hidden]{display:none!important}
