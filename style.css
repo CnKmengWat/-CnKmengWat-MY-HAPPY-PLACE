@@ -4644,3 +4644,27 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
  border:0!important;
  padding:0!important;
 }
+
+
+/* NAN PARTY: force the latest sent message text to remain visible beside the sender name. */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line:not(.voice-chat-system) .voice-chat-name{
+ display:inline-block!important;flex:0 0 auto!important;position:static!important;
+ visibility:visible!important;opacity:1!important;color:#f0aee0!important;
+ width:auto!important;max-width:35%!important;font-size:12px!important;
+ line-height:24px!important;white-space:nowrap!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line:not(.voice-chat-system) .voice-chat-text{
+ display:inline-block!important;flex:0 1 auto!important;position:static!important;
+ visibility:visible!important;opacity:1!important;color:#fff!important;
+ width:auto!important;max-width:65%!important;min-width:0!important;
+ font-size:12px!important;line-height:24px!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ background:transparent!important;border:0!important;padding:0!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line:not(.voice-chat-system){
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:center!important;gap:6px!important;
+ width:100%!important;height:24px!important;min-height:24px!important;
+ max-height:24px!important;padding:0!important;margin:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
