@@ -4360,8 +4360,7 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 
 
 /* Waiting members below the voice seats */
-.voice-waiting-list{grid-column:1/-1;width:100%;margin:8px 0 4px;padding:10px 9px;border:1px solid rgba(180,150,255,.22);border-radius:14px;background:rgba(30,20,55,.42)}
-.voice-waiting-title{font-size:11px;font-weight:700;color:#cfc0ff;margin:0 0 8px;text-align:left}
+.voice-waiting-list{grid-column:1/-1;width:100%;margin:8px 0 4px;padding:0;border:0;border-radius:0;background:transparent}
 .voice-waiting-members{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:12px}
 .voice-waiting-member{display:flex;flex:0 0 58px;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:3px 2px;background:transparent}
 .voice-waiting-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#59418c;color:white;font-size:15px;font-weight:700;border:1px solid rgba(190,160,255,.5)}
