@@ -4288,13 +4288,15 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 }
 
 
-/* NANORA: compact ROOM LOCKED badge */
+/* NANORA: LOCKED badge matches the ROOM ID text size and frame */
 #voicePanel #voiceRoomLockIndicator{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:max-content!important;
-  height:17px!important;min-height:17px!important;max-height:17px!important;
-  margin:0!important;padding:1px 4px!important;box-sizing:border-box!important;
-  border-radius:7px!important;font-size:8px!important;line-height:1!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:3px 7px!important;box-sizing:border-box!important;
+  border-radius:7px!important;font-size:10px!important;line-height:1.3!important;
   font-weight:700!important;letter-spacing:0!important;white-space:nowrap!important;
+  color:#fff!important;background:rgba(255,255,255,.1)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
 }
 #voicePanel #voiceRoomLockIndicator[hidden]{display:none!important}
