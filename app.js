@@ -512,12 +512,16 @@ function ensureVoicePanel(){
  ];
  let selectedVoiceGift=voiceGiftItems[0],voiceGiftQuantity=1,activeVoiceGiftTab='Gift';
  let voiceGiftRecipients=[];
+ const getVoiceGiftInRoomIds=()=>{
+  if(!liveRoom||!liveRoom.localParticipant)return [];
+  return [...liveRoom.remoteParticipants.values()].map(p=>String(p.identity)).filter(id=>id&&id!==String(user?.id));
+ };
  const getVoiceGiftOnMicIds=()=>{
   if(!liveRoom)return [];
   return [...liveRoom.remoteParticipants.values()].filter(p=>{
    const mic=[...(p.audioTrackPublications?.values?.()||[])].find(pub=>pub.source==='microphone');
    return !!mic&&!mic.isMuted;
-  }).map(p=>String(p.identity)).filter(id=>id&&id!==String(user?.id)&&voiceGiftRecipients.some(member=>String(member.id)===id));
+  }).map(p=>String(p.identity)).filter(id=>id&&id!==String(user?.id)&&getVoiceGiftInRoomIds().includes(id));
  };
  const renderVoiceGiftRecipient=()=>{
   const select=$('voiceGiftRecipient'),list=$('voiceGiftRecipientList'),name=$('voiceGiftRecipientName'),avatar=$('voiceGiftRecipientButton')?.querySelector('.voice-gift-recipient-avatar');
@@ -533,14 +537,13 @@ function ensureVoicePanel(){
  };
  const loadVoiceGiftRecipients=async()=>{
   const select=$('voiceGiftRecipient');select.innerHTML='<option value="">កំពុងទាញសមាជិក...</option>';
-  if(!client||!user||!currentVoiceRoomId){voiceGiftRecipients=[];select.innerHTML='<option value="">សូមចូល Room ជាមុន</option>';renderVoiceGiftRecipient();return}
-  const {data:members,error}=await client.from('room_members').select('user_id').eq('room_id',currentVoiceRoomId);
-  if(error)throw error;
-  const ids=[...new Set((members||[]).map(x=>x.user_id).filter(id=>id&&id!==user.id))];
-  if(!ids.length){voiceGiftRecipients=[];select.innerHTML='<option value="">មិនមានសមាជិកផ្សេងទៀត</option>';renderVoiceGiftRecipient();return}
+  if(!client||!user||!currentVoiceRoomId||!liveRoom){voiceGiftRecipients=[];select.innerHTML='<option value="">សូមចូល Room ជាមុន</option>';renderVoiceGiftRecipient();return}
+  const ids=getVoiceGiftInRoomIds();
+  if(!ids.length){voiceGiftRecipients=[];select.innerHTML='<option value="">មិនមានសមាជិកផ្សេងទៀតក្នុង Room</option>';renderVoiceGiftRecipient();return}
   const {data:profiles,error:profileError}=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);
   if(profileError)throw profileError;
-  voiceGiftRecipients=(profiles||[]).filter(p=>ids.includes(p.id));
+  const inRoom=new Set(getVoiceGiftInRoomIds());
+  voiceGiftRecipients=(profiles||[]).filter(p=>inRoom.has(String(p.id)));
   select.innerHTML='<option value="">ជ្រើសរើសអ្នកទទួល</option><option value="all_on_mic">All on mic</option><option value="all_in_party">All in the party</option>'+voiceGiftRecipients.map(p=>'<option value="'+escapeVoiceText(p.id)+'">'+escapeVoiceText(p.display_name||'NAN Friend')+'</option>').join('');
   if(voiceGiftRecipients.length===1)select.value=voiceGiftRecipients[0].id;
   renderVoiceGiftRecipient();
@@ -579,8 +582,10 @@ function ensureVoicePanel(){
   const selection=$('voiceGiftRecipient').value;
   if(!selection){toast('សូមជ្រើសរើសអ្នកទទួល Gift');return}
   if(!client||!user||!currentVoiceRoomId){toast('សូម Login និងចូល Room មុនផ្ញើ Gift');return}
+  const currentlyInRoom=new Set(getVoiceGiftInRoomIds());
   let recipientIds=selection==='all_on_mic'?getVoiceGiftOnMicIds():selection==='all_in_party'?voiceGiftRecipients.map(p=>String(p.id)):[selection];
-  recipientIds=[...new Set(recipientIds)].filter(id=>id&&id!==String(user.id));
+  recipientIds=[...new Set(recipientIds)].filter(id=>id&&id!==String(user.id)&&currentlyInRoom.has(String(id)));
+  if(selection!=='all_on_mic'&&selection!=='all_in_party'&&!recipientIds.length){await loadVoiceGiftRecipients();toast('សមាជិកនេះបានចេញពី Room ហើយ។ សូមជ្រើសរើសអ្នកដែលនៅក្នុង Room');return}
   if(!recipientIds.length){toast(selection==='all_on_mic'?'មិនមានសមាជិកបើក Mic ទេ':'មិនមានអ្នកទទួលក្នុង Party ទេ');return}
   const totalCost=Number(selectedVoiceGift.price)*voiceGiftQuantity*recipientIds.length;
   if(Number(coinBalance||0)<totalCost){toast('💎 មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ '+totalCost.toLocaleString()+' សម្រាប់ '+recipientIds.length+' នាក់');return}
