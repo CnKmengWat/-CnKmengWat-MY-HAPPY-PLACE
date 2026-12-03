@@ -5,6 +5,28 @@ if(url&&key&&!url.includes('YOUR_')&&!key.includes('YOUR_')&&window.supabase)cli
 const demoPeople=[['🐱','Mey 💗'],['🦊','Nirk ke'],['🐼','CG Team'],['🐻','Ra'],['🐸','Chuan CG']];
 const demoRooms=[['🎙️','សួស្តីមិត្តថ្មី room NAN','អ្នកស្តាប់ 12'],['🌙','Late Night Talk','អ្នកស្តាប់ 8'],['🎵','Music & Chill','អ្នកស្តាប់ 24'],['💜','Friendship Zone','អ្នកស្តាប់ 6']];
 function toast(t){let x=$('toast');if(!x){x=document.createElement('div');x.id='toast';x.className='toast';}if(x.parentElement!==document.body)document.body.appendChild(x);x.textContent=t;x.classList.add('show');clearTimeout(x._hideTimer);x._hideTimer=setTimeout(()=>x.classList.remove('show'),2300)}
+const NAN_FCM_VAPID_KEY='BBAhDldy8ZZFWN6Uhug_282d9ZHu17PvU9o4HATKR-bSoiJEsiriAH4Cmi7_8KerkwCZoUPRV5Pgh225q4mvM5U';
+async function registerFcmToken(){
+ if(!client||!user||!window.firebase||!('serviceWorker'in navigator)||!('Notification'in window)||Notification.permission!=='granted')return;
+ try{
+  const app=window.firebase.apps?.length?window.firebase.app():window.firebase.initializeApp({
+   apiKey:'AIzaSyAX8ciACNuzHIxeMm58NXQcnk89E0-dIlE',
+   authDomain:'nan-party.firebaseapp.com',
+   projectId:'nan-party',
+   storageBucket:'nan-party.firebasestorage.app',
+   messagingSenderId:'689089563799',
+   appId:'1:689089563799:web:4af31b77ea4e14aeb5edd2',
+   measurementId:'G-5KDR198M13'
+  });
+  const messaging=window.firebase.messaging(app);
+  const registration=await navigator.serviceWorker.ready;
+  const token=await messaging.getToken({vapidKey:NAN_FCM_VAPID_KEY,serviceWorkerRegistration:registration});
+  if(!token)return;
+  const {error}=await client.from('push_subscriptions').upsert({user_id:user.id,fcm_token:token,platform:'web',updated_at:new Date().toISOString()},{onConflict:'fcm_token'});
+  if(error)throw error;
+  console.log('NAN PARTY push token registered');
+ }catch(error){console.warn('FCM token registration failed:',error);toast('ភ្ជាប់ Push Notification មិនទាន់បាន៖ '+(error.message||'សូមសាកម្ដងទៀត'))}
+}
 async function showBrowserNotification(title,body,tag){
  if(!('Notification'in window)||Notification.permission!=='granted'||!document.hidden)return;
  try{
@@ -1298,9 +1320,11 @@ function addMessage(m){
 $('messageForm').onsubmit=async e=>{
  e.preventDefault();if(!client||!user||!activeConversationId)return;
  const body=$('messageInput').value.trim();if(!body)return;
- const {error}=await client.from('direct_messages').insert({conversation_id:activeConversationId,sender_id:user.id,body});
+ const conversationId=activeConversationId;
+ const {error}=await client.from('direct_messages').insert({conversation_id:conversationId,sender_id:user.id,body});
  if(error){$('chatMessage').textContent=error.message;return;}
  $('messageInput').value='';
+ client.functions.invoke('send-push-notification',{body:{type:'direct_message',conversation_id:conversationId}}).then(({error})=>{if(error)console.warn('Push send failed:',error)});
 };;
 
 function getSetting(name,fallback){try{const v=localStorage.getItem('nan_party_'+name);return v===null?fallback:JSON.parse(v)}catch(e){return fallback}}
@@ -1360,12 +1384,13 @@ $('settingsNotifications').onclick=async()=>{
  const permission=await Notification.requestPermission();
  updateNotificationButton();
  if(permission==='granted'){
+  await registerFcmToken();
   toast('បានបើក Notification ហើយ');
   if('serviceWorker'in navigator){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('NANORA',{body:'ការជូនដំណឹងបានបើករួចរាល់ 🔔',icon:'./assets/nan-party-play-store-icon.svg',tag:'nan-welcome'})}catch(e){}}
  }else toast('មិនទាន់អនុញ្ញាត Notification');
 };
 applySettings();
 $('logoutBtn').onclick=async()=>{stopOnlinePresence();if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
-if(client){client.auth.onAuthStateChange((event,session)=>{if(session?.user){const changed=user?.id!==session.user.id;user=session.user;updateProfile();if(changed){startNotificationListener();startBanListener();startOnlinePresence();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}}else if(event==='SIGNED_OUT'&&user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;stopOnlinePresence();if(banChannel){client.removeChannel(banChannel);banChannel=null}updateProfile();page('auth')}});client.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session?.user){user=data.session.user;updateProfile();if(await checkMyBan())return;try{await ensureProfile();startNotificationListener();startBanListener();startOnlinePresence()}catch(err){console.warn('Profile initialization failed:',err);toast('ទិន្នន័យ Profile មិនអាចទាញបានទេ។ សូមពិនិត្យ Database/RLS។')}}}).catch(err=>console.warn('Session restore failed:',err))}
+if(client){client.auth.onAuthStateChange((event,session)=>{if(session?.user){const changed=user?.id!==session.user.id;user=session.user;updateProfile();if(changed){startNotificationListener();startBanListener();startOnlinePresence();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}}else if(event==='SIGNED_OUT'&&user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;stopOnlinePresence();if(banChannel){client.removeChannel(banChannel);banChannel=null}updateProfile();page('auth')}});client.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session?.user){user=data.session.user;updateProfile();if(await checkMyBan())return;try{await ensureProfile();startNotificationListener();if(Notification.permission==='granted')registerFcmToken();startBanListener();startOnlinePresence()}catch(err){console.warn('Profile initialization failed:',err);toast('ទិន្នន័យ Profile មិនអាចទាញបានទេ។ សូមពិនិត្យ Database/RLS។')}}}).catch(err=>console.warn('Session restore failed:',err))}
 else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
 })();
