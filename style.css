@@ -4913,3 +4913,110 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 
 /* NAN PARTY Diamond Shop */
 .diamond-shop-overlay{position:fixed;inset:0;z-index:10050;background:rgba(5,3,12,.82);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}.diamond-shop-overlay[hidden]{display:none!important}.diamond-shop-panel{width:min(100%,470px);max-height:min(92dvh,850px);overflow:auto;background:radial-gradient(ellipse at 50% -15%,rgba(150,100,238,.3),transparent 48%),linear-gradient(160deg,#211633,#100e19 72%);border:1px solid rgba(190,151,255,.3);border-radius:25px;padding:19px 15px 14px;box-shadow:0 24px 80px #000b;color:#fff}.diamond-shop-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.diamond-shop-kicker{font-size:9px;letter-spacing:2px;color:#c7a8ff;font-weight:800}.diamond-shop-head h2{font-size:25px;margin:5px 0;color:#f1e6ff}.diamond-shop-head p{font-size:11px;color:#bcb0cc;margin:0}.diamond-shop-close{border:1px solid #ffffff24;background:#ffffff10;color:white;border-radius:50%;width:34px;height:34px;font-size:15px}.diamond-shop-wallet{display:flex;justify-content:space-between;align-items:center;margin:17px 0 10px;padding:13px 15px;border-radius:15px;background:linear-gradient(100deg,#37205b,#211b39);border:1px solid #a77bff45;font-size:12px;color:#d9c9f7}.diamond-shop-wallet strong{font-size:17px;color:#f7d77b}.diamond-shop-rate{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#c7bdd6;margin:0 3px 12px}.diamond-shop-rate span{color:#f6ce70}.diamond-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.diamond-package{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:12px 6px 11px;border:1px solid #9e79db55;border-radius:16px;background:linear-gradient(155deg,#302246,#1c1929);color:#fff;box-shadow:inset 0 1px #ffffff0d;cursor:pointer}.diamond-package:active{transform:scale(.98)}.diamond-package-art{font-size:28px;filter:drop-shadow(0 3px 8px #a77bff88)}.diamond-package b{font-size:21px;line-height:1.15;color:#e5d3ff}.diamond-package small{font-size:10px;color:#bdb0d2}.diamond-package em{font-style:normal;font-size:9px;color:#f4ce76;margin:3px 0}.diamond-package>strong{font-size:14px;background:linear-gradient(90deg,#a77aff,#7044c7);border-radius:20px;padding:6px 19px;margin-top:3px;min-width:82px}.diamond-package.popular{border-color:#f1ca73;box-shadow:0 0 0 1px #f1ca7330,inset 0 0 25px #d7a74c12}.diamond-popular-tag{position:absolute;top:0;right:0;border-radius:0 14px 0 10px;padding:4px 7px;background:#e8bd5c;color:#291b08;font-size:8px;font-weight:900}.diamond-package-large{grid-column:1/-1;min-height:115px;background:linear-gradient(100deg,#392451,#241b39 60%,#3b2856)}.diamond-shop-footnote{text-align:center;font-size:9px;line-height:1.5;color:#8f849f;margin:13px 4px 0}@media(max-width:360px){.diamond-shop-panel{padding:15px 10px}.diamond-package b{font-size:18px}.diamond-package{padding:10px 4px}}
+
+
+/* NANORA chat refresh — Party Room + private chat */
+#voicePanel .voice-room-lit .voice-party-tools{
+  background:linear-gradient(145deg,rgba(250,245,255,.97),rgba(235,225,250,.96))!important;
+  border:1px solid rgba(169,132,211,.42)!important;
+  border-radius:22px!important;
+  padding:10px!important;
+  box-shadow:0 10px 28px rgba(26,12,45,.22),inset 0 1px 0 #fff!important;
+  color:#39264f!important;
+}
+#voicePanel .voice-room-lit .voice-chat-messages{
+  height:150px!important;min-height:90px!important;max-height:24vh!important;
+  overflow-y:auto!important;display:flex!important;flex-direction:column!important;
+  gap:8px!important;padding:7px 5px 10px!important;
+  color:#49345e!important;
+}
+#voicePanel .voice-room-lit .voice-chat-line{
+  display:flex!important;align-items:flex-start!important;flex-wrap:wrap!important;
+  gap:5px 7px!important;padding:7px 10px!important;max-width:94%!important;
+  width:fit-content!important;border-radius:15px 15px 15px 5px!important;
+  background:#fff!important;border:1px solid #e7d9f4!important;
+  color:#49345e!important;font-size:12px!important;
+  box-shadow:0 2px 7px rgba(76,43,104,.07)!important;
+}
+#voicePanel .voice-room-lit .voice-chat-line.is-own{
+  align-self:flex-end!important;margin-left:auto!important;
+  border-radius:15px 15px 5px 15px!important;
+  background:linear-gradient(135deg,#8d63c8,#a77cdb)!important;
+  border-color:#9b70d0!important;color:#fff!important;
+}
+#voicePanel .voice-room-lit .voice-chat-name{font-weight:800!important;color:#865bb4!important}
+#voicePanel .voice-room-lit .voice-chat-line.is-own .voice-chat-name,
+#voicePanel .voice-room-lit .voice-chat-line.is-own .voice-chat-text{color:#fff!important}
+#voicePanel .voice-room-lit .voice-chat-text{color:#49345e!important;overflow-wrap:anywhere!important}
+#voicePanel .voice-room-lit .voice-tool-row{display:flex!important;align-items:center!important;gap:7px!important}
+#voicePanel .voice-room-lit .voice-chat-inline-form{
+  flex:1 1 auto!important;min-width:0!important;margin:0!important;
+  padding:3px 8px!important;border:1px solid #d7c3ec!important;
+  border-radius:24px!important;background:#fff!important;
+  box-shadow:inset 0 1px 3px rgba(60,35,85,.06)!important;
+}
+#voicePanel .voice-room-lit #voiceChatInput{
+  color:#49345e!important;-webkit-text-fill-color:#49345e!important;
+  caret-color:#865bb4!important;font-size:13px!important;
+}
+#voicePanel .voice-room-lit #voiceChatInput::placeholder{
+  color:#a493b5!important;-webkit-text-fill-color:#a493b5!important;
+}
+#voicePanel .voice-room-lit .voice-round-btn{
+  border:1px solid #d8c5ec!important;
+  background:linear-gradient(145deg,#fff,#eee4fa)!important;
+  color:#7951a8!important;box-shadow:0 3px 9px rgba(70,43,99,.1)!important;
+}
+#voicePanel .voice-room-lit .voice-control-group{gap:5px!important}
+
+/* Private Chat page: NANORA lavender conversation theme */
+#messagesPage #realChat{
+  background:linear-gradient(160deg,#fbf8ff,#f0e8fa)!important;
+  border:1px solid #e3d4f1!important;border-radius:22px!important;
+  padding:10px!important;color:#49345e!important;
+  box-shadow:0 8px 24px rgba(63,39,83,.1)!important;
+}
+#messagesPage .chat-head{
+  align-items:center!important;padding:9px 7px 12px!important;
+  border-bottom:1px solid #e4d8ef!important;
+}
+#messagesPage .chat-head button{color:#8058ad!important}
+#messagesPage .chat-head-copy b{color:#49345e!important}
+#messagesPage .chat-head-copy small{color:#9985ad!important}
+#messagesPage .chat-head-mark{color:#966ac2!important}
+#messagesPage .messages{
+  background:transparent!important;padding:12px 7px!important;
+  height:48vh!important;min-height:220px!important;
+  color:#49345e!important;
+}
+#messagesPage .bubble{
+  background:#fff!important;color:#49345e!important;
+  border:1px solid #e7dcf1!important;border-radius:17px 17px 17px 5px!important;
+  box-shadow:0 2px 8px rgba(67,43,91,.06)!important;
+  padding:10px 13px!important;font-size:13px!important;
+}
+#messagesPage .bubble.mine{
+  margin-left:auto!important;color:#fff!important;
+  background:linear-gradient(135deg,#8d63c8,#a77cdb)!important;
+  border-color:#9b70d0!important;border-radius:17px 17px 5px 17px!important;
+}
+#messagesPage .composer{
+  align-items:center!important;gap:8px!important;padding:7px!important;
+  background:#fff!important;border:1px solid #dfcfef!important;
+  border-radius:28px!important;box-shadow:0 3px 10px rgba(67,43,91,.07)!important;
+}
+#messagesPage .composer input{
+  background:transparent!important;color:#49345e!important;
+  border:0!important;box-shadow:none!important;padding:10px 8px!important;
+}
+#messagesPage .composer input::placeholder{color:#a493b5!important}
+#messagesPage .composer button{
+  width:40px!important;height:40px!important;flex:0 0 40px!important;
+  padding:0!important;border-radius:50%!important;
+  background:linear-gradient(135deg,#8d63c8,#ad83dc)!important;
+  color:#fff!important;
+}
+@media(max-width:380px){
+  #voicePanel .voice-room-lit .voice-chat-messages{height:125px!important}
+  #messagesPage .messages{height:44vh!important}
+}
