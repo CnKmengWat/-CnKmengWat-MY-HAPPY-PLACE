@@ -6003,3 +6003,17 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu button[data-chat-action
   text-indent:0!important;
   justify-content:center!important;align-items:center!important;
 }
+
+/* Shrink each three-dot menu action frame to the text width plus small padding. */
+body.messages-mode #messagesPage #realChat #chatMoreMenu{
+  width:max-content!important;min-width:0!important;max-width:calc(100vw - 32px)!important;
+  padding:7px!important;align-items:center!important;
+}
+body.messages-mode #messagesPage #realChat #chatMoreMenu > button,
+body.messages-mode #messagesPage #realChat #chatMoreMenu button[data-chat-action]{
+  display:block!important;align-self:center!important;
+  width:max-content!important;min-width:0!important;max-width:calc(100vw - 48px)!important;
+  min-height:0!important;height:auto!important;
+  padding:9px 10px!important;margin:0!important;
+  white-space:nowrap!important;text-align:center!important;
+}
