@@ -5918,3 +5918,7 @@ body.messages-mode #messagesPage #realChat .composer button[type="submit"]{
   color:#fff!important;font-size:23px!important;font-weight:800!important;
   box-shadow:0 3px 12px rgba(110,65,155,.3)!important;
 }
+
+
+/* Slightly lower the full private-chat panel from the top edge. */
+body.messages-mode #messagesPage{top:8px!important}
