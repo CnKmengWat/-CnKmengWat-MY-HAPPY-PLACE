@@ -5834,3 +5834,9 @@ body.home-mode .top.nan-main-header .notification-bell{
   background:#f9eaf4!important;color:#8b4a9e!important;font-size:19px!important;
   box-shadow:none!important;padding:0!important;
 }
+
+
+/* NANORA Cambodia gift photos */
+.voice-gift-art img{display:block;width:100%;height:68px;max-width:100%;object-fit:cover;border-radius:10px;background:#251832;box-shadow:0 3px 12px rgba(0,0,0,.28)}
+.voice-gift-item[data-voice-gift^="num-"]{background:linear-gradient(160deg,rgba(112,48,158,.16),rgba(20,14,32,.24));border-color:rgba(190,137,255,.12)}
+.voice-gift-item[data-voice-gift^="num-"].selected{border-color:#b77aff;background:rgba(157,104,231,.16)}
