@@ -4713,3 +4713,31 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .edit-profile-screen .edit-upload-input:focus-visible + .edit-file-trigger{
   outline:2px solid #c69aff;outline-offset:3px;
 }
+
+/* NANORA gift picker */
+.voice-gift-overlay[hidden]{display:none!important}
+.voice-gift-overlay{position:absolute;inset:0;z-index:100020;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.58);backdrop-filter:blur(2px)}
+.voice-gift-sheet{width:100%;height:min(78dvh,760px);min-height:480px;display:flex;flex-direction:column;overflow:hidden;background:#252327;color:#f7f4fa;border-radius:24px 24px 0 0;padding:0 14px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.voice-gift-header{height:62px;flex:0 0 62px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;color:#c9c5cf}
+.voice-gift-header b{display:flex;align-items:center;gap:8px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;background:#343137;border-radius:24px;padding:10px 14px;font-weight:600}
+.voice-gift-header button{margin-left:auto;border:0;background:transparent;color:#aaa5b0;font-size:27px;width:34px;height:38px}
+.voice-gift-tabs{height:62px;flex:0 0 62px;display:flex;align-items:center;gap:clamp(10px,3vw,24px);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.voice-gift-tabs::-webkit-scrollbar{display:none}
+.voice-gift-tabs button{position:relative;flex:0 0 auto;border:0;background:none;color:#aaa6b0;font-size:15px;padding:12px 2px}
+.voice-gift-tabs button.active{color:#fff;font-weight:700}
+.voice-gift-tabs button.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:4px;background:#f3eff8}
+.voice-gift-charm{font-size:12px;color:#89848f;padding:8px 2px 12px}
+.voice-gift-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(118px,auto);gap:8px 5px;padding:2px 0 16px;align-content:start}
+.voice-gift-item{min-width:0;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid transparent;border-radius:13px;background:transparent;color:#f7f4fa;padding:6px 3px}
+.voice-gift-item.selected{border-color:#a879ed;background:rgba(157,104,231,.08)}
+.voice-gift-art{height:74px;width:100%;display:flex;align-items:center;justify-content:center;font-size:48px;line-height:1.1;filter:drop-shadow(0 4px 7px rgba(0,0,0,.28))}
+.voice-gift-name{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:12px;color:#f6f3f8}
+.voice-gift-price{font-size:11px;color:#92909a}
+.voice-gift-footer{flex:0 0 62px;display:flex;align-items:center;gap:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.voice-gift-wallet,.voice-gift-quantity{height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:24px;background:#39363e;padding:0 15px;color:#fff}
+.voice-gift-wallet{margin-right:auto;color:#5bd8f5}
+.voice-gift-wallet b{color:#fff;font-size:14px}
+.voice-gift-quantity{gap:10px}
+.voice-gift-quantity button{border:0;background:none;color:#fff;font-size:18px;padding:3px}
+.voice-gift-send{height:46px;min-width:112px;border:0;border-radius:24px;background:#9164e9;color:#fff;font-size:15px;font-weight:700;padding:0 24px}
+@media(max-width:380px){.voice-gift-sheet{padding-left:9px;padding-right:9px}.voice-gift-tabs{gap:12px}.voice-gift-tabs button{font-size:13px}.voice-gift-art{font-size:42px}.voice-gift-grid{grid-auto-rows:minmax(108px,auto)}.voice-gift-item{min-height:108px}.voice-gift-footer{gap:6px}.voice-gift-wallet,.voice-gift-quantity{padding:0 10px}.voice-gift-send{min-width:88px;padding:0 15px}}
