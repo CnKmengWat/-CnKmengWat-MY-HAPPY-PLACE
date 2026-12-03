@@ -1326,6 +1326,23 @@ $('authForm').onsubmit=async e=>{
   submit.disabled=false;submit.textContent=mode==='login'?'ចូលគណនី':'បង្កើតគណនី';
  }
 };
+function chatLocalStore(key,fallback={}){try{return JSON.parse(localStorage.getItem('nan_party_chat_'+key)||'null')||fallback}catch(e){return fallback}}
+function chatPeerBlocked(peerId=activeChatUserId){const list=chatLocalStore('blocked_'+user?.id,{});return !!list[String(peerId)]}
+function chatPeerAlias(peerId=activeChatUserId,fallback=activeChatName){const names=chatLocalStore('aliases_'+user?.id,{});return names[String(peerId)]||fallback}
+function updateChatBlockState(){const blocked=chatPeerBlocked();const input=$('messageInput'),send=$('messageForm')?.querySelector('button[type="submit"]');if(input)input.disabled=blocked;if(send)send.disabled=blocked;if($('chatMessage'))$('chatMessage').textContent=blocked?'អ្នកបាន Block មិត្តនេះ។ សូម Unblock មុនផ្ញើសារ។':'';const action=$('chatMenuBlock');if(action)action.textContent=blocked?'♻️ Unblock មិត្ត':'⛔ Block មិត្ត'}
+function applyDirectChatBackground(){const box=$('messages');if(!box||!user||!activeChatUserId)return;const bg=chatLocalStore('backgrounds_'+user.id,{})[String(activeChatUserId)];box.style.backgroundImage=bg?'url("'+bg+'")':'none';box.style.backgroundSize='cover';box.style.backgroundPosition='center';box.style.backgroundRepeat='no-repeat';box.style.backgroundColor=bg?'transparent':''}
+function openChatMoreMenu(){const menu=$('chatMoreMenu');if(!menu)return;menu.hidden=!menu.hidden;if(!menu.hidden)updateChatBlockState()}
+function initDirectChatMenu(){
+ const more=$('chatMoreButton'),menu=$('chatMoreMenu'),file=$('chatBackgroundFile');
+ if(more)more.onclick=e=>{e.stopPropagation();openChatMoreMenu()};
+ if(menu)menu.onclick=async e=>{const action=e.target.closest('[data-chat-action]')?.dataset.chatAction;if(!action)return;menu.hidden=true;
+  if(action==='background'){file?.click();return}
+  if(action==='rename'){const current=chatPeerAlias();const next=prompt('ដាក់ឈ្មោះមិត្តក្នុង Chat',current);if(next===null)return;const name=next.trim().slice(0,40);if(!name){toast('សូមបញ្ចូលឈ្មោះ');return}const names=chatLocalStore('aliases_'+user.id,{});names[String(activeChatUserId)]=name;localStorage.setItem('nan_party_chat_aliases_'+user.id,JSON.stringify(names));activeChatName=name;$('chatTitle').textContent=name;toast('បានប្ដូរឈ្មោះក្នុង Chat ហើយ');return}
+  if(action==='block'){const blocked=chatPeerBlocked();if(blocked){const list=chatLocalStore('blocked_'+user.id,{});delete list[String(activeChatUserId)];localStorage.setItem('nan_party_chat_blocked_'+user.id,JSON.stringify(list));toast('បាន Unblock មិត្តហើយ')}else{if(!confirm('តើអ្នកចង់ Block មិត្តនេះមែនទេ? អ្នកនឹងមិនអាចផ្ញើសារទៅគាត់បានទេ។'))return;const list=chatLocalStore('blocked_'+user.id,{});list[String(activeChatUserId)]=true;localStorage.setItem('nan_party_chat_blocked_'+user.id,JSON.stringify(list));toast('បាន Block មិត្តនេះហើយ')}updateChatBlockState();return}
+ };
+ if(file)file.onchange=()=>{const picked=file.files?.[0];if(!picked)return;if(!picked.type.startsWith('image/')){toast('សូមជ្រើសរើសរូបភាព');file.value='';return}if(picked.size>1800000){toast('រូបភាពធំពេក សូមជ្រើសរើសក្រោម 1.8MB');file.value='';return}const reader=new FileReader();reader.onload=()=>{try{const all=chatLocalStore('backgrounds_'+user.id,{});all[String(activeChatUserId)]=reader.result;localStorage.setItem('nan_party_chat_backgrounds_'+user.id,JSON.stringify(all));applyDirectChatBackground();toast('បានប្ដូរ Background ហើយ')}catch(e){toast('រក្សាទុក Background មិនបានទេ')}};reader.readAsDataURL(picked);file.value=''};
+ document.addEventListener('click',e=>{if(menu&&!menu.hidden&&!e.target.closest('.chat-more-wrap'))menu.hidden=true});
+}
 async function openDirectConversation(otherUserId,otherName='NAN Friend'){
  if(!client||!user){page('auth');toast('សូម Login មុនប្រើ Chat');return;}
  if(otherUserId===user.id){toast('មិនអាច Chat ជាមួយគណនីខ្លួនឯងបានទេ');return;}
@@ -1346,12 +1363,14 @@ async function openDirectConversation(otherUserId,otherName='NAN Friend'){
  if(error||!conversationId){$('messages').innerHTML='';$('chatMessage').textContent=error?.message||'មិនអាចបង្កើត Private Chat បានទេ';return;}
  activeConversationId=conversationId;
  activeChatUserId=otherUserId;
- activeChatName=otherName;
+ activeChatName=chatPeerAlias(otherUserId,otherName);
+ $('chatTitle').textContent=activeChatName;
  $('chatHeadAvatar').textContent=(otherName||'N').slice(0,1).toUpperCase();
  $('chatPeerStatus').textContent='Online';
  const {data:peer}=await client.from('profiles').select('avatar_url').eq('id',otherUserId).maybeSingle();
  if(peer?.avatar_url)$('chatHeadAvatar').innerHTML='<img src="'+escapePostHtml(peer.avatar_url)+'" alt="">';
  await loadMessages();
+ applyDirectChatBackground();updateChatBlockState();
 }
 async function loadChats(){
  const list=$('conversationList');
@@ -1399,7 +1418,7 @@ async function loadMessages(){
  }).subscribe();
 }
 function addMessage(m){
- const own=m.sender_id===user.id;
+ const own=m.sender_id===user.id;if(!own&&chatPeerBlocked(m.sender_id))return;
  const profile=Array.isArray(m.profiles)?m.profiles[0]:m.profiles;
  const name=profile?.display_name||(own?'អ្នក':'មិត្តភក្តិ');
  const avatar=profile?.avatar_url;
@@ -1412,8 +1431,9 @@ function addMessage(m){
   '<div class="bubble">'+escapePostHtml(m.body||'')+'</div>'+(own?'<small class="dm-message-state">✓ បានផ្ញើ</small>':'')+'</div>';
  $('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight;
 }
+initDirectChatMenu();
 $('messageForm').onsubmit=async e=>{
- e.preventDefault();if(!client||!user||!activeConversationId)return;
+ e.preventDefault();if(!client||!user||!activeConversationId)return;if(chatPeerBlocked()){updateChatBlockState();return;}
  const body=$('messageInput').value.trim();if(!body)return;
  const conversationId=activeConversationId;
  const {error}=await client.from('direct_messages').insert({conversation_id:conversationId,sender_id:user.id,body});
