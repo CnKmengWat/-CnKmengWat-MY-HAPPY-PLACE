@@ -5450,3 +5450,72 @@ body.messages-mode .bottom-nav{display:none!important}
   #messagesPage .dm-avatar{width:42px!important;height:42px!important;flex-basis:42px!important}
   #messagesPage .dm-message-row .bubble{font-size:15px!important;padding:12px 15px!important}
 }
+
+
+/* NANORA private chat: compact controls and full-viewport background. */
+#messagesPage .real-chat{
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
+#messagesPage .chat-head{
+  flex:0 0 66px!important;height:66px!important;min-height:66px!important;
+  padding:5px 10px!important;gap:8px!important;
+  background:rgba(83,28,151,.78)!important;
+}
+#messagesPage .chat-head>button#backChats{
+  width:32px!important;height:32px!important;flex:0 0 32px!important;
+  font-size:27px!important;
+}
+#messagesPage .chat-head-person{gap:8px!important}
+#messagesPage .chat-head-avatar{
+  width:42px!important;height:42px!important;flex:0 0 42px!important;
+  border-width:2px!important;
+}
+#messagesPage .chat-head-copy{gap:1px!important}
+#messagesPage .chat-head-copy b{font-size:14px!important;line-height:1.1!important}
+#messagesPage .chat-head-copy small{font-size:11px!important;line-height:1.1!important}
+#messagesPage #chatMoreButton{
+  width:34px!important;height:34px!important;min-width:34px!important;
+  padding:0!important;font-size:19px!important;letter-spacing:1px!important;
+}
+#messagesPage .messages{
+  padding:12px 10px 10px!important;gap:12px!important;
+  background-color:transparent!important;
+}
+#messagesPage .dm-avatar{
+  width:32px!important;height:32px!important;flex:0 0 32px!important;font-size:12px!important;
+}
+#messagesPage .dm-message-row{gap:7px!important}
+#messagesPage .dm-message-content{max-width:80%!important;gap:2px!important}
+#messagesPage .dm-message-meta,
+#messagesPage .dm-message-meta b,
+#messagesPage .dm-message-meta time{font-size:10px!important}
+#messagesPage .dm-message-row .bubble{
+  padding:8px 11px!important;border-radius:16px!important;
+  font-size:13px!important;line-height:1.35!important;
+}
+#messagesPage .dm-message-row.is-mine .bubble{border-radius:16px!important}
+#messagesPage .composer{
+  padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;
+  gap:7px!important;background:rgba(255,255,255,.76)!important;
+}
+#messagesPage .composer input{
+  min-height:38px!important;height:38px!important;padding:0 13px!important;
+  font-size:13px!important;border-radius:22px!important;
+}
+#messagesPage .composer button{
+  width:38px!important;height:38px!important;flex:0 0 38px!important;
+  font-size:18px!important;
+}
+#messagesPage #chatMessage{
+  padding:0 10px 4px!important;background:rgba(255,255,255,.76)!important;
+}
+#messagesPage .chat-more-menu{min-width:170px!important;padding:6px!important}
+#messagesPage .chat-more-menu button{padding:9px 10px!important;font-size:12px!important}
+@media(max-width:420px){
+  #messagesPage .chat-head{padding-left:8px!important;padding-right:8px!important}
+  #messagesPage .chat-head-avatar{width:38px!important;height:38px!important;flex-basis:38px!important}
+  #messagesPage .messages{padding:10px 8px!important}
+  #messagesPage .dm-message-row .bubble{font-size:13px!important;padding:8px 10px!important}
+}
