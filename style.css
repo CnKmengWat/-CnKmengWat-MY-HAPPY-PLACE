@@ -4776,3 +4776,38 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .voice-gift-recipient-radio i{width:10px;height:10px;border-radius:50%;background:#a879ed}
 .voice-gift-recipient-divider{padding:9px 10px 4px;color:#aaa4ae;font-size:10px;border-top:1px solid rgba(255,255,255,.07);margin-top:4px}
 .voice-gift-recipient-group{margin-bottom:3px}
+
+
+/* Fix RTL inheritance in the recipient popup: keep rows readable left-to-right */
+.voice-gift-recipient-list{
+ direction:ltr!important;
+ text-align:left!important;
+ width:min(340px,calc(100vw - 56px));
+ left:auto!important;
+ right:0!important;
+}
+.voice-gift-recipient-option{
+ direction:ltr!important;
+ flex-direction:row!important;
+ justify-content:flex-start!important;
+ text-align:left!important;
+}
+.voice-gift-recipient-option-avatar{order:0!important}
+.voice-gift-recipient-option-copy{
+ order:1!important;
+ text-align:left!important;
+ align-items:flex-start!important;
+}
+.voice-gift-recipient-option-name{
+ display:block!important;
+ width:100%;
+ text-align:left!important;
+ white-space:normal!important;
+ line-height:1.35;
+}
+.voice-gift-recipient-radio{order:2!important;margin-left:auto!important}
+.voice-gift-recipient-divider{text-align:left!important}
+.voice-gift-recipient-option-copy small{text-align:left!important}
+@media(max-width:380px){
+ .voice-gift-recipient-list{width:min(310px,calc(100vw - 48px))}
+}
