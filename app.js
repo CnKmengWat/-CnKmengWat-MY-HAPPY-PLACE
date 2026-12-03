@@ -592,7 +592,7 @@ function ensureVoicePanel(){
   if(!recipientIds.length){toast(selection==='all_on_mic'?'មិនមានសមាជិកបើក Mic ទេ':'មិនមានអ្នកទទួលក្នុង Party ទេ');return}
   const totalCost=Number(selectedVoiceGift.price)*voiceGiftQuantity*recipientIds.length;
   if(Number(coinBalance||0)<totalCost){toast('💎 មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ '+totalCost.toLocaleString()+' សម្រាប់ '+recipientIds.length+' នាក់');return}
-  const button=$('voiceGiftSend');button.disabled=true;let sent=0;
+  const button=$('voiceGiftSend');const originalLabel=button.textContent;button.disabled=true;button.textContent='កំពុងផ្ញើ…';button.classList.add('is-sending');let sent=0;
   try{
    let latestBalance=Number(coinBalance||0);
    for(const recipientId of recipientIds){
@@ -602,13 +602,13 @@ function ensureVoicePanel(){
     latestBalance=Number(data.balance);sent++;
     const recipient=voiceGiftRecipients.find(p=>String(p.id)===recipientId);
     const giftPayload={type:'gift_received',gift_id:selectedVoiceGift.id,gift_name:selectedVoiceGift.name,gift_icon:selectedVoiceGift.icon,quantity:voiceGiftQuantity,sender_name:voiceProfileCache[user.id]?.display_name||user.user_metadata?.display_name||'NAN Friend',recipient_name:recipient?.display_name||'NAN Friend',recipient_id:recipientId};
-    try{await liveRoom?.localParticipant?.publishData(new TextEncoder().encode(JSON.stringify(giftPayload)),{reliable:true});}catch(broadcastError){console.warn('Gift notification broadcast failed',broadcastError)}
+    try{const publishTask=liveRoom?.localParticipant?.publishData(new TextEncoder().encode(JSON.stringify(giftPayload)),{reliable:true});publishTask?.catch?.(broadcastError=>console.warn('Gift notification broadcast failed',broadcastError));}catch(broadcastError){console.warn('Gift notification broadcast failed',broadcastError)}
    }
    coinBalance=latestBalance;$('voiceGiftBalance').textContent=coinBalance.toLocaleString();
    toast('បានផ្ញើ '+selectedVoiceGift.icon+' '+selectedVoiceGift.name+' ទៅ '+sent+' នាក់');
    voiceGiftQuantity=1;$('voiceGiftQty').textContent='1';closeVoiceGifts();
   }catch(error){toast('ផ្ញើ Gift មិនបាន៖ '+(error.message||String(error))+(sent?' (បានផ្ញើរួច '+sent+' នាក់)':''));try{await loadCoinBalance();}catch(_){}}
-  finally{button.disabled=false}
+  finally{button.disabled=false;button.textContent=originalLabel;button.classList.remove('is-sending')}
  };
  const emojiPicker=$('voiceEmojiPicker');
  $('voiceEmoji').onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;$('voiceEmoji').setAttribute('aria-expanded',String(!emojiPicker.hidden));};
