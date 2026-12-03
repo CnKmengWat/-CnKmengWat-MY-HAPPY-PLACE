@@ -5957,3 +5957,22 @@ body.messages-mode #messagesPage #realChat .chat-more-wrap{display:flex!importan
 body.messages-mode #messagesPage #realChat .chat-head #chatMoreButton{
   width:36px!important;height:36px!important;font-size:20px!important;
 }
+
+
+/* Keep the restored private-chat identity header compact, not oversized. */
+body.messages-mode #messagesPage #realChat .chat-head{
+  min-height:46px!important;height:46px!important;flex:0 0 46px!important;
+  padding:4px 10px!important;gap:8px!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head button{
+  flex:0 0 30px!important;width:30px!important;height:30px!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head-avatar{
+  flex:0 0 34px!important;width:34px!important;height:34px!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head-person{gap:7px!important}
+body.messages-mode #messagesPage #realChat .chat-head-copy b{font-size:13px!important}
+body.messages-mode #messagesPage #realChat .chat-head-copy small{font-size:10px!important}
+body.messages-mode #messagesPage #realChat .chat-head #chatMoreButton{
+  width:30px!important;height:30px!important;font-size:18px!important;
+}
