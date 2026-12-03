@@ -22,7 +22,7 @@ async function registerFcmToken(){
   const registration=await navigator.serviceWorker.ready;
   const token=await messaging.getToken({vapidKey:NAN_FCM_VAPID_KEY,serviceWorkerRegistration:registration});
   if(!token)return;
-  const {error}=await client.from('push_subscriptions').upsert({user_id:user.id,fcm_token:token,platform:'web',updated_at:new Date().toISOString()},{onConflict:'fcm_token'});
+  const {error}=await client.from('push_subscriptions').upsert({user_id:user.id,fcm_token:token,platform:'web',updated_at:new Date().toISOString()},{onConflict:'user_id,fcm_token'});
   if(error)throw error;
   console.log('NAN PARTY push token registered');
  }catch(error){console.warn('FCM token registration failed:',error);toast('ភ្ជាប់ Push Notification មិនទាន់បាន៖ '+(error.message||'សូមសាកម្ដងទៀត'))}
