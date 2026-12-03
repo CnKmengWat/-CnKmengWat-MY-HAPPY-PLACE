@@ -5238,3 +5238,34 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   border-radius:7px 17px 17px 17px!important;
   background:rgba(224,199,255,.18)!important;
 }
+
+
+/* FINAL FIX: every Party Room chat message stays left aligned, including own messages. */
+#voicePanel .voice-room-lit #voiceChatMessages{
+  align-items:stretch!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own{
+  display:flex!important;
+  flex-direction:row!important;
+  align-self:stretch!important;
+  justify-content:flex-start!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  text-align:left!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line .voice-chat-copy,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-copy{
+  align-items:stretch!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line .voice-chat-meta,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-meta{
+  justify-content:flex-start!important;
+  text-align:left!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line .voice-chat-text.voice-chat-bubble,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-text.voice-chat-bubble{
+  text-align:left!important;
+  border-radius:7px 17px 17px 17px!important;
+  background:rgba(224,199,255,.18)!important;
+}
