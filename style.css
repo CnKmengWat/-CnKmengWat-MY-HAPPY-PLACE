@@ -4838,3 +4838,16 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
  padding-left:12px!important;
  padding-right:8px!important;
 }
+
+
+/* Position recipient choices on the LEFT edge of the Send Gift selector */
+.voice-gift-recipient-wrap{position:relative!important}
+.voice-gift-recipient-list{
+ left:0!important;
+ right:auto!important;
+ width:min(260px,calc(100vw - 48px))!important;
+ transform:none!important;
+}
+@media(max-width:380px){
+ .voice-gift-recipient-list{width:min(250px,calc(100vw - 40px))!important}
+}
