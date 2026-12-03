@@ -537,7 +537,7 @@ function ensureVoicePanel(){
   avatar.innerHTML=selected?.avatar_url?'<img src="'+escapeVoiceText(selected.avatar_url)+'" alt="">':value==='all_on_mic'?'🎙️':value==='all_in_party'?'👥':'👤';
   const row=(key,title,icon,detail)=>'<button type="button" class="voice-gift-recipient-option voice-gift-recipient-group'+(value===key?' selected':'')+'" role="option" aria-selected="'+(value===key)+'" data-recipient-id="'+key+'"><span class="voice-gift-recipient-option-avatar">'+icon+'</span><span class="voice-gift-recipient-option-copy"><span class="voice-gift-recipient-option-name">'+title+'</span><small>'+detail+'</small></span><span class="voice-gift-recipient-radio">'+(value===key?'<i></i>':'')+'</span></button>';
   const people=voiceGiftRecipients.filter(p=>String(p.id)!==String(user?.id)).map(p=>'<button type="button" class="voice-gift-recipient-option'+(String(p.id)===value?' selected':'')+'" role="option" aria-selected="'+(String(p.id)===value)+'" data-recipient-id="'+escapeVoiceText(p.id)+'"><span class="voice-gift-recipient-option-avatar">'+(p.avatar_url?'<img src="'+escapeVoiceText(p.avatar_url)+'" alt="">':'👤')+'</span><span class="voice-gift-recipient-option-copy"><span class="voice-gift-recipient-option-name">'+escapeVoiceText(p.display_name||'NAN Friend')+'</span></span><span class="voice-gift-recipient-radio">'+(String(p.id)===value?'<i></i>':'')+'</span></button>').join('');
-  list.innerHTML=row('all_on_mic','All on mic', '🎙️',onMic.length+' សមាជិកកំពុងបើក Mic')+row('all_in_party','All in the party','👥',voiceGiftRecipients.length+' សមាជិកក្នុង Party')+(people?'<div class="voice-gift-recipient-divider">សមាជិក</div>'+people:'<div class="voice-gift-recipient-empty">មិនមានសមាជិកផ្សេងទៀត</div>');
+  list.innerHTML=row('all_on_mic','All on mic', '🎙️',onMic.length+' សមាជិកកំពុងបើក Mic')+row('all_in_party','All in the party','👥',getVoiceGiftAllMemberIds().length+' សមាជិកក្នុង Party')+(people?'<div class="voice-gift-recipient-divider">សមាជិក</div>'+people:'<div class="voice-gift-recipient-empty">មិនមានសមាជិកផ្សេងទៀត</div>');
  };
  const loadVoiceGiftRecipients=async()=>{
   const select=$('voiceGiftRecipient');select.innerHTML='<option value="">កំពុងទាញសមាជិក...</option>';
@@ -547,7 +547,8 @@ function ensureVoicePanel(){
   const {data:profiles,error:profileError}=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);
   if(profileError)throw profileError;
   const inRoom=new Set(getVoiceGiftAllMemberIds());
-  voiceGiftRecipients=(profiles||[]).filter(p=>inRoom.has(String(p.id)));
+  const profileMap=new Map((profiles||[]).map(p=>[String(p.id),p]));
+  voiceGiftRecipients=ids.map(id=>profileMap.get(String(id))||{id,display_name:'NAN Friend',avatar_url:null});
   select.innerHTML='<option value="">ជ្រើសរើសអ្នកទទួល</option><option value="all_on_mic">All on mic</option><option value="all_in_party">All in the party</option>'+voiceGiftRecipients.filter(p=>String(p.id)!==String(user.id)).map(p=>'<option value="'+escapeVoiceText(p.id)+'">'+escapeVoiceText(p.display_name||'NAN Friend')+'</option>').join('');
   if(voiceGiftRecipients.length===1)select.value=voiceGiftRecipients[0].id;
   renderVoiceGiftRecipient();
@@ -587,7 +588,7 @@ function ensureVoicePanel(){
   if(!selection){toast('សូមជ្រើសរើសអ្នកទទួល Gift');return}
   if(!client||!user||!currentVoiceRoomId){toast('សូម Login និងចូល Room មុនផ្ញើ Gift');return}
   const currentlyInRoom=new Set(getVoiceGiftAllMemberIds());
-  let recipientIds=selection==='all_on_mic'?getVoiceGiftOnMicIds():selection==='all_in_party'?voiceGiftRecipients.map(p=>String(p.id)):[selection];
+  let recipientIds=selection==='all_on_mic'?getVoiceGiftOnMicIds():selection==='all_in_party'?getVoiceGiftAllMemberIds():[selection];
   recipientIds=[...new Set(recipientIds)].filter(id=>id&&currentlyInRoom.has(String(id))&&(selection==='all_in_party'||id!==String(user.id)));
   if(selection!=='all_on_mic'&&selection!=='all_in_party'&&!recipientIds.length){await loadVoiceGiftRecipients();toast('សមាជិកនេះបានចេញពី Room ហើយ។ សូមជ្រើសរើសអ្នកដែលនៅក្នុង Room');return}
   if(!recipientIds.length){toast(selection==='all_on_mic'?'មិនមានសមាជិកបើក Mic ទេ':'មិនមានអ្នកទទួលក្នុង Party ទេ');return}
