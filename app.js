@@ -555,7 +555,7 @@ function ensureVoicePanel(){
   renderVoiceGiftRecipient();
  };
  const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+(item.image?'<img src="'+item.image+'" alt="'+item.name+'" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.textContent=\''+item.icon+'\'">':item.icon)+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
- const openVoiceGifts=async()=>{emojiPicker.hidden=true;$('voiceGiftOverlay').hidden=false;renderVoiceGifts();try{await loadVoiceGiftRecipients();await loadCoinBalance();renderVoiceGifts();}catch(error){toast('ទាញសមាជិកមិនបាន៖ '+(error.message||String(error)));}};
+ const openVoiceGifts=()=>{emojiPicker.hidden=true;const overlay=$('voiceGiftOverlay');overlay.hidden=false;renderVoiceGifts();requestAnimationFrame(()=>overlay.classList.add('is-open'));loadVoiceGiftRecipients().catch(error=>toast('ទាញសមាជិកមិនបាន៖ '+(error.message||String(error))));loadCoinBalance().then(()=>renderVoiceGifts()).catch(()=>{});};
  const recipientList=$('voiceGiftRecipientList'),recipientButton=$('voiceGiftRecipientButton');
  document.body.appendChild(recipientList);
  recipientButton.addEventListener('click',()=>{
