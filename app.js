@@ -523,10 +523,24 @@ function ensureVoicePanel(){
  };
  const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+item.icon+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
  const openVoiceGifts=async()=>{emojiPicker.hidden=true;$('voiceGiftOverlay').hidden=false;renderVoiceGifts();try{await loadVoiceGiftRecipients();await loadCoinBalance();renderVoiceGifts();}catch(error){toast('ទាញសមាជិកមិនបាន៖ '+(error.message||String(error)));}};
- $('voiceGiftRecipientButton').addEventListener('click',()=>{const list=$('voiceGiftRecipientList'),open=list.hidden;list.hidden=!open;$('voiceGiftRecipientButton').setAttribute('aria-expanded',String(open));});
+ const recipientList=$('voiceGiftRecipientList'),recipientButton=$('voiceGiftRecipientButton');
+ document.body.appendChild(recipientList);
+ recipientButton.addEventListener('click',()=>{
+  const list=recipientList,open=list.hidden;
+  if(open){
+   const rect=recipientButton.getBoundingClientRect(),width=Math.min(260,window.innerWidth-24);
+   list.style.setProperty('position','fixed','important');
+   list.style.setProperty('left',Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+'px','important');
+   list.style.setProperty('right','auto','important');
+   list.style.setProperty('top',(rect.bottom+8)+'px','important');
+   list.style.setProperty('width',width+'px','important');
+   list.style.setProperty('z-index','99999','important');
+  }
+  list.hidden=!open;recipientButton.setAttribute('aria-expanded',String(open));
+ });
  $('voiceGiftRecipientList').addEventListener('click',e=>{const option=e.target.closest('[data-recipient-id]');if(!option)return;$('voiceGiftRecipient').value=option.dataset.recipientId;$('voiceGiftRecipientList').hidden=true;$('voiceGiftRecipientButton').setAttribute('aria-expanded','false');renderVoiceGiftRecipient();});
  $('voiceGiftRecipient').addEventListener('change',renderVoiceGiftRecipient);
- document.addEventListener('click',e=>{if(!e.target.closest('.voice-gift-recipient-wrap')){$('voiceGiftRecipientList').hidden=true;$('voiceGiftRecipientButton').setAttribute('aria-expanded','false');}});
+ document.addEventListener('click',e=>{if(!e.target.closest('.voice-gift-recipient-wrap')&&!e.target.closest('#voiceGiftRecipientList')){$('voiceGiftRecipientList').hidden=true;$('voiceGiftRecipientButton').setAttribute('aria-expanded','false');}});
 
  const closeVoiceGifts=()=>{$('voiceGiftOverlay').hidden=true;};
  $('voiceGift').onclick=openVoiceGifts;
