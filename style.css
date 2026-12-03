@@ -5082,3 +5082,7 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 
 /* Party Room: remove the outer frame around chat and controls. */
 #voicePanel .voice-room-lit .voice-party-tools{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 0!important;}
+
+
+/* Lift Party Room chat messages slightly higher above the control row. */
+#voicePanel .voice-room-lit #voiceChatMessages{transform:translateY(-8px)!important;}
