@@ -6082,3 +6082,19 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
   color:#fff!important;
   box-shadow:0 2px 8px rgba(0,0,0,.16)!important;
 }
+
+
+/* NANORA party-room overflow menu actions */
+#voicePanel .voice-more-top .voice-more-menu{
+  max-height:calc(100dvh - 105px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+#voicePanel .voice-more-top .voice-more-menu button{
+  min-height:40px!important;
+  white-space:nowrap!important;
+}
+#voicePanel.voice-party-mode-on .voice-room-reward{
+  border:1px solid rgba(225,185,255,.7)!important;
+  box-shadow:0 0 18px rgba(185,120,255,.28)!important;
+}
