@@ -27,39 +27,44 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android build tools
+      - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install Bubblewrap
+      - name: Install Bubblewrap CLI
         run: npm install --global @bubblewrap/cli
+
+      - name: Configure Bubblewrap
+        run: |
+          mkdir -p "$HOME/.bubblewrap"
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.bubblewrap/config.json"
+          bubblewrap doctor
 
       - name: Prepare signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing GitHub secret ANDROID_KEYSTORE_BASE64" && exit 1)
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
           mkdir -p android-twa
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android-twa/nan-party-upload-key-v3.keystore
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android-twa/nan-party-upload-key-v3.keystore
           test -s android-twa/nan-party-upload-key-v3.keystore
 
-      - name: Generate Android TWA project
+      - name: Generate Android project from TWA manifest
         working-directory: android-twa
-        run: |
-          mkdir -p "$HOME/.bubblewrap"
-          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.bubblewrap/config.json"
-          bubblewrap update --skipVersionUpgrade
+        run: bubblewrap update --skipVersionUpgrade
 
-      - name: Build signed APK and AAB
+      - name: Build signed Android APK and AAB
         working-directory: android-twa
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$BUBBLEWRAP_KEYSTORE_PASSWORD" || (echo "Missing GitHub secret ANDROID_KEYSTORE_PASSWORD" && exit 1)
-          test -n "$BUBBLEWRAP_KEY_PASSWORD" || (echo "Missing GitHub secret ANDROID_KEY_PASSWORD" && exit 1)
+          test -n "$BUBBLEWRAP_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
+          test -n "$BUBBLEWRAP_KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD secret" && exit 1)
           bubblewrap build --skipPwaValidation --signingKeyPath=./nan-party-upload-key-v3.keystore --signingKeyAlias=nanparty-upload-v3
+          test -s app-release-bundle.aab
+          test -s app-release-signed.apk
 
       - name: Upload Android build artifacts
         uses: actions/upload-artifact@v4
