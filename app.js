@@ -506,8 +506,8 @@ function ensureVoicePanel(){
   {id:'milktea',icon:'🧋',name:'Milk Tea',price:29,tab:'Gift'},
   {id:'num-ansom',icon:'🍌',name:'នំអន្សមចេក',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Num%20ansom%20chek%20banana%20leaves%20Khmer%20Cambodian%20dessert%20cake.jpg'},
   {id:'num-kom',icon:'🥮',name:'នំគម',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20Khmer%20food%20desserts%20num%20kom%20%E1%9E%93%E1%9F%86%E1%9E%82%E1%9E%98%20(f).jpg'},
-  {id:'num-tnot',icon:'🍮',name:'នំត្នោត',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Khmer%20dessert%20sugar%20palm%20cake.jpg'},
-  {id:'num-akor',icon:'🍡',name:'នំអាកោ',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Khmer%20Cambodia%20cuisine%20dessert%20nom%20akor%20tnout.jpg'},
+  {id:'num-tnot',icon:'🍮',name:'នំត្នោត',price:399,tab:'Cambodia',image:'https://www.sovrinmagazine.com/assets/upload/thumbnail/1425_1615347774.jpeg'},
+  {id:'num-akor',icon:'🍡',name:'នំអាកោ',price:399,tab:'Cambodia',image:'https://www.asiatica-travel.fr/ckfinder/userfiles/images/cuisine-cambodge-plat-num-akor.jpg'},
   {id:'num-chak-chol',icon:'🍰',name:'នំចាក់ចុល',price:499,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20sweets.jpg'},
   {id:'num-kong',icon:'🍩',name:'នំកង',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Num%20Krouch%2C%20Num%20Krong%2C%20and%20Num%20Pong%20Ansorng.jpg'},
   {id:'num-kroch',icon:'🍘',name:'នំក្រូច',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20desserts%20num%20kom%20num%20kroch%20chek%20chien.jpg'},
@@ -554,7 +554,7 @@ function ensureVoicePanel(){
   if(voiceGiftRecipients.length===1)select.value=voiceGiftRecipients[0].id;
   renderVoiceGiftRecipient();
  };
- const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+(item.image?'<img src="'+item.image+'" alt="'+item.name+'" loading="lazy" referrerpolicy="no-referrer">':item.icon)+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
+ const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+(item.image?'<img src="'+item.image+'" alt="'+item.name+'" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.textContent=\''+item.icon+'\'">':item.icon)+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
  const openVoiceGifts=async()=>{emojiPicker.hidden=true;$('voiceGiftOverlay').hidden=false;renderVoiceGifts();try{await loadVoiceGiftRecipients();await loadCoinBalance();renderVoiceGifts();}catch(error){toast('ទាញសមាជិកមិនបាន៖ '+(error.message||String(error)));}};
  const recipientList=$('voiceGiftRecipientList'),recipientButton=$('voiceGiftRecipientButton');
  document.body.appendChild(recipientList);
