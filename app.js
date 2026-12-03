@@ -457,7 +457,7 @@ function ensureVoicePanel(){
  </div>`);
  panel.insertAdjacentHTML('beforeend',`<div id="voiceGiftOverlay" class="voice-gift-overlay" hidden>
   <section class="voice-gift-sheet" role="dialog" aria-modal="true" aria-label="Gifts">
-   <header class="voice-gift-header"><span>Send</span><b id="voiceGiftRecipient">🎁 NANORA Friend</b><button id="voiceGiftClose" type="button" aria-label="បិទ">×</button></header>
+   <header class="voice-gift-header"><span>Send</span><select id="voiceGiftRecipient" aria-label="ជ្រើសរើសអ្នកទទួល Gift" style="max-width:58%;min-width:0;background:#302044;color:#fff;border:1px solid #7954a5;border-radius:12px;padding:8px;font-weight:700"><option value="">ជ្រើសរើសសមាជិក</option></select><button id="voiceGiftClose" type="button" aria-label="បិទ">×</button></header>
    <nav class="voice-gift-tabs" aria-label="Gift categories"><button class="active" data-gift-tab="Gift">Gift⌄</button><button data-gift-tab="Ring">Ring</button><button data-gift-tab="Toy">Toy</button><button data-gift-tab="Souvenir">Souvenir</button><button data-gift-tab="Privilege">Privilege</button></nav>
    <div class="voice-gift-charm">Recipient's Charm +1</div>
    <div id="voiceGiftGrid" class="voice-gift-grid"></div>
@@ -487,8 +487,24 @@ function ensureVoicePanel(){
   {id:'crown',icon:'👑',name:'Privilege',price:999,tab:'Privilege'}
  ];
  let selectedVoiceGift=voiceGiftItems[0],voiceGiftQuantity=1,activeVoiceGiftTab='Gift';
+ let voiceGiftRecipients=[];
+ const loadVoiceGiftRecipients=async()=>{
+  const select=$('voiceGiftRecipient');select.innerHTML='<option value="">កំពុងទាញសមាជិក...</option>';
+  if(!client||!user||!currentVoiceRoomId){select.innerHTML='<option value="">សូមចូល Room ជាមុន</option>';return}
+  const {data:members,error}=await client.from('room_members').select('user_id').eq('room_id',currentVoiceRoomId);
+  if(error)throw error;
+  const ids=[...new Set((members||[]).map(x=>x.user_id).filter(id=>id&&id!==user.id))];
+  if(!ids.length){voiceGiftRecipients=[];select.innerHTML='<option value="">មិនមានសមាជិកផ្សេងទៀត</option>';return}
+  const {data:profiles,error:profileError}=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);
+  if(profileError)throw profileError;
+  voiceGiftRecipients=(profiles||[]).filter(p=>ids.includes(p.id));
+  select.innerHTML='<option value="">ជ្រើសរើសអ្នកទទួល</option>'+voiceGiftRecipients.map(p=>'<option value="'+escapeVoiceText(p.id)+'">'+escapeVoiceText(p.display_name||'NAN Friend')+'</option>').join('');
+  if(voiceGiftRecipients.length===1)select.value=voiceGiftRecipients[0].id;
+ };
  const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+item.icon+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
- const openVoiceGifts=()=>{emojiPicker.hidden=true;$('voiceGiftOverlay').hidden=false;renderVoiceGifts();};
+ const openVoiceGifts=async()=>{emojiPicker.hidden=true;$('voiceGiftOverlay').hidden=false;renderVoiceGifts();try{await loadVoiceGiftRecipients();await loadCoinBalance();renderVoiceGifts();}catch(error){toast('ទាញសមាជិកមិនបាន៖ '+(error.message||String(error)));}};
+ $('voiceGiftRecipient').addEventListener('change',()=>{const p=voiceGiftRecipients.find(x=>x.id===$('voiceGiftRecipient').value);if(p){const option=$('voiceGiftRecipient').selectedOptions[0];option.textContent=p.display_name||'NAN Friend';}});
+
  const closeVoiceGifts=()=>{$('voiceGiftOverlay').hidden=true;};
  $('voiceGift').onclick=openVoiceGifts;
  $('voiceGiftClose').onclick=closeVoiceGifts;
@@ -497,7 +513,25 @@ function ensureVoicePanel(){
  panel.querySelectorAll('[data-gift-tab]').forEach(button=>button.addEventListener('click',()=>{activeVoiceGiftTab=button.dataset.giftTab;panel.querySelectorAll('[data-gift-tab]').forEach(tab=>tab.classList.toggle('active',tab===button));selectedVoiceGift=voiceGiftItems.find(item=>item.tab===activeVoiceGiftTab)||voiceGiftItems[0];renderVoiceGifts();}));
  $('voiceGiftQtyMinus').onclick=()=>{voiceGiftQuantity=Math.max(1,voiceGiftQuantity-1);$('voiceGiftQty').textContent=voiceGiftQuantity;};
  $('voiceGiftQtyPlus').onclick=()=>{voiceGiftQuantity=Math.min(99,voiceGiftQuantity+1);$('voiceGiftQty').textContent=voiceGiftQuantity;};
- $('voiceGiftSend').onclick=()=>{toast('ការផ្ញើ Gift ត្រូវការភ្ជាប់ប្រព័ន្ធកាក់ជាមុន');};
+ $('voiceGiftSend').onclick=async()=>{
+  const recipientId=$('voiceGiftRecipient').value;
+  if(!recipientId){toast('សូមជ្រើសរើសសមាជិកដែលនៅក្នុង Room');return}
+  if(!client||!user||!currentVoiceRoomId){toast('សូម Login និងចូល Room មុនផ្ញើ Gift');return}
+  const button=$('voiceGiftSend');button.disabled=true;
+  try{
+   const {data,error}=await client.rpc('nan_party_send_gift',{p_room_id:currentVoiceRoomId,p_recipient_id:recipientId,p_gift_id:selectedVoiceGift.id,p_quantity:voiceGiftQuantity});
+   if(error)throw error;
+   if(!data?.success)throw new Error(data?.message||'ផ្ញើ Gift មិនបាន');
+   coinBalance=Number(data.balance);
+   $('voiceGiftBalance').textContent=coinBalance.toLocaleString();
+   const recipient=voiceGiftRecipients.find(p=>p.id===recipientId);
+   const giftPayload={type:'gift_received',gift_id:selectedVoiceGift.id,gift_name:selectedVoiceGift.name,gift_icon:selectedVoiceGift.icon,quantity:voiceGiftQuantity,sender_name:voiceProfileCache[user.id]?.display_name||user.user_metadata?.display_name||'NAN Friend',recipient_name:recipient?.display_name||'NAN Friend'};
+   try{await liveRoom?.localParticipant?.publishData(new TextEncoder().encode(JSON.stringify(giftPayload)),{reliable:true});}catch(broadcastError){console.warn('Gift notification broadcast failed',broadcastError)}
+   toast('បានផ្ញើ '+selectedVoiceGift.icon+' '+selectedVoiceGift.name+' ទៅ '+(recipient?.display_name||'សមាជិក'));
+   voiceGiftQuantity=1;$('voiceGiftQty').textContent='1';closeVoiceGifts();
+  }catch(error){toast('ផ្ញើ Gift មិនបាន៖ '+(error.message||String(error)));}
+  finally{button.disabled=false}
+ };
  const emojiPicker=$('voiceEmojiPicker');
  $('voiceEmoji').onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;$('voiceEmoji').setAttribute('aria-expanded',String(!emojiPicker.hidden));};
  emojiPicker.addEventListener('click',e=>{const button=e.target.closest('[data-sticker]');if(!button)return;const sticker=nanPartyStickers.find(item=>item.id===button.dataset.sticker);if(!sticker)return;sendVoiceSticker(sticker);emojiPicker.hidden=true;$('voiceEmoji').setAttribute('aria-expanded','false');});
