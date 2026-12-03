@@ -4761,3 +4761,18 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .voice-gift-recipient-check{color:#d4aaff;font-size:17px;font-weight:800}
 .voice-gift-recipient-empty{padding:16px 8px;text-align:center;color:#aaa1b3;font-size:12px}
 @media(max-width:380px){.voice-gift-header{gap:7px}.voice-gift-send-label{font-size:12px}.voice-gift-recipient-wrap{max-width:none}.voice-gift-recipient-button{padding:5px 8px}}
+
+
+/* Recipient menu styled like compact radio-choice gift selector */
+.voice-gift-recipient-list{max-height:min(48dvh,390px);padding:8px;background:#302e31;border:1px solid rgba(255,255,255,.08);border-radius:14px}
+.voice-gift-recipient-option{min-height:56px;padding:8px 10px;gap:11px;border-radius:9px}
+.voice-gift-recipient-option-avatar{width:32px;height:32px;flex-basis:32px}
+.voice-gift-recipient-option-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.voice-gift-recipient-option-name{font-size:13px;font-weight:500}
+.voice-gift-recipient-option-copy small{font-size:10px;color:#aaa4ae}
+.voice-gift-recipient-option.selected{background:rgba(156,112,220,.13)}
+.voice-gift-recipient-radio{width:18px;height:18px;flex:0 0 18px;border:2px solid #8e8793;border-radius:50%;display:grid;place-items:center}
+.voice-gift-recipient-option.selected .voice-gift-recipient-radio{border-color:#a879ed}
+.voice-gift-recipient-radio i{width:10px;height:10px;border-radius:50%;background:#a879ed}
+.voice-gift-recipient-divider{padding:9px 10px 4px;color:#aaa4ae;font-size:10px;border-top:1px solid rgba(255,255,255,.07);margin-top:4px}
+.voice-gift-recipient-group{margin-bottom:3px}
