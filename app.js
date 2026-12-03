@@ -545,9 +545,9 @@ function ensureVoicePanel(){
   if(!recipientIds.length){toast(selection==='all_on_mic'?'មិនមានសមាជិកបើក Mic ទេ':'មិនមានអ្នកទទួលក្នុង Party ទេ');return}
   const totalCost=Number(selectedVoiceGift.price)*voiceGiftQuantity*recipientIds.length;
   if(Number(coinBalance||0)<totalCost){toast('💎 មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ '+totalCost.toLocaleString()+' សម្រាប់ '+recipientIds.length+' នាក់');return}
-  const button=$('voiceGiftSend');button.disabled=true;
+  const button=$('voiceGiftSend');button.disabled=true;let sent=0;
   try{
-   let latestBalance=Number(coinBalance||0),sent=0;
+   let latestBalance=Number(coinBalance||0);
    for(const recipientId of recipientIds){
     const {data,error}=await client.rpc('nan_party_send_gift',{p_room_id:currentVoiceRoomId,p_recipient_id:recipientId,p_gift_id:selectedVoiceGift.id,p_quantity:voiceGiftQuantity});
     if(error)throw error;
