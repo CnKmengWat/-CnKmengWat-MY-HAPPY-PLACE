@@ -5519,3 +5519,38 @@ body.messages-mode .bottom-nav{display:none!important}
   #messagesPage .messages{padding:10px 8px!important}
   #messagesPage .dm-message-row .bubble{font-size:13px!important;padding:8px 10px!important}
 }
+
+
+/* Fullscreen correction: the chat overlay must cover the entire device viewport. */
+body.messages-mode,
+body.messages-mode .phone,
+body.messages-mode main,
+body.messages-mode #messagesPage{
+  width:100%!important;max-width:none!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+}
+body.messages-mode .phone{height:100dvh!important;padding-bottom:0!important}
+body.messages-mode #messagesPage{
+  position:fixed!important;inset:0!important;z-index:900!important;
+  display:block!important;background:transparent!important;
+}
+body.messages-mode #messagesPage #realChat{
+  position:fixed!important;inset:0!important;z-index:999!important;
+  display:flex!important;flex-direction:column!important;
+  width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+}
+body.messages-mode #messagesPage #realChat.hidden{display:none!important}
+body.messages-mode #messagesPage #realChat .messages{
+  flex:1 1 auto!important;height:auto!important;min-height:0!important;
+  max-height:none!important;overflow-y:auto!important;
+}
+body.messages-mode #messagesPage #realChat .composer{
+  position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+  flex:0 0 auto!important;width:100%!important;margin:0!important;
+}
+body.messages-mode #messagesPage #realChat #chatMessage{
+  flex:0 0 auto!important;margin:0!important;
+}
