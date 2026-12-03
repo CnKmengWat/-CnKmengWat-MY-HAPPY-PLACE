@@ -5,6 +5,15 @@ if(url&&key&&!url.includes('YOUR_')&&!key.includes('YOUR_')&&window.supabase)cli
 const demoPeople=[['🐱','Mey 💗'],['🦊','Nirk ke'],['🐼','CG Team'],['🐻','Ra'],['🐸','Chuan CG']];
 const demoRooms=[['🎙️','សួស្តីមិត្តថ្មី room NAN','អ្នកស្តាប់ 12'],['🌙','Late Night Talk','អ្នកស្តាប់ 8'],['🎵','Music & Chill','អ្នកស្តាប់ 24'],['💜','Friendship Zone','អ្នកស្តាប់ 6']];
 function toast(t){let x=$('toast');if(!x){x=document.createElement('div');x.id='toast';x.className='toast';}if(x.parentElement!==document.body)document.body.appendChild(x);x.textContent=t;x.classList.add('show');clearTimeout(x._hideTimer);x._hideTimer=setTimeout(()=>x.classList.remove('show'),2300)}
+function isInvalidRefreshToken(error){return /invalid refresh token|refresh token not found|refresh_token_not_found/i.test(String(error?.message||error||''))}
+async function recoverInvalidRefreshToken(error){
+ if(!isInvalidRefreshToken(error))return false;
+ try{await client?.auth.signOut({scope:'local'})}catch(signOutError){console.warn('Local auth cleanup failed:',signOutError)}
+ try{const projectRef=new URL(url).hostname.split('.')[0];localStorage.removeItem('sb-'+projectRef+'-auth-token')}catch(storageError){}
+ user=null;stopOnlinePresence();updateProfile();page('auth');
+ toast('Session ចាស់ផុតសុពលភាព។ សូម Login ម្តងទៀត 💜');
+ return true;
+}
 const NAN_FCM_VAPID_KEY='BBAhDldy8ZZFWN6Uhug_282d9ZHu17PvU9o4HATKR-bSoiJEsiriAH4Cmi7_8KerkwCZoUPRV5Pgh225q4mvM5U';
 async function registerFcmToken(){
  if(!client||!user||!window.firebase||!('serviceWorker'in navigator)||!('Notification'in window)||Notification.permission!=='granted')return;
@@ -384,7 +393,7 @@ async function requestVoiceToken(roomId){
   return {data:result.data,sdk};
  })();
  voiceTokenCache.set(key,{expires:Date.now()+45000,promise});
- promise.catch(()=>{if(voiceTokenCache.get(key)?.promise===promise)voiceTokenCache.delete(key)});
+ promise.catch(error=>{if(voiceTokenCache.get(key)?.promise===promise)voiceTokenCache.delete(key);recoverInvalidRefreshToken(error)});
  return promise;
 }
 function warmVoiceToken(roomId){
@@ -1520,6 +1529,6 @@ $('settingsNotifications').onclick=async()=>{
 };
 applySettings();
 $('logoutBtn').onclick=async()=>{stopOnlinePresence();if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
-if(client){client.auth.onAuthStateChange((event,session)=>{if(session?.user){const changed=user?.id!==session.user.id;user=session.user;updateProfile();if(changed){startNotificationListener();startBanListener();startOnlinePresence();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}}else if(event==='SIGNED_OUT'&&user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;stopOnlinePresence();if(banChannel){client.removeChannel(banChannel);banChannel=null}updateProfile();page('auth')}});client.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session?.user){user=data.session.user;updateProfile();if(await checkMyBan())return;try{await ensureProfile();startNotificationListener();if(Notification.permission==='granted')registerFcmToken();startBanListener();startOnlinePresence()}catch(err){console.warn('Profile initialization failed:',err);toast('ទិន្នន័យ Profile មិនអាចទាញបានទេ។ សូមពិនិត្យ Database/RLS។')}}}).catch(err=>console.warn('Session restore failed:',err))}
+if(client){client.auth.onAuthStateChange((event,session)=>{if(session?.user){const changed=user?.id!==session.user.id;user=session.user;updateProfile();if(changed){startNotificationListener();startBanListener();startOnlinePresence();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}}else if(event==='SIGNED_OUT'&&user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;stopOnlinePresence();if(banChannel){client.removeChannel(banChannel);banChannel=null}updateProfile();page('auth')}});client.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session?.user){user=data.session.user;updateProfile();if(await checkMyBan())return;try{await ensureProfile();startNotificationListener();if(Notification.permission==='granted')registerFcmToken();startBanListener();startOnlinePresence()}catch(err){console.warn('Profile initialization failed:',err);toast('ទិន្នន័យ Profile មិនអាចទាញបានទេ។ សូមពិនិត្យ Database/RLS។')}}}).catch(err=>{console.warn('Session restore failed:',err);recoverInvalidRefreshToken(err)})}
 else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
 })();
