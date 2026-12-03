@@ -1,0 +1,28 @@
+{
+  "currency": "USD",
+  "billing_provider": "google_play",
+  "purchase_enabled": false,
+  "verification_required": true,
+  "packages": [
+    {
+      "product_id": "diamond_100",
+      "diamonds": 100,
+      "price_usd": "0.99"
+    },
+    {
+      "product_id": "diamond_550",
+      "diamonds": 550,
+      "price_usd": "4.99"
+    },
+    {
+      "product_id": "diamond_1200",
+      "diamonds": 1200,
+      "price_usd": "9.99"
+    },
+    {
+      "product_id": "diamond_2600",
+      "diamonds": 2600,
+      "price_usd": "19.99"
+    }
+  ]
+}
