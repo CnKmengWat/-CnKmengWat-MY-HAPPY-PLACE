@@ -457,7 +457,7 @@ function ensureVoicePanel(){
  </div>`);
  panel.insertAdjacentHTML('beforeend',`<div id="voiceGiftOverlay" class="voice-gift-overlay" hidden>
   <section class="voice-gift-sheet" role="dialog" aria-modal="true" aria-label="Gifts">
-   <header class="voice-gift-header"><span>Send</span><select id="voiceGiftRecipient" aria-label="ជ្រើសរើសអ្នកទទួល Gift" style="max-width:58%;min-width:0;background:#302044;color:#fff;border:1px solid #7954a5;border-radius:12px;padding:8px;font-weight:700"><option value="">ជ្រើសរើសសមាជិក</option></select><button id="voiceGiftClose" type="button" aria-label="បិទ">×</button></header>
+   <header class="voice-gift-header"><span class="voice-gift-send-label">Send Gift to</span><div class="voice-gift-recipient-wrap"><select id="voiceGiftRecipient" aria-label="ជ្រើសរើសអ្នកទទួល Gift" tabindex="-1"><option value="">ជ្រើសរើសសមាជិក</option></select><button id="voiceGiftRecipientButton" class="voice-gift-recipient-button" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="voice-gift-recipient-avatar">👤</span><span id="voiceGiftRecipientName">ជ្រើសរើសសមាជិក</span><span class="voice-gift-recipient-chevron">⌄</span></button><div id="voiceGiftRecipientList" class="voice-gift-recipient-list" role="listbox" aria-label="សមាជិកក្នុង Room" hidden></div></div><button id="voiceGiftClose" type="button" aria-label="បិទ">×</button></header>
    <nav class="voice-gift-tabs" aria-label="Gift categories"><button class="active" data-gift-tab="Gift">Gift⌄</button><button data-gift-tab="Ring">Ring</button><button data-gift-tab="Toy">Toy</button><button data-gift-tab="Souvenir">Souvenir</button><button data-gift-tab="Privilege">Privilege</button></nav>
    <div class="voice-gift-charm">Recipient's Charm +1</div>
    <div id="voiceGiftGrid" class="voice-gift-grid"></div>
@@ -488,22 +488,34 @@ function ensureVoicePanel(){
  ];
  let selectedVoiceGift=voiceGiftItems[0],voiceGiftQuantity=1,activeVoiceGiftTab='Gift';
  let voiceGiftRecipients=[];
+ const renderVoiceGiftRecipient=()=>{
+  const select=$('voiceGiftRecipient'),list=$('voiceGiftRecipientList'),name=$('voiceGiftRecipientName'),avatar=$('voiceGiftRecipientButton')?.querySelector('.voice-gift-recipient-avatar');
+  if(!select||!list)return;
+  const selected=voiceGiftRecipients.find(p=>p.id===select.value);
+  name.textContent=selected?.display_name||'ជ្រើសរើសសមាជិក';
+  avatar.innerHTML=selected?.avatar_url?'<img src="'+escapeVoiceText(selected.avatar_url)+'" alt="">':'👤';
+  list.innerHTML=voiceGiftRecipients.length?voiceGiftRecipients.map(p=>'<button type="button" class="voice-gift-recipient-option'+(p.id===select.value?' selected':'')+'" role="option" aria-selected="'+(p.id===select.value)+'" data-recipient-id="'+escapeVoiceText(p.id)+'"><span class="voice-gift-recipient-option-avatar">'+(p.avatar_url?'<img src="'+escapeVoiceText(p.avatar_url)+'" alt="">':'👤')+'</span><span class="voice-gift-recipient-option-name">'+escapeVoiceText(p.display_name||'NAN Friend')+'</span><span class="voice-gift-recipient-check">'+(p.id===select.value?'✓':'')+'</span></button>').join(''):'<div class="voice-gift-recipient-empty">មិនមានសមាជិកផ្សេងទៀត</div>';
+ };
  const loadVoiceGiftRecipients=async()=>{
   const select=$('voiceGiftRecipient');select.innerHTML='<option value="">កំពុងទាញសមាជិក...</option>';
-  if(!client||!user||!currentVoiceRoomId){select.innerHTML='<option value="">សូមចូល Room ជាមុន</option>';return}
+  if(!client||!user||!currentVoiceRoomId){voiceGiftRecipients=[];select.innerHTML='<option value="">សូមចូល Room ជាមុន</option>';renderVoiceGiftRecipient();return}
   const {data:members,error}=await client.from('room_members').select('user_id').eq('room_id',currentVoiceRoomId);
   if(error)throw error;
   const ids=[...new Set((members||[]).map(x=>x.user_id).filter(id=>id&&id!==user.id))];
-  if(!ids.length){voiceGiftRecipients=[];select.innerHTML='<option value="">មិនមានសមាជិកផ្សេងទៀត</option>';return}
+  if(!ids.length){voiceGiftRecipients=[];select.innerHTML='<option value="">មិនមានសមាជិកផ្សេងទៀត</option>';renderVoiceGiftRecipient();return}
   const {data:profiles,error:profileError}=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);
   if(profileError)throw profileError;
   voiceGiftRecipients=(profiles||[]).filter(p=>ids.includes(p.id));
   select.innerHTML='<option value="">ជ្រើសរើសអ្នកទទួល</option>'+voiceGiftRecipients.map(p=>'<option value="'+escapeVoiceText(p.id)+'">'+escapeVoiceText(p.display_name||'NAN Friend')+'</option>').join('');
   if(voiceGiftRecipients.length===1)select.value=voiceGiftRecipients[0].id;
+  renderVoiceGiftRecipient();
  };
  const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+item.icon+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
  const openVoiceGifts=async()=>{emojiPicker.hidden=true;$('voiceGiftOverlay').hidden=false;renderVoiceGifts();try{await loadVoiceGiftRecipients();await loadCoinBalance();renderVoiceGifts();}catch(error){toast('ទាញសមាជិកមិនបាន៖ '+(error.message||String(error)));}};
- $('voiceGiftRecipient').addEventListener('change',()=>{const p=voiceGiftRecipients.find(x=>x.id===$('voiceGiftRecipient').value);if(p){const option=$('voiceGiftRecipient').selectedOptions[0];option.textContent=p.display_name||'NAN Friend';}});
+ $('voiceGiftRecipientButton').addEventListener('click',()=>{const list=$('voiceGiftRecipientList'),open=list.hidden;list.hidden=!open;$('voiceGiftRecipientButton').setAttribute('aria-expanded',String(open));});
+ $('voiceGiftRecipientList').addEventListener('click',e=>{const option=e.target.closest('[data-recipient-id]');if(!option)return;$('voiceGiftRecipient').value=option.dataset.recipientId;$('voiceGiftRecipientList').hidden=true;$('voiceGiftRecipientButton').setAttribute('aria-expanded','false');renderVoiceGiftRecipient();});
+ $('voiceGiftRecipient').addEventListener('change',renderVoiceGiftRecipient);
+ document.addEventListener('click',e=>{if(!e.target.closest('.voice-gift-recipient-wrap')){$('voiceGiftRecipientList').hidden=true;$('voiceGiftRecipientButton').setAttribute('aria-expanded','false');}});
 
  const closeVoiceGifts=()=>{$('voiceGiftOverlay').hidden=true;};
  $('voiceGift').onclick=openVoiceGifts;
