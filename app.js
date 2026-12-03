@@ -488,13 +488,24 @@ function ensureVoicePanel(){
  ];
  let selectedVoiceGift=voiceGiftItems[0],voiceGiftQuantity=1,activeVoiceGiftTab='Gift';
  let voiceGiftRecipients=[];
+ const getVoiceGiftOnMicIds=()=>{
+  if(!liveRoom)return [];
+  return [...liveRoom.remoteParticipants.values()].filter(p=>{
+   const mic=[...(p.audioTrackPublications?.values?.()||[])].find(pub=>pub.source==='microphone');
+   return !!mic&&!mic.isMuted;
+  }).map(p=>String(p.identity)).filter(id=>id&&id!==String(user?.id)&&voiceGiftRecipients.some(member=>String(member.id)===id));
+ };
  const renderVoiceGiftRecipient=()=>{
   const select=$('voiceGiftRecipient'),list=$('voiceGiftRecipientList'),name=$('voiceGiftRecipientName'),avatar=$('voiceGiftRecipientButton')?.querySelector('.voice-gift-recipient-avatar');
   if(!select||!list)return;
-  const selected=voiceGiftRecipients.find(p=>p.id===select.value);
-  name.textContent=selected?.display_name||'ជ្រើសរើសសមាជិក';
-  avatar.innerHTML=selected?.avatar_url?'<img src="'+escapeVoiceText(selected.avatar_url)+'" alt="">':'👤';
-  list.innerHTML=voiceGiftRecipients.length?voiceGiftRecipients.map(p=>'<button type="button" class="voice-gift-recipient-option'+(p.id===select.value?' selected':'')+'" role="option" aria-selected="'+(p.id===select.value)+'" data-recipient-id="'+escapeVoiceText(p.id)+'"><span class="voice-gift-recipient-option-avatar">'+(p.avatar_url?'<img src="'+escapeVoiceText(p.avatar_url)+'" alt="">':'👤')+'</span><span class="voice-gift-recipient-option-name">'+escapeVoiceText(p.display_name||'NAN Friend')+'</span><span class="voice-gift-recipient-check">'+(p.id===select.value?'✓':'')+'</span></button>').join(''):'<div class="voice-gift-recipient-empty">មិនមានសមាជិកផ្សេងទៀត</div>';
+  const value=select.value,selected=voiceGiftRecipients.find(p=>String(p.id)===value);
+  const onMic=getVoiceGiftOnMicIds();
+  const label=value==='all_on_mic'?'All on mic':value==='all_in_party'?'All in the party':selected?.display_name||'ជ្រើសរើសសមាជិក';
+  name.textContent=label;
+  avatar.innerHTML=selected?.avatar_url?'<img src="'+escapeVoiceText(selected.avatar_url)+'" alt="">':value==='all_on_mic'?'🎙️':value==='all_in_party'?'👥':'👤';
+  const row=(key,title,icon,detail)=>'<button type="button" class="voice-gift-recipient-option voice-gift-recipient-group'+(value===key?' selected':'')+'" role="option" aria-selected="'+(value===key)+'" data-recipient-id="'+key+'"><span class="voice-gift-recipient-option-avatar">'+icon+'</span><span class="voice-gift-recipient-option-copy"><span class="voice-gift-recipient-option-name">'+title+'</span><small>'+detail+'</small></span><span class="voice-gift-recipient-radio">'+(value===key?'<i></i>':'')+'</span></button>';
+  const people=voiceGiftRecipients.map(p=>'<button type="button" class="voice-gift-recipient-option'+(String(p.id)===value?' selected':'')+'" role="option" aria-selected="'+(String(p.id)===value)+'" data-recipient-id="'+escapeVoiceText(p.id)+'"><span class="voice-gift-recipient-option-avatar">'+(p.avatar_url?'<img src="'+escapeVoiceText(p.avatar_url)+'" alt="">':'👤')+'</span><span class="voice-gift-recipient-option-copy"><span class="voice-gift-recipient-option-name">'+escapeVoiceText(p.display_name||'NAN Friend')+'</span></span><span class="voice-gift-recipient-radio">'+(String(p.id)===value?'<i></i>':'')+'</span></button>').join('');
+  list.innerHTML=row('all_on_mic','All on mic', '🎙️',onMic.length+' សមាជិកកំពុងបើក Mic')+row('all_in_party','All in the party','👥',voiceGiftRecipients.length+' សមាជិកក្នុង Party')+(people?'<div class="voice-gift-recipient-divider">សមាជិក</div>'+people:'<div class="voice-gift-recipient-empty">មិនមានសមាជិកផ្សេងទៀត</div>');
  };
  const loadVoiceGiftRecipients=async()=>{
   const select=$('voiceGiftRecipient');select.innerHTML='<option value="">កំពុងទាញសមាជិក...</option>';
@@ -506,7 +517,7 @@ function ensureVoicePanel(){
   const {data:profiles,error:profileError}=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);
   if(profileError)throw profileError;
   voiceGiftRecipients=(profiles||[]).filter(p=>ids.includes(p.id));
-  select.innerHTML='<option value="">ជ្រើសរើសអ្នកទទួល</option>'+voiceGiftRecipients.map(p=>'<option value="'+escapeVoiceText(p.id)+'">'+escapeVoiceText(p.display_name||'NAN Friend')+'</option>').join('');
+  select.innerHTML='<option value="">ជ្រើសរើសអ្នកទទួល</option><option value="all_on_mic">All on mic</option><option value="all_in_party">All in the party</option>'+voiceGiftRecipients.map(p=>'<option value="'+escapeVoiceText(p.id)+'">'+escapeVoiceText(p.display_name||'NAN Friend')+'</option>').join('');
   if(voiceGiftRecipients.length===1)select.value=voiceGiftRecipients[0].id;
   renderVoiceGiftRecipient();
  };
@@ -526,22 +537,30 @@ function ensureVoicePanel(){
  $('voiceGiftQtyMinus').onclick=()=>{voiceGiftQuantity=Math.max(1,voiceGiftQuantity-1);$('voiceGiftQty').textContent=voiceGiftQuantity;};
  $('voiceGiftQtyPlus').onclick=()=>{voiceGiftQuantity=Math.min(99,voiceGiftQuantity+1);$('voiceGiftQty').textContent=voiceGiftQuantity;};
  $('voiceGiftSend').onclick=async()=>{
-  const recipientId=$('voiceGiftRecipient').value;
-  if(!recipientId){toast('សូមជ្រើសរើសសមាជិកដែលនៅក្នុង Room');return}
+  const selection=$('voiceGiftRecipient').value;
+  if(!selection){toast('សូមជ្រើសរើសអ្នកទទួល Gift');return}
   if(!client||!user||!currentVoiceRoomId){toast('សូម Login និងចូល Room មុនផ្ញើ Gift');return}
+  let recipientIds=selection==='all_on_mic'?getVoiceGiftOnMicIds():selection==='all_in_party'?voiceGiftRecipients.map(p=>String(p.id)):[selection];
+  recipientIds=[...new Set(recipientIds)].filter(id=>id&&id!==String(user.id));
+  if(!recipientIds.length){toast(selection==='all_on_mic'?'មិនមានសមាជិកបើក Mic ទេ':'មិនមានអ្នកទទួលក្នុង Party ទេ');return}
+  const totalCost=Number(selectedVoiceGift.price)*voiceGiftQuantity*recipientIds.length;
+  if(Number(coinBalance||0)<totalCost){toast('💎 មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ '+totalCost.toLocaleString()+' សម្រាប់ '+recipientIds.length+' នាក់');return}
   const button=$('voiceGiftSend');button.disabled=true;
   try{
-   const {data,error}=await client.rpc('nan_party_send_gift',{p_room_id:currentVoiceRoomId,p_recipient_id:recipientId,p_gift_id:selectedVoiceGift.id,p_quantity:voiceGiftQuantity});
-   if(error)throw error;
-   if(!data?.success)throw new Error(data?.message||'ផ្ញើ Gift មិនបាន');
-   coinBalance=Number(data.balance);
-   $('voiceGiftBalance').textContent=coinBalance.toLocaleString();
-   const recipient=voiceGiftRecipients.find(p=>p.id===recipientId);
-   const giftPayload={type:'gift_received',gift_id:selectedVoiceGift.id,gift_name:selectedVoiceGift.name,gift_icon:selectedVoiceGift.icon,quantity:voiceGiftQuantity,sender_name:voiceProfileCache[user.id]?.display_name||user.user_metadata?.display_name||'NAN Friend',recipient_name:recipient?.display_name||'NAN Friend',recipient_id:recipientId};
-   try{await liveRoom?.localParticipant?.publishData(new TextEncoder().encode(JSON.stringify(giftPayload)),{reliable:true});}catch(broadcastError){console.warn('Gift notification broadcast failed',broadcastError)}
-   toast('បានផ្ញើ '+selectedVoiceGift.icon+' '+selectedVoiceGift.name+' ទៅ '+(recipient?.display_name||'សមាជិក'));
+   let latestBalance=Number(coinBalance||0),sent=0;
+   for(const recipientId of recipientIds){
+    const {data,error}=await client.rpc('nan_party_send_gift',{p_room_id:currentVoiceRoomId,p_recipient_id:recipientId,p_gift_id:selectedVoiceGift.id,p_quantity:voiceGiftQuantity});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.message||'ផ្ញើ Gift មិនបាន');
+    latestBalance=Number(data.balance);sent++;
+    const recipient=voiceGiftRecipients.find(p=>String(p.id)===recipientId);
+    const giftPayload={type:'gift_received',gift_id:selectedVoiceGift.id,gift_name:selectedVoiceGift.name,gift_icon:selectedVoiceGift.icon,quantity:voiceGiftQuantity,sender_name:voiceProfileCache[user.id]?.display_name||user.user_metadata?.display_name||'NAN Friend',recipient_name:recipient?.display_name||'NAN Friend',recipient_id:recipientId};
+    try{await liveRoom?.localParticipant?.publishData(new TextEncoder().encode(JSON.stringify(giftPayload)),{reliable:true});}catch(broadcastError){console.warn('Gift notification broadcast failed',broadcastError)}
+   }
+   coinBalance=latestBalance;$('voiceGiftBalance').textContent=coinBalance.toLocaleString();
+   toast('បានផ្ញើ '+selectedVoiceGift.icon+' '+selectedVoiceGift.name+' ទៅ '+sent+' នាក់');
    voiceGiftQuantity=1;$('voiceGiftQty').textContent='1';closeVoiceGifts();
-  }catch(error){toast('ផ្ញើ Gift មិនបាន៖ '+(error.message||String(error)));}
+  }catch(error){toast('ផ្ញើ Gift មិនបាន៖ '+(error.message||String(error))+(sent?' (បានផ្ញើរួច '+sent+' នាក់)':''));try{await loadCoinBalance();}catch(_){}}
   finally{button.disabled=false}
  };
  const emojiPicker=$('voiceEmojiPicker');
