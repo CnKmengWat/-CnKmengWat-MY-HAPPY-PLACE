@@ -5,24 +5,32 @@
   "verification_required": true,
   "packages": [
     {
-      "product_id": "diamond_100",
-      "diamonds": 100,
-      "price_usd": "0.99"
+      "product_id": "diamond_1000",
+      "price_usd": "0.99",
+      "base_diamonds": 1000,
+      "bonus_diamonds": 369,
+      "total_diamonds": 1369
     },
     {
-      "product_id": "diamond_550",
-      "diamonds": 550,
-      "price_usd": "4.99"
+      "product_id": "diamond_6000",
+      "price_usd": "4.99",
+      "base_diamonds": 6000,
+      "bonus_diamonds": 858,
+      "total_diamonds": 6858
     },
     {
-      "product_id": "diamond_1200",
-      "diamonds": 1200,
-      "price_usd": "9.99"
+      "product_id": "diamond_13000",
+      "price_usd": "9.99",
+      "base_diamonds": 13000,
+      "bonus_diamonds": 2180,
+      "total_diamonds": 15180
     },
     {
-      "product_id": "diamond_2600",
-      "diamonds": 2600,
-      "price_usd": "19.99"
+      "product_id": "diamond_28000",
+      "price_usd": "19.99",
+      "base_diamonds": 28000,
+      "bonus_diamonds": 5900,
+      "total_diamonds": 33900
     }
   ]
 }
