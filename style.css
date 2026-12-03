@@ -5214,3 +5214,27 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-meta{
   justify-content:flex-start!important;
 }
+
+
+/* Party Room: keep every chat message on the left, including the current user's. */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own{
+  flex-direction:row!important;
+  align-self:stretch!important;
+  justify-content:flex-start!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line .voice-chat-copy,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-copy{
+  align-items:stretch!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line .voice-chat-meta,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-meta{
+  justify-content:flex-start!important;
+  text-align:left!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line .voice-chat-text.voice-chat-bubble,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-text.voice-chat-bubble{
+  text-align:left!important;
+  border-radius:7px 17px 17px 17px!important;
+  background:rgba(224,199,255,.18)!important;
+}
