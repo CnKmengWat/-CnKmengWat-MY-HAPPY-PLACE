@@ -5020,3 +5020,17 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   #voicePanel .voice-room-lit .voice-chat-messages{height:125px!important}
   #messagesPage .messages{height:44vh!important}
 }
+
+
+/* NANORA Party Room: dark lavender chat, no white surfaces or borders */
+#voicePanel .voice-room-lit .voice-party-tools{background:linear-gradient(145deg,rgba(43,29,65,.94),rgba(31,22,49,.96))!important;border:0!important;box-shadow:none!important;color:#eadcff!important}
+#voicePanel .voice-room-lit .voice-chat-messages{color:#eadcff!important}
+#voicePanel .voice-room-lit .voice-chat-line,
+#voicePanel .voice-room-lit .voice-chat-line:not(.is-own){background:rgba(119,82,161,.22)!important;border:0!important;box-shadow:none!important;color:#f0e5ff!important}
+#voicePanel .voice-room-lit .voice-chat-name{color:#d5b8ff!important}
+#voicePanel .voice-room-lit .voice-chat-text{color:#f0e5ff!important}
+#voicePanel .voice-room-lit .voice-chat-line.is-own{background:linear-gradient(135deg,#7546a8,#9362c2)!important;border:0!important;box-shadow:none!important;color:#fff!important}
+#voicePanel .voice-room-lit .voice-chat-inline-form{background:rgba(111,76,150,.22)!important;border:0!important;box-shadow:none!important}
+#voicePanel .voice-room-lit #voiceChatInput{background:transparent!important;color:#f0e5ff!important;-webkit-text-fill-color:#f0e5ff!important;border:0!important;box-shadow:none!important}
+#voicePanel .voice-room-lit #voiceChatInput::placeholder{color:#bca8d2!important;-webkit-text-fill-color:#bca8d2!important}
+#voicePanel .voice-room-lit .voice-round-btn{border:0!important;background:linear-gradient(145deg,#68458e,#493064)!important;color:#f2e7ff!important;box-shadow:none!important}
