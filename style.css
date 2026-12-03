@@ -5879,3 +5879,16 @@ body.messages-mode #messagesPage #realChat .composer input{background:rgba(20,14
 body.messages-mode #messagesPage #realChat .composer input::placeholder{color:#c9bad9!important}
 body.messages-mode #messagesPage #realChat .chat-head button,
 body.messages-mode #messagesPage #realChat #chatMoreButton{background:rgba(112,76,151,.55)!important;color:#fff!important}
+
+
+/* NANORA direct chat: hide the app brand bar and let the conversation fill the screen down to bottom navigation. */
+body.messages-mode .top.nan-main-header{display:none!important}
+body.messages-mode #messagesPage{
+  top:0!important;
+  bottom:calc(66px + env(safe-area-inset-bottom))!important;
+  height:auto!important;
+  padding-top:0!important;
+  margin-top:0!important;
+}
+body.messages-mode #messagesPage #realChat{top:0!important;bottom:0!important;inset:0!important}
+body.messages-mode .bottom-nav{z-index:1400!important}
