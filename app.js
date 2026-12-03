@@ -734,7 +734,7 @@ function showVoiceWinner(item){
 }
 async function broadcastVoiceSeatSnapshot(){if(!liveRoom||!liveRoom.localParticipant||String(user?.id)!==String(currentVoiceHostId))return;const item={type:'seat_snapshot',seats:[...voiceSeatAssignments.entries()].map(([user_id,seat_index])=>({user_id,seat_index}))};try{await liveRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(item)),{reliable:true});}catch(e){console.warn('Seat snapshot broadcast failed',e)}}
 async function requestVoiceSeatSnapshot(){if(!liveRoom||!liveRoom.localParticipant)return;try{await liveRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({type:'seat_request'})),{reliable:true});}catch(e){console.warn('Seat snapshot request failed',e)}}
-async function broadcastVoiceSeat(){if(!liveRoom||!liveRoom.localParticipant)return;const item={type:'seat_move',user_id:liveRoom.localParticipant.identity,seat_index:myVoiceSeatIndex};try{await liveRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(item)),{reliable:true});}catch(e){console.warn('Seat position request failed',e)}}
+async function broadcastVoiceSeat(){if(!liveRoom||!liveRoom.localParticipant)throw new Error('មិនទាន់ភ្ជាប់ Party Room');const item={type:'seat_move',user_id:liveRoom.localParticipant.identity,seat_index:myVoiceSeatIndex};try{await liveRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(item)),{reliable:true});return true;}catch(e){console.warn('Seat position request failed',e);throw e}}
 async function updateVoicePeople(){
  if(!liveRoom)return;
  const people=[{id:liveRoom.localParticipant.identity,local:true,participant:liveRoom.localParticipant},...Array.from(liveRoom.remoteParticipants.values()).map(p=>({id:p.identity,local:false,participant:p}))];if($('voiceMemberCount'))$('voiceMemberCount').textContent=String(people.length);
@@ -811,12 +811,14 @@ async function updateVoicePeople(){
    const occupiedBy=[...voiceSeatAssignments.entries()].find(([id,index])=>id!==String(user.id)&&index===next);
    if(occupiedBy){toast('កៅអីនេះមានអ្នកអង្គុយហើយ');return;}
    voiceSeatAssignments.set(String(user.id),next);myVoiceSeatIndex=next;
-   await broadcastVoiceSeatSnapshot();updateVoicePeople();return;
+   await broadcastVoiceSeatSnapshot();await updateVoicePeople();toast('បានឡើងអង្គុយលើកៅអីហើយ 🪑');return;
   }
-  myVoiceSeatIndex=next;await broadcastVoiceSeat();
+  myVoiceSeatIndex=next;
+  try{await broadcastVoiceSeat();toast('បានស្នើសុំកៅអីហើយ កំពុងរង់ចាំម្ចាស់ Room បញ្ជាក់...');}
+  catch(error){toast('ស្នើសុំកៅអីមិនបាន៖ '+(error?.message||'សូមសាកម្ដងទៀត'));}
  };
- $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',async()=>requestSeat(Number(seat.dataset.emptySeat))));
- $('voicePeople').querySelectorAll('[data-join-voice-seat]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;button.textContent='...';await requestVoiceSeatSnapshot();setTimeout(()=>{if(button.isConnected){button.disabled=false;button.textContent='Join'}},1800)}));
+ $('voicePeople').querySelectorAll('[data-empty-seat]').forEach(seat=>seat.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();seat.disabled=true;try{await requestSeat(Number(seat.dataset.emptySeat));}finally{if(seat.isConnected)seat.disabled=false;}}));
+ $('voicePeople').querySelectorAll('[data-join-voice-seat]').forEach(button=>button.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();button.disabled=true;button.textContent='...';try{await requestVoiceSeatSnapshot();toast('កំពុងស្នើសុំឡើងកៅអី...');}catch(error){toast('ស្នើសុំកៅអីមិនបាន៖ '+(error?.message||'សូមសាកម្ដងទៀត'));}finally{setTimeout(()=>{if(button.isConnected){button.disabled=false;button.textContent='Join'}},1200);}}));
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 async function joinVoiceRoom(roomId,title,roomCode){
