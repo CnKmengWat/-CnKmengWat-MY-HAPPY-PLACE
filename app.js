@@ -1348,7 +1348,7 @@ async function openDirectConversation(otherUserId,otherName='NAN Friend'){
  activeChatUserId=otherUserId;
  activeChatName=otherName;
  $('chatHeadAvatar').textContent=(otherName||'N').slice(0,1).toUpperCase();
- $('chatPeerStatus').textContent='Private Chat · NANORA';
+ $('chatPeerStatus').textContent='Online';
  const {data:peer}=await client.from('profiles').select('avatar_url').eq('id',otherUserId).maybeSingle();
  if(peer?.avatar_url)$('chatHeadAvatar').innerHTML='<img src="'+escapePostHtml(peer.avatar_url)+'" alt="">';
  await loadMessages();
