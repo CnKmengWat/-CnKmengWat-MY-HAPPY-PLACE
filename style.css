@@ -5109,3 +5109,20 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   outline:0!important;
   box-shadow:none!important;
 }
+
+
+/* Give the Party Room Enter field the same frame and finish as the mic button. */
+#voicePanel .voice-room-lit .voice-chat-inline-form{
+  box-sizing:border-box!important;
+  min-height:42px!important;
+  border:1px solid rgba(206,174,239,.22)!important;
+  border-radius:22px!important;
+  background:linear-gradient(135deg,#4c3568,#342644)!important;
+  box-shadow:none!important;
+  padding:2px 9px!important;
+}
+#voicePanel .voice-room-lit .voice-chat-inline-form #voiceChatInput{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
