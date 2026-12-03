@@ -5739,3 +5739,39 @@ body.messages-mode #messagesPage #realChat{
   background-position:center center!important;
   background-size:cover!important;
 }
+
+
+/* FIX: keep the NANORA app bar and bottom tabs visible; only the message list scrolls.
+   The chat background is painted on the fixed chat shell, while the message viewport stays transparent. */
+body.messages-mode #messagesPage{
+  position:fixed!important;top:58px!important;right:0!important;bottom:calc(66px + env(safe-area-inset-bottom))!important;left:0!important;
+  width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important;
+  z-index:900!important;background:transparent!important;
+}
+body.messages-mode #messagesPage #realChat{
+  position:absolute!important;inset:0!important;z-index:901!important;
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  box-sizing:border-box!important;border:0!important;border-radius:0!important;
+  background-color:#b58aff!important;background-attachment:scroll!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head{
+  position:relative!important;z-index:2!important;flex:0 0 82px!important;
+  height:82px!important;min-height:82px!important;margin:0!important;
+  padding:10px 12px 0!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;
+}
+body.messages-mode #messagesPage #realChat .messages{
+  position:relative!important;z-index:1!important;flex:1 1 0!important;
+  width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  background:transparent!important;background-image:none!important;
+  background-attachment:scroll!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+body.messages-mode #messagesPage #realChat .composer,
+body.messages-mode #messagesPage #realChat #chatMessage{position:relative!important;z-index:2!important;flex:0 0 auto!important}
+body.messages-mode .top.nan-main-header{position:fixed!important;top:0!important;left:50%!important;right:auto!important;
+  width:min(520px,100%)!important;height:58px!important;transform:translateX(-50%)!important;z-index:1300!important}
+body.messages-mode .bottom-nav{z-index:1301!important}
