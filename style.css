@@ -5186,3 +5186,31 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
     font-size:12px!important;padding:9px 12px!important;
   }
 }
+
+
+/* Party Room: stretch each chat message to the full participant-card width. */
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own{
+  width:100%!important;
+  max-width:100%!important;
+  align-self:stretch!important;
+  justify-content:flex-start!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-copy{
+  flex:1 1 auto!important;
+  width:calc(100% - 49px)!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-text.voice-chat-bubble{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-copy{
+  align-items:stretch!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-meta{
+  justify-content:flex-start!important;
+}
