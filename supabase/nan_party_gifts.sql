@@ -75,6 +75,7 @@ begin
   ('num-chek-chien',299,'នំចេកចៀន','🍌'),
   ('num-sleuk-tey',399,'នំស្លឹកតយ','🍃'),
   ('num-lapov',499,'នំល្ពៅ','🎃'),
+  ('chan-srak',499,'ចានស្រាក់','🍱'),
   ('ring',299,'Love Ring','💍'),
   ('toy',99,'Toy','🪀'),
   ('souvenir',199,'Souvenir','🎁'),

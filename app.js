@@ -514,6 +514,7 @@ function ensureVoicePanel(){
   {id:'num-chek-chien',icon:'🍌',name:'នំចេកចៀន',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Noum%20Chek%20Chien.jpg'},
   {id:'num-sleuk-tey',icon:'🍃',name:'នំស្លឹកតយ',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cold%20Cambodian%20dessert%20Khmer%20dessert%20Khmer%20food%20Cambodian%20food.jpg'},
   {id:'num-lapov',icon:'🎃',name:'នំល្ពៅ',price:499,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Sankya%20lapov.jpg'},
+  {id:'chan-srak',icon:'🍱',name:'ចានស្រាក់',price:499,tab:'Cambodia',image:'./assets/chan-srak-gift.svg'},
   {id:'ring',icon:'💍',name:'Love Ring',price:299,tab:'Ring'},
   {id:'toy',icon:'🪀',name:'Toy',price:99,tab:'Toy'},
   {id:'souvenir',icon:'🎁',name:'Souvenir',price:199,tab:'Souvenir'},
