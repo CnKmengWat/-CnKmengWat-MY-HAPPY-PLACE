@@ -4689,3 +4689,27 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   pointer-events:none!important;
 }
 #toast.toast.show{opacity:1!important;visibility:visible!important;}
+
+
+/* Custom image picker — hide browser's raw No file chosen control */
+.edit-profile-screen .edit-upload-input{
+  position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+.edit-profile-screen .edit-file-trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;box-sizing:border-box;padding:12px 14px;margin-top:2px;
+  border:1px solid rgba(190,145,255,.38);border-radius:14px;
+  background:linear-gradient(110deg,rgba(133,79,190,.28),rgba(73,48,103,.22));
+  color:#fff;cursor:pointer;transition:background .2s,border-color .2s;
+}
+.edit-profile-screen .edit-file-trigger:active{background:rgba(151,94,211,.4)}
+.edit-profile-screen .edit-file-trigger span{font-size:13px;font-weight:700}
+.edit-profile-screen .edit-file-trigger small{
+  color:#c9b9da;font-size:11px;max-width:48%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;text-align:right;
+}
+.edit-profile-screen .edit-upload-input:focus-visible + .edit-file-trigger{
+  outline:2px solid #c69aff;outline-offset:3px;
+}
