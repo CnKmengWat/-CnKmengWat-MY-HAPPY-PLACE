@@ -3,7 +3,7 @@
   "appVersionCode": 2,
   "backgroundColor": "#100e14",
   "display": "standalone",
-  "enableNotifications": false,
+  "enableNotifications": true,
   "enableSiteSettingsShortcut": true,
   "fallbackType": "customtabs",
   "fingerprints": [
