@@ -5857,3 +5857,9 @@ body.home-mode .top.nan-main-header .notification-bell{
 @keyframes nanoraGiftFly{0%{transform:translateX(-120vw) scale(.65) rotate(-8deg)}35%{transform:translateX(0) scale(1.08) rotate(4deg)}65%{transform:translateX(0) scale(1) rotate(0)}100%{transform:translateX(120vw) scale(.72) rotate(8deg)}}
 @keyframes nanoraGiftText{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.nanora-gift-show-art{animation-duration:.5s}}
+
+
+/* NANORA private chat background: uploaded image covers the full chat panel behind messages. */
+body.messages-mode #messagesPage #realChat{background-image:var(--direct-chat-background,linear-gradient(160deg,#b58aff 0%,#d2b5ff 55%,#f3e3ff 100%))!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-color:#b58aff!important}
+body.messages-mode #messagesPage #realChat .messages{background:transparent!important;background-color:transparent!important}
+body.messages-mode #messagesPage #realChat .chat-head,body.messages-mode #messagesPage #realChat .composer{background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
