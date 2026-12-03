@@ -4900,3 +4900,13 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   bottom:auto!important;
   transform:translateX(-50%)!important;
 }
+
+/* Waiting members stay in a fixed row below the 10 voice seats. */
+#voicePanel .voice-room-lit .voice-waiting-list{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;margin:12px auto 4px!important;padding:10px 8px!important;background:rgba(35,25,55,.62)!important;border:1px solid rgba(177,139,255,.2)!important;border-radius:14px!important;position:relative!important;transform:none!important}
+#voicePanel .voice-room-lit .voice-waiting-title{font-size:11px;color:#d8c8ff;margin-bottom:8px;text-align:center}
+#voicePanel .voice-room-lit .voice-waiting-members{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important;width:100%!important}
+#voicePanel .voice-room-lit .voice-waiting-member{display:flex!important;flex:0 0 62px!important;flex-direction:column!important;align-items:center!important;gap:5px!important}
+#voicePanel .voice-room-lit .voice-waiting-join{border:0!important;border-radius:14px!important;padding:4px 12px!important;background:#9564ee!important;color:#fff!important;font-size:10px!important;font-weight:700!important;min-width:48px!important}
+#voicePanel .voice-room-lit .voice-waiting-join:disabled{opacity:.65}
+#voicePanel .voice-room-lit .voice-waiting-wait{font-size:9px;color:#bdb3ce}
+#voicePanel .voice-room-lit .voice-waiting-member,#voicePanel .voice-room-lit .voice-waiting-avatar{animation:none!important;transform:none!important}
