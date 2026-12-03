@@ -5078,3 +5078,7 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   color:#f0e5ff!important;
   -webkit-text-fill-color:#f0e5ff!important;
 }
+
+
+/* Party Room: remove the outer frame around chat and controls. */
+#voicePanel .voice-room-lit .voice-party-tools{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 0!important;}
