@@ -5554,3 +5554,29 @@ body.messages-mode #messagesPage #realChat .composer{
 body.messages-mode #messagesPage #realChat #chatMessage{
   flex:0 0 auto!important;margin:0!important;
 }
+
+
+/* Private chat: keep the conversation panel anchored; only its message list scrolls. */
+body.messages-mode #messagesPage #realChat{
+  position:fixed!important;inset:0!important;
+  display:flex!important;flex-direction:column!important;
+  height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head{
+  position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+  flex:0 0 66px!important;height:66px!important;min-height:66px!important;
+}
+body.messages-mode #messagesPage #realChat .messages{
+  position:relative!important;flex:1 1 0!important;
+  height:0!important;min-height:0!important;max-height:none!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  overflow-anchor:auto!important;
+}
+body.messages-mode #messagesPage #realChat .dm-message-row .bubble,
+body.messages-mode #messagesPage #realChat .bubble{
+  font-size:10px!important;line-height:1.35!important;
+}
+body.messages-mode #messagesPage #realChat .composer{
+  position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+  flex:0 0 auto!important;margin-top:0!important;
+}
