@@ -4851,3 +4851,52 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 @media(max-width:380px){
  .voice-gift-recipient-list{width:min(250px,calc(100vw - 40px))!important}
 }
+
+/* NAN PARTY: keep exactly ten fixed Party seats in a stable 5-by-2 layout. */
+#voicePanel .voice-room-lit .voice-people{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(76px,auto))!important;
+  grid-auto-flow:row!important;
+  gap:8px 5px!important;
+  align-content:start!important;
+  overflow:visible!important;
+}
+#voicePanel .voice-room-lit .voice-person,
+#voicePanel .voice-room-lit .voice-person.occupied,
+#voicePanel .voice-room-lit .voice-person.empty-seat{
+  min-width:0!important;
+  min-height:76px!important;
+  height:76px!important;
+  padding:5px 2px!important;
+  margin:0!important;
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
+#voicePanel .voice-room-lit .voice-person.occupied .voice-person-avatar{
+  width:48px!important;
+  height:48px!important;
+  flex:0 0 48px!important;
+}
+#voicePanel .voice-room-lit .voice-person.occupied>b,
+#voicePanel .voice-room-lit .voice-person .voice-role-badge,
+#voicePanel .voice-room-lit .voice-person.empty-seat>b,
+#voicePanel .voice-room-lit .voice-waiting-list{
+  display:none!important;
+}
+#voicePanel .voice-room-lit .voice-person.empty-seat .empty-seat-icon{
+  font-size:30px!important;
+}
+#voicePanel .voice-room-lit .voice-person.speaking,
+#voicePanel .voice-room-lit .voice-person.occupied.speaking,
+#voicePanel .voice-room-lit .voice-person.occupied.speaking .voice-person-avatar{
+  animation:none!important;
+  transform:none!important;
+}
+/* Show Party toast notifications at the top of the screen. */
+#toast.toast{
+  top:calc(env(safe-area-inset-top, 0px) + 16px)!important;
+  bottom:auto!important;
+  transform:translateX(-50%)!important;
+}
