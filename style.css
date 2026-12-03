@@ -5922,3 +5922,38 @@ body.messages-mode #messagesPage #realChat .composer button[type="submit"]{
 
 /* Slightly lower the full private-chat panel from the top edge. */
 body.messages-mode #messagesPage{top:8px!important}
+
+
+/* Restore the private-chat peer identity row at the top without restoring a boxed header. */
+body.messages-mode #messagesPage #realChat .chat-head{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  min-height:58px!important;height:58px!important;flex:0 0 58px!important;
+  padding:6px 14px!important;margin:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;color:#fff!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 36px!important;width:36px!important;height:36px!important;
+  border:0!important;border-radius:50%!important;
+  background:rgba(112,76,151,.42)!important;color:#fff!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head-person{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  flex:1 1 auto!important;min-width:0!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head-avatar{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 40px!important;width:40px!important;height:40px!important;
+  border-radius:50%!important;overflow:hidden!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head-copy{
+  display:flex!important;flex-direction:column!important;min-width:0!important;
+}
+body.messages-mode #messagesPage #realChat .chat-head-copy b{color:#fff!important;font-size:14px!important}
+body.messages-mode #messagesPage #realChat .chat-head-copy small{color:#b9f4c8!important;font-size:11px!important}
+body.messages-mode #messagesPage #realChat .chat-more-wrap{display:flex!important;align-items:center!important}
+body.messages-mode #messagesPage #realChat .chat-head #chatMoreButton{
+  width:36px!important;height:36px!important;font-size:20px!important;
+}
