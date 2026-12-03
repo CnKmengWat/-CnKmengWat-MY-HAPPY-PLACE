@@ -5787,6 +5787,8 @@ body.messages-mode #messagesPage #realChat{
   position:absolute!important;inset:0!important;
   display:flex!important;flex-direction:column!important;
   overflow:hidden!important;
+  background-image:var(--direct-chat-background,linear-gradient(160deg,#b58aff 0%,#d2b5ff 55%,#f3e3ff 100%))!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
 }
 body.messages-mode #messagesPage #realChat .chat-head{
   position:relative!important;top:auto!important;
