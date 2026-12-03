@@ -206,6 +206,7 @@ async function openCommunityProfile(profileUserId){
 function onlinePresenceEntries(){if(!onlinePresenceChannel)return [];const state=onlinePresenceChannel.presenceState()||{};return Object.values(state).flat().filter(entry=>entry?.user_id&&String(entry.user_id)!==String(user?.id))}
 function onlinePresenceMap(){const map=new Map();onlinePresenceEntries().forEach(entry=>{const id=String(entry.user_id);const old=map.get(id);const nextTime=Date.parse(entry.online_at||'')||0;const oldTime=Date.parse(old?.online_at||'')||0;if(!old||nextTime>=oldTime)map.set(id,entry)});return map}
 function onlinePresenceIds(){return new Set(onlinePresenceEntries().map(entry=>String(entry.user_id)))}
+function updateChatPeerPresenceStatus(){const status=$('chatPeerStatus');if(!status||!activeChatUserId)return;const isOnline=onlinePresenceIds().has(String(activeChatUserId));status.textContent=isOnline?'Online':'Offline';status.classList.toggle('is-online',isOnline);status.classList.toggle('is-offline',!isOnline)}
 async function trackOnlineRoom(roomId=currentVoiceRoomId,title=$('voiceRoomTitle')?.textContent||'',roomCode=currentVoiceDisplayId||''){if(!onlinePresenceChannel||!user)return;let ownerName='';if(roomId&&currentVoiceHostId){const {data}=await client.from('profiles').select('display_name').eq('id',currentVoiceHostId).maybeSingle();ownerName=data?.display_name||''}const payload={user_id:user.id,online_at:new Date().toISOString(),room_id:roomId?String(roomId):null,room_title:roomId?String(title||'NANORA Voice'):'',room_code:roomId?String(roomCode||''):'',room_owner_id:roomId?String(currentVoiceHostId||''):'',room_owner_name:roomId?String(ownerName||''):'',};const {error}=await onlinePresenceChannel.track(payload);if(error)console.warn('Online room presence update failed:',error)}
 async function loadOnlineFriends(){
  const box=$('people');if(!box)return;
@@ -274,7 +275,7 @@ function startOnlinePresence(){
  if(onlinePresenceChannel){client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null}
  const accountId=user.id;
  onlinePresenceChannel=client.channel('nanora-online-presence',{config:{presence:{key:accountId}}})
- .on('presence',{event:'sync'},()=>{if(user?.id===accountId)loadOnlineFriends()})
+ .on('presence',{event:'sync'},()=>{if(user?.id===accountId){loadOnlineFriends();updateChatPeerPresenceStatus()}})
  .subscribe(async status=>{
   if(status==='SUBSCRIBED'&&user?.id===accountId){
    if(currentVoiceRoomId)await trackOnlineRoom(currentVoiceRoomId,$('voiceRoomTitle')?.textContent||'NANORA Voice',currentVoiceDisplayId||'');
@@ -1366,7 +1367,7 @@ async function openDirectConversation(otherUserId,otherName='NAN Friend'){
  activeChatName=chatPeerAlias(otherUserId,otherName);
  $('chatTitle').textContent=activeChatName;
  $('chatHeadAvatar').textContent=(otherName||'N').slice(0,1).toUpperCase();
- $('chatPeerStatus').textContent='Online';
+ updateChatPeerPresenceStatus();
  const {data:peer}=await client.from('profiles').select('avatar_url').eq('id',otherUserId).maybeSingle();
  if(peer?.avatar_url)$('chatHeadAvatar').innerHTML='<img src="'+escapePostHtml(peer.avatar_url)+'" alt="">';
  await loadMessages();
