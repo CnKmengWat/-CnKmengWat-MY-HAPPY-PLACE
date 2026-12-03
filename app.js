@@ -504,6 +504,16 @@ function ensureVoicePanel(){
   {id:'poop',icon:'💩',name:'Poop',price:9,tab:'Gift'},
   {id:'coffee',icon:'☕',name:'Coffee',price:9,tab:'Gift'},
   {id:'milktea',icon:'🧋',name:'Milk Tea',price:29,tab:'Gift'},
+  {id:'num-ansom',name:'នំអន្សមចេក',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Num%20ansom%20chek%20banana%20leaves%20Khmer%20Cambodian%20dessert%20cake.jpg'},
+  {id:'num-kom',name:'នំគម',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20Khmer%20food%20desserts%20num%20kom%20%E1%9E%93%E1%9F%86%E1%9E%82%E1%9E%98%20(f).jpg'},
+  {id:'num-tnot',name:'នំត្នោត',price:399,tab:'Cambodia',image:'https://www.sovrinmagazine.com/assets/upload/thumbnail/1425_1615347774.jpeg'},
+  {id:'num-akor',name:'នំអាកោ',price:399,tab:'Cambodia',image:'https://foodbuzz.site/api/v1/files/BD99177F-ED34-4E3A-A8BF-20765A4E1645'},
+  {id:'num-chak-chol',name:'នំចាក់ចុល',price:499,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20sweets.jpg'},
+  {id:'num-kong',name:'នំកង',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Num%20Krouch%2C%20Num%20Krong%2C%20and%20Num%20Pong%20Ansorng.jpg'},
+  {id:'num-kroch',name:'នំក្រូច',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20desserts%20num%20kom%20num%20kroch%20chek%20chien.jpg'},
+  {id:'num-chek-chien',name:'នំចេកចៀន',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Noum%20Chek%20Chien.jpg'},
+  {id:'num-sleuk-tey',name:'នំស្លឹកតយ',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cold%20Cambodian%20dessert%20Khmer%20dessert%20Khmer%20food%20Cambodian%20food.jpg'},
+  {id:'num-lapov',name:'នំល្ពៅ',price:499,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Pumpkin-coconut%20custard.jpg'},
   {id:'ring',icon:'💍',name:'Love Ring',price:299,tab:'Ring'},
   {id:'toy',icon:'🪀',name:'Toy',price:99,tab:'Toy'},
   {id:'souvenir',icon:'🎁',name:'Souvenir',price:199,tab:'Souvenir'},
@@ -544,7 +554,7 @@ function ensureVoicePanel(){
   if(voiceGiftRecipients.length===1)select.value=voiceGiftRecipients[0].id;
   renderVoiceGiftRecipient();
  };
- const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+item.icon+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
+ const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+(item.image?'<img src="'+item.image+'" alt="'+item.name+'" loading="lazy" referrerpolicy="no-referrer">':item.icon)+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
  const openVoiceGifts=async()=>{emojiPicker.hidden=true;$('voiceGiftOverlay').hidden=false;renderVoiceGifts();try{await loadVoiceGiftRecipients();await loadCoinBalance();renderVoiceGifts();}catch(error){toast('ទាញសមាជិកមិនបាន៖ '+(error.message||String(error)));}};
  const recipientList=$('voiceGiftRecipientList'),recipientButton=$('voiceGiftRecipientButton');
  document.body.appendChild(recipientList);
