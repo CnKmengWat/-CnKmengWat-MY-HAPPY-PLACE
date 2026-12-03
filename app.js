@@ -699,7 +699,7 @@ function renderVoiceChat(){
   if(item.type==='welcome')return '<div class="voice-chat-line voice-chat-system voice-chat-welcome"><span class="voice-chat-welcome-icon">💜</span><span class="voice-chat-text">'+escapeVoiceText(item.text)+'</span></div>';
   if(item.type==='moderation')return '<div class="voice-chat-line voice-chat-system voice-chat-moderation"><span class="voice-chat-welcome-icon">🛡️</span><span class="voice-chat-text">'+escapeVoiceText(item.text)+'</span></div>';
   const own=!!(user?.id&&item.user_id===user.id),name=escapeVoiceText(item.name||'NAN Friend');
-  const initial=escapeVoiceText((item.name||'N').trim().slice(0,1).toUpperCase()),avatarUrl=item.avatarUrl?escapeVoiceText(item.avatarUrl):'';
+  const profile=voiceProfileCache[String(item.user_id||'')]||{},initial=escapeVoiceText((item.name||'N').trim().slice(0,1).toUpperCase()),rawAvatar=item.avatarUrl||item.avatar_url||profile.avatar_url||'',avatarUrl=rawAvatar?escapeVoiceText(rawAvatar):'';
   const avatar=avatarUrl?'<img src="'+avatarUrl+'" alt="" loading="lazy" onerror="this.remove()">':initial;
   const date=item.created_at?new Date(item.created_at):null,time=date&&!Number.isNaN(date.getTime())?date.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
   return '<div class="voice-chat-line '+(own?'is-own':'')+'"><span class="voice-chat-avatar">'+avatar+'</span><div class="voice-chat-copy"><div class="voice-chat-meta"><b class="voice-chat-name">'+name+'</b>'+(time?'<time>'+time+'</time>':'')+'</div><span class="voice-chat-text voice-chat-bubble">'+escapeVoiceText(item.text)+'</span></div></div>';
