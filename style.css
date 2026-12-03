@@ -5976,3 +5976,14 @@ body.messages-mode #messagesPage #realChat .chat-head-copy small{font-size:10px!
 body.messages-mode #messagesPage #realChat .chat-head #chatMoreButton{
   width:30px!important;height:30px!important;font-size:18px!important;
 }
+
+/* Center the three private-chat menu actions inside their dropdown rows. */
+body.messages-mode #messagesPage #realChat .chat-more-menu{
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;text-align:center!important;
+}
+body.messages-mode #messagesPage #realChat .chat-more-menu button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;text-align:center!important;
+  padding:11px 10px!important;
+}
