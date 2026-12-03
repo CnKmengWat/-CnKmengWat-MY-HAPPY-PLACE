@@ -721,7 +721,7 @@ function minimizeVoiceRoom(){if(!currentVoiceRoomId||!liveRoom)return;const pane
 async function leaveVoiceRoom(force=false){const leavingRoomId=currentVoiceRoomId;if(!force&&client&&leavingRoomId){const {data:lockRow,error:lockError}=await client.from('rooms').select('is_locked').eq('id',leavingRoomId).maybeSingle();if(!lockError&&lockRow?.is_locked){currentVoiceRoomLocked=true;renderVoiceRoomLockState();toast('🔒 ROOM LOCKED');return;}}const dock=$('voiceRoomReturn');if(dock)dock.remove();if(voiceRoleRefreshTimer){clearInterval(voiceRoleRefreshTimer);voiceRoleRefreshTimer=null;}if(moderationChannel){try{await client.removeChannel(moderationChannel)}catch(e){}moderationChannel=null}if(roomLockChannel){try{await client.removeChannel(roomLockChannel)}catch(e){}roomLockChannel=null}if(liveRoom){try{await liveRoom.disconnect()}catch(e){}liveRoom=null}if(client&&user&&leavingRoomId){const {error}=await client.from('room_members').delete().eq('room_id',leavingRoomId).eq('user_id',user.id);if(error)console.warn('Room member leave cleanup failed:',error)}currentVoiceRoomId=null;if(onlinePresenceChannel&&user)await trackOnlineRoom(null,'','');$('voicePanel')?.classList.add('hidden');if($('voicePanel'))$('voicePanel').style.display='none';loadOnlineFriends();}
 function bindRoomJoins(){
  document.querySelectorAll('[data-friend-room-id]').forEach(b=>{b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}if(b.dataset.joining==='true')return;b.dataset.joining='true';b.disabled=true;try{await joinVoiceRoom(b.dataset.friendRoomId,b.dataset.friendRoomTitle||'NANORA Voice',b.dataset.friendRoomCode||'')}catch(e){toast('ចូល Room មិត្តភក្តិមិនបាន៖ '+(e.message||String(e)))}finally{b.dataset.joining='false';b.disabled=false}}});
- document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើតបន្ទប់សាធារណៈ ឬ Refresh បញ្ជីបន្ទប់សិន'));
+ document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>toast('សូមបង្កើតបន្ទប់សាធារណៈ ឬបង្ហាញបញ្ជីបន្ទប់ម្ដងទៀត'));
  document.querySelectorAll('[data-room-id]').forEach(b=>{
   // Begin requesting this room's token as soon as the user touches the Join button.
   b.onpointerdown=()=>{if(user&&b.dataset.roomId)warmVoiceToken(b.dataset.roomId)};
@@ -934,7 +934,7 @@ $('meetAgeConfirm')?.addEventListener('click',()=>toast('បានរក្ស�
 $('meetBellLocation')?.addEventListener('click',()=>toast('សូមអនុញ្ញាត Location ក្នុង Browser Settings។'));
 $('notificationClose').onclick=()=>$('notificationOverlay').classList.add('hidden');
 $('notificationOverlay').addEventListener('click',e=>{if(e.target===$('notificationOverlay'))$('notificationOverlay').classList.add('hidden')});
-$('notificationRefresh').onclick=loadNotifications;
+
 async function loadNotifications(){
  const box=$('notificationList');if(!box)return;
  if(!client||!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើល Notification។</p>';return}
