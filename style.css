@@ -5719,3 +5719,23 @@ body.messages-mode .bottom-nav{
   transform:translateX(-50%)!important;
   padding-bottom:calc(9px + env(safe-area-inset-bottom))!important;
 }
+
+
+/* Private Chat: lower the friend's header and keep the chat background stationary while messages scroll. */
+body.messages-mode #messagesPage #realChat .chat-head{
+  flex:0 0 76px!important;height:76px!important;min-height:76px!important;
+  padding:12px 12px 0!important;box-sizing:border-box!important;
+  margin-top:0!important;
+}
+body.messages-mode #messagesPage #realChat .messages{
+  background-attachment:fixed!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  overscroll-behavior-y:contain!important;
+}
+body.messages-mode #messagesPage #realChat{
+  background-attachment:fixed!important;
+  background-position:center center!important;
+  background-size:cover!important;
+}
