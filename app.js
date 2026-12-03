@@ -455,10 +455,53 @@ function ensureVoicePanel(){
    <div class="voice-emoji-heading all">Sticker ទាំងអស់</div>
    <div class="voice-emoji-grid all">${nanPartyStickers.map(stickerButton).join('')}</div>
  </div>`);
+ panel.insertAdjacentHTML('beforeend',`<div id="voiceGiftOverlay" class="voice-gift-overlay" hidden>
+  <section class="voice-gift-sheet" role="dialog" aria-modal="true" aria-label="Gifts">
+   <header class="voice-gift-header"><span>Send</span><b id="voiceGiftRecipient">🎁 NANORA Friend</b><button id="voiceGiftClose" type="button" aria-label="បិទ">×</button></header>
+   <nav class="voice-gift-tabs" aria-label="Gift categories"><button class="active" data-gift-tab="Gift">Gift⌄</button><button data-gift-tab="Ring">Ring</button><button data-gift-tab="Toy">Toy</button><button data-gift-tab="Souvenir">Souvenir</button><button data-gift-tab="Privilege">Privilege</button></nav>
+   <div class="voice-gift-charm">Recipient's Charm +1</div>
+   <div id="voiceGiftGrid" class="voice-gift-grid"></div>
+   <footer class="voice-gift-footer"><div class="voice-gift-wallet">💎 <b id="voiceGiftBalance">0</b></div><div class="voice-gift-quantity"><button id="voiceGiftQtyMinus" type="button">−</button><b id="voiceGiftQty">1</b><button id="voiceGiftQtyPlus" type="button">＋</button></div><button id="voiceGiftSend" class="voice-gift-send" type="button">Send</button></footer>
+  </section>
+ </div>`);
+ const voiceGiftItems=[
+  {id:'like',icon:'👍',name:'Like',price:1,tab:'Gift'},
+  {id:'pinwheel',icon:'🎡',name:'Pinwheel',price:129,tab:'Gift'},
+  {id:'lotus',icon:'🪷',name:'Lotus',price:399,tab:'Gift'},
+  {id:'bouquet',icon:'💐',name:'Bouquet',price:29,tab:'Gift'},
+  {id:'bugatti',icon:'🏎️',name:'Bugatti',price:15992,tab:'Gift'},
+  {id:'cannon',icon:'🎉',name:'Celebration',price:1999,tab:'Gift'},
+  {id:'fireworks',icon:'🎆',name:'Fireworks',price:999,tab:'Gift'},
+  {id:'key',icon:'🗝️',name:'Golden Key',price:1999,tab:'Gift'},
+  {id:'rose',icon:'🌹',name:'Golden Rose',price:199,tab:'Gift'},
+  {id:'cats',icon:'😻',name:'Love Cats',price:999,tab:'Gift'},
+  {id:'bear',icon:'🧸',name:'Bear',price:199,tab:'Gift'},
+  {id:'sparkles',icon:'🎇',name:'Fireworks',price:1592,tab:'Gift'},
+  {id:'noodle',icon:'🍜',name:'Noodle',price:199,tab:'Gift'},
+  {id:'poop',icon:'💩',name:'Poop',price:9,tab:'Gift'},
+  {id:'coffee',icon:'☕',name:'Coffee',price:9,tab:'Gift'},
+  {id:'milktea',icon:'🧋',name:'Milk Tea',price:29,tab:'Gift'},
+  {id:'ring',icon:'💍',name:'Love Ring',price:299,tab:'Ring'},
+  {id:'toy',icon:'🪀',name:'Toy',price:99,tab:'Toy'},
+  {id:'souvenir',icon:'🎁',name:'Souvenir',price:199,tab:'Souvenir'},
+  {id:'crown',icon:'👑',name:'Privilege',price:999,tab:'Privilege'}
+ ];
+ let selectedVoiceGift=voiceGiftItems[0],voiceGiftQuantity=1,activeVoiceGiftTab='Gift';
+ const renderVoiceGifts=()=>{const grid=$('voiceGiftGrid');if(!grid)return;grid.innerHTML=voiceGiftItems.filter(item=>item.tab===activeVoiceGiftTab).map(item=>'<button type="button" class="voice-gift-item'+(selectedVoiceGift.id===item.id?' selected':'')+'" data-voice-gift="'+item.id+'"><span class="voice-gift-art">'+item.icon+'</span><span class="voice-gift-name">'+item.name+'</span><span class="voice-gift-price">💎 '+item.price.toLocaleString()+'</span></button>').join('');$('voiceGiftBalance').textContent=Number(coinBalance||0).toLocaleString();};
+ const openVoiceGifts=()=>{emojiPicker.hidden=true;$('voiceGiftOverlay').hidden=false;renderVoiceGifts();};
+ const closeVoiceGifts=()=>{$('voiceGiftOverlay').hidden=true;};
+ $('voiceGift').onclick=openVoiceGifts;
+ $('voiceGiftClose').onclick=closeVoiceGifts;
+ $('voiceGiftOverlay').addEventListener('click',e=>{if(e.target===$('voiceGiftOverlay'))closeVoiceGifts();});
+ $('voiceGiftGrid').addEventListener('click',e=>{const button=e.target.closest('[data-voice-gift]');if(!button)return;selectedVoiceGift=voiceGiftItems.find(item=>item.id===button.dataset.voiceGift)||voiceGiftItems[0];renderVoiceGifts();});
+ panel.querySelectorAll('[data-gift-tab]').forEach(button=>button.addEventListener('click',()=>{activeVoiceGiftTab=button.dataset.giftTab;panel.querySelectorAll('[data-gift-tab]').forEach(tab=>tab.classList.toggle('active',tab===button));selectedVoiceGift=voiceGiftItems.find(item=>item.tab===activeVoiceGiftTab)||voiceGiftItems[0];renderVoiceGifts();}));
+ $('voiceGiftQtyMinus').onclick=()=>{voiceGiftQuantity=Math.max(1,voiceGiftQuantity-1);$('voiceGiftQty').textContent=voiceGiftQuantity;};
+ $('voiceGiftQtyPlus').onclick=()=>{voiceGiftQuantity=Math.min(99,voiceGiftQuantity+1);$('voiceGiftQty').textContent=voiceGiftQuantity;};
+ $('voiceGiftSend').onclick=()=>{toast('ការផ្ញើ Gift ត្រូវការភ្ជាប់ប្រព័ន្ធកាក់ជាមុន');};
  const emojiPicker=$('voiceEmojiPicker');
  $('voiceEmoji').onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;$('voiceEmoji').setAttribute('aria-expanded',String(!emojiPicker.hidden));};
  emojiPicker.addEventListener('click',e=>{const button=e.target.closest('[data-sticker]');if(!button)return;const sticker=nanPartyStickers.find(item=>item.id===button.dataset.sticker);if(!sticker)return;sendVoiceSticker(sticker);emojiPicker.hidden=true;$('voiceEmoji').setAttribute('aria-expanded','false');});
- $('voiceRoomItem').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎴';input.focus();};$('voiceGift').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎁';input.focus();};
+ $('voiceRoomItem').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎴';input.focus();};
  $('voiceClose').onclick=minimizeVoiceRoom;const toggleVoiceMenu=(menuId,buttonId)=>{const menu=$(menuId);const opening=menu.hidden;menu.hidden=!opening;$(buttonId).setAttribute('aria-expanded',String(opening));};$('voiceMoreTop').onclick=()=>toggleVoiceMenu('voiceMoreMenu','voiceMoreTop');$('voiceMore').onclick=()=>toggleVoiceMenu('voiceMoreMenuBottom','voiceMore');const closeVoiceRules=()=>{$('voiceRulesModal').hidden=true;};
  const closeEditRoom=()=>{$('voiceEditRoomSheet').hidden=true;};
  const openEditRoom=async()=>{
