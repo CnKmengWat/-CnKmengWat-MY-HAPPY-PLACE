@@ -5086,3 +5086,26 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 
 /* Lift Party Room chat messages slightly higher above the control row. */
 #voicePanel .voice-room-lit #voiceChatMessages{transform:translateY(-8px)!important;}
+
+
+/* Party Room: remove unwanted frames around the Nan/Hi toolbar and action controls. */
+#voicePanel .voice-room-lit .voice-tool-row,
+#voicePanel .voice-room-lit .voice-control-group,
+#voicePanel .voice-room-lit .voice-chat-form,
+#voicePanel .voice-room-lit .voice-more-wrap{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#voicePanel .voice-room-lit .voice-tool-row button,
+#voicePanel .voice-room-lit .voice-tool-row input{
+  outline:0!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#voicePanel .voice-room-lit .voice-tool-row button:focus,
+#voicePanel .voice-room-lit .voice-tool-row input:focus{
+  outline:0!important;
+  box-shadow:none!important;
+}
