@@ -1,0 +1,31 @@
+{
+  "packageId": "com.nanparty.app",
+  "host": "nan-party.vercel.app",
+  "name": "NAN PARTY",
+  "launcherName": "NAN PARTY",
+  "display": "standalone",
+  "startUrl": "/",
+  "iconUrl": "https://nan-party.vercel.app/assets/nan-party-play-store-icon.svg",
+  "themeColor": "#100e14",
+  "themeColorDark": "#100e14",
+  "navigationColor": "#100e14",
+  "navigationColorDark": "#100e14",
+  "backgroundColor": "#100e14",
+  "enableNotifications": true,
+  "enableSiteSettingsShortcut": false,
+  "fallbackType": "customtabs",
+  "orientation": "portrait",
+  "minSdkVersion": 23,
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./nan-party-upload-key.keystore",
+    "alias": "nanparty-upload"
+  },
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  }
+}
