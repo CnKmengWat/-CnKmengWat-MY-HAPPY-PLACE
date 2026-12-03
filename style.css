@@ -5799,3 +5799,38 @@ body.messages-mode #messagesPage #realChat .messages{
   overflow-y:auto!important;overflow-x:hidden!important;
   -webkit-overflow-scrolling:touch!important;
 }
+
+
+/* NANORA home header inspired by Litmatch: centered wordmark, soft light header, preserved actions */
+body.home-mode .top.nan-main-header{
+  height:64px!important;min-height:64px!important;
+  position:sticky!important;top:0!important;z-index:1300!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  padding:0 16px!important;gap:12px!important;
+  background:linear-gradient(180deg,#fff 0%,#fbf7ff 100%)!important;
+  border-bottom:1px solid #eee5f7!important;
+  box-shadow:0 3px 14px rgba(69,38,96,.07)!important;
+  backdrop-filter:blur(16px)!important;
+}
+body.home-mode .top.nan-main-header .menu-open{
+  flex:0 0 38px!important;width:38px!important;height:38px!important;
+  border:0!important;border-radius:12px!important;
+  background:#f3eafa!important;color:#7541a6!important;
+  font-size:21px!important;box-shadow:none!important;
+}
+body.home-mode .top.nan-main-header .brand{
+  position:absolute!important;left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%)!important;flex:0 1 auto!important;
+  justify-content:center!important;min-width:0!important;pointer-events:none!important;
+  letter-spacing:1.5px!important;
+}
+body.home-mode .top.nan-main-header .brand b{
+  color:#7139a5!important;font-size:21px!important;font-weight:900!important;
+  letter-spacing:1.8px!important;text-shadow:0 1px 0 #fff!important;
+}
+body.home-mode .top.nan-main-header .top-actions{margin-left:auto!important;flex:0 0 auto!important}
+body.home-mode .top.nan-main-header .notification-bell{
+  width:38px!important;height:38px!important;border:0!important;border-radius:50%!important;
+  background:#f9eaf4!important;color:#8b4a9e!important;font-size:19px!important;
+  box-shadow:none!important;padding:0!important;
+}
