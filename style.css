@@ -5863,3 +5863,19 @@ body.home-mode .top.nan-main-header .notification-bell{
 body.messages-mode #messagesPage #realChat{background-image:var(--direct-chat-background,linear-gradient(160deg,#b58aff 0%,#d2b5ff 55%,#f3e3ff 100%))!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-color:#b58aff!important}
 body.messages-mode #messagesPage #realChat .messages{background:transparent!important;background-color:transparent!important}
 body.messages-mode #messagesPage #realChat .chat-head,body.messages-mode #messagesPage #realChat .composer{background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+
+
+/* NANORA private chat: remove white surfaces and keep the purple theme. */
+body.messages-mode #messagesPage{background:transparent!important}
+body.messages-mode #messagesPage #realChat .chat-head,
+body.messages-mode #messagesPage #realChat .composer,
+body.messages-mode #messagesPage #realChat #chatMessage{background:rgba(35,24,52,.82)!important;color:#fff!important;border-color:rgba(205,166,255,.18)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+body.messages-mode #messagesPage #realChat .chat-head-copy b,
+body.messages-mode #messagesPage #realChat .chat-head-copy small{color:#fff!important}
+body.messages-mode #messagesPage #realChat .dm-message-row .bubble,
+body.messages-mode #messagesPage #realChat .bubble{background:rgba(65,48,88,.94)!important;color:#fff!important;box-shadow:0 2px 9px rgba(0,0,0,.16)!important}
+body.messages-mode #messagesPage #realChat .dm-message-row.is-mine .bubble{background:linear-gradient(130deg,#9b70ca,#8056b2)!important;color:#fff!important}
+body.messages-mode #messagesPage #realChat .composer input{background:rgba(20,14,31,.92)!important;color:#fff!important;border-color:rgba(205,166,255,.24)!important}
+body.messages-mode #messagesPage #realChat .composer input::placeholder{color:#c9bad9!important}
+body.messages-mode #messagesPage #realChat .chat-head button,
+body.messages-mode #messagesPage #realChat #chatMoreButton{background:rgba(112,76,151,.55)!important;color:#fff!important}
