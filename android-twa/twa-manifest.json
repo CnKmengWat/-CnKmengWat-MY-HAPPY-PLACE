@@ -9,7 +9,7 @@
   "fingerprints": [
     {
       "name": "NAN PARTY upload certificate",
-      "value": "68:BD:D2:32:2C:B3:3B:90:05:AC:A2:78:BC:77:A7:BC:0F:83:79:5E:74:08:01:E5:51:E3:FB:B3:A3:FE:EA:92"
+      "value": "ED:1B:CA:86:A4:EA:3F:C5:BB:E9:DD:39:79:D5:72:F4:DF:EF:3A:E8:1A:B2:E1:B4:28:6E:87:31:83:DB:3A:55"
     }
   ],
   "generatorApp": "bubblewrap-cli",
@@ -26,8 +26,8 @@
   "themeColor": "#100e14",
   "themeColorDark": "#100e14",
   "signingKey": {
-    "path": "nan-party-upload-key.keystore",
-    "alias": "nanparty-upload"
+    "path": "nan-party-upload-key-v2.keystore",
+    "alias": "nanparty-upload-v2"
   },
   "webManifestUrl": "https://cnkmengwat.github.io/-CnKmengWat-MY-HAPPY-PLACE/manifest.json",
   "appVersionName": "1.0.0"
