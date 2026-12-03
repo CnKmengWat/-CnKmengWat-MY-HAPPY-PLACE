@@ -4811,3 +4811,21 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 @media(max-width:380px){
  .voice-gift-recipient-list{width:min(310px,calc(100vw - 48px))}
 }
+
+
+/* Align the "សមាជិក" section label to the right in the gift recipient menu */
+.voice-gift-recipient-divider{
+ direction:rtl!important;
+ text-align:right!important;
+ padding-right:12px!important;
+ padding-left:8px!important;
+ white-space:nowrap!important;
+}
+.voice-gift-recipient-option-copy small{
+ direction:rtl!important;
+ text-align:right!important;
+ align-self:stretch!important;
+}
+.voice-gift-recipient-option-copy{
+ min-width:0;
+}
