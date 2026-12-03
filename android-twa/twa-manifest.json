@@ -1,0 +1,33 @@
+{
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "backgroundColor": "#100e14",
+  "display": "standalone",
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": true,
+  "fallbackType": "customtabs",
+  "fingerprints": [
+    {
+      "name": "NAN PARTY upload certificate",
+      "value": "68:BD:D2:32:2C:B3:3B:90:05:AC:A2:78:BC:77:A7:BC:0F:83:79:5E:74:08:01:E5:51:E3:FB:B3:A3:FE:EA:92"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "host": "cnkmengwat.github.io",
+  "iconUrl": "https://cnkmengwat.github.io/-CnKmengWat-MY-HAPPY-PLACE/assets/nan-party-play-store-icon.svg",
+  "launcherName": "NAN PARTY",
+  "name": "NAN PARTY",
+  "navigationColor": "#100e14",
+  "navigationColorDark": "#100e14",
+  "orientation": "portrait",
+  "packageId": "com.nanparty.app",
+  "splashScreenFadeOutDuration": 300,
+  "startUrl": "/-CnKmengWat-MY-HAPPY-PLACE/",
+  "themeColor": "#100e14",
+  "themeColorDark": "#100e14",
+  "signingKey": {
+    "path": "nan-party-upload-key.keystore",
+    "alias": "nanparty-upload"
+  },
+  "webManifestUrl": "https://cnkmengwat.github.io/-CnKmengWat-MY-HAPPY-PLACE/manifest.json"
+}
