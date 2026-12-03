@@ -5269,3 +5269,50 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
   border-radius:7px 17px 17px 17px!important;
   background:rgba(224,199,255,.18)!important;
 }
+
+
+/* Party Room chat: each bubble hugs its message content; longer text grows naturally. */
+#voicePanel .voice-room-lit #voiceChatMessages{
+  align-items:flex-start!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own{
+  align-self:flex-start!important;
+  width:auto!important;
+  max-width:100%!important;
+  flex:0 0 auto!important;
+  justify-content:flex-start!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-copy,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-copy{
+  flex:0 1 auto!important;
+  width:auto!important;
+  max-width:min(72vw,520px)!important;
+  min-width:0!important;
+  align-items:flex-start!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-text.voice-chat-bubble,
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-text.voice-chat-bubble{
+  display:block!important;
+  flex:0 1 auto!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:8px 12px!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  text-overflow:clip!important;
+  text-align:left!important;
+  align-self:flex-start!important;
+}
+#voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-meta{
+  justify-content:flex-start!important;
+}
+@media(max-width:380px){
+  #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-copy,
+  #voicePanel .voice-room-lit #voiceChatMessages .voice-chat-line.is-own .voice-chat-copy{
+    max-width:calc(100vw - 100px)!important;
+  }
+}
