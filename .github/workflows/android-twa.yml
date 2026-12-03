@@ -59,6 +59,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.bubblewrap"
+          CMDLINE_TOOLS="$(find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -d "$CMDLINE_TOOLS/bin" || { echo "Android cmdline-tools bin directory not found"; exit 1; }
+          if [ ! -e "$ANDROID_HOME/tools" ]; then
+            ln -s "$CMDLINE_TOOLS" "$ANDROID_HOME/tools"
+          fi
+          test -d "$ANDROID_HOME/build-tools" || { echo "Android build-tools directory not found"; exit 1; }
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.bubblewrap/config.json"
           bubblewrap doctor
 
