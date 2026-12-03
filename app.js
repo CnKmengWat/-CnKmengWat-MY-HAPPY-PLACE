@@ -481,7 +481,7 @@ function ensureVoicePanel(){
  panel.insertAdjacentHTML('beforeend',`<div id="voiceGiftOverlay" class="voice-gift-overlay" hidden>
   <section class="voice-gift-sheet" role="dialog" aria-modal="true" aria-label="Gifts">
    <header class="voice-gift-header"><span class="voice-gift-send-label">Send Gift to</span><div class="voice-gift-recipient-wrap"><select id="voiceGiftRecipient" aria-label="ជ្រើសរើសអ្នកទទួល Gift" tabindex="-1"><option value="">ជ្រើសរើសសមាជិក</option></select><button id="voiceGiftRecipientButton" class="voice-gift-recipient-button" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="voice-gift-recipient-avatar">👤</span><span id="voiceGiftRecipientName">ជ្រើសរើសសមាជិក</span></button><div id="voiceGiftRecipientList" class="voice-gift-recipient-list" role="listbox" aria-label="សមាជិកក្នុង Room" hidden></div></div><button id="voiceGiftClose" type="button" aria-label="បិទ">×</button></header>
-   <nav class="voice-gift-tabs" aria-label="Gift categories"><button class="active" data-gift-tab="Gift">Gift⌄</button><button data-gift-tab="Cambodia">🇰🇭 នំខ្មែរ</button><button data-gift-tab="Ring">Ring</button><button data-gift-tab="Toy">Toy</button><button data-gift-tab="Souvenir">Souvenir</button><button data-gift-tab="Privilege">Privilege</button></nav>
+   <nav class="voice-gift-tabs" aria-label="Gift categories"><button class="active" data-gift-tab="Gift">Gift⌄</button><button data-gift-tab="Cambodia">🇰🇭 KH</button><button data-gift-tab="Ring">Ring</button><button data-gift-tab="Toy">Toy</button><button data-gift-tab="Souvenir">Souvenir</button><button data-gift-tab="Privilege">Privilege</button></nav>
    <div class="voice-gift-charm">Recipient's Charm +1</div>
    <div id="voiceGiftGrid" class="voice-gift-grid"></div>
    <footer class="voice-gift-footer"><div class="voice-gift-wallet">💎 <b id="voiceGiftBalance">0</b></div><div class="voice-gift-quantity"><button id="voiceGiftQtyMinus" type="button">−</button><b id="voiceGiftQty">1</b><button id="voiceGiftQtyPlus" type="button">＋</button></div><button id="voiceGiftSend" class="voice-gift-send" type="button">Send</button></footer>
@@ -504,16 +504,6 @@ function ensureVoicePanel(){
   {id:'poop',icon:'💩',name:'Poop',price:9,tab:'Gift'},
   {id:'coffee',icon:'☕',name:'Coffee',price:9,tab:'Gift'},
   {id:'milktea',icon:'🧋',name:'Milk Tea',price:29,tab:'Gift'},
-  {id:'num-ansom',icon:'🍌',name:'នំអន្សមចេក',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Num%20ansom%20chek%20banana%20leaves%20Khmer%20Cambodian%20dessert%20cake.jpg'},
-  {id:'num-kom',icon:'🥮',name:'នំគម',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20Khmer%20food%20desserts%20num%20kom%20%E1%9E%93%E1%9F%86%E1%9E%82%E1%9E%98%20(f).jpg'},
-  {id:'num-tnot',icon:'🍮',name:'នំត្នោត',price:399,tab:'Cambodia',image:'https://www.sovrinmagazine.com/assets/upload/thumbnail/1425_1615347774.jpeg'},
-  {id:'num-akor',icon:'🍡',name:'នំអាកោ',price:399,tab:'Cambodia',image:'https://www.asiatica-travel.fr/ckfinder/userfiles/images/cuisine-cambodge-plat-num-akor.jpg'},
-  {id:'num-chak-chol',icon:'🍰',name:'នំចាក់ចុល',price:499,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20sweets.jpg'},
-  {id:'num-kong',icon:'🍩',name:'នំកង',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Num%20Krouch%2C%20Num%20Krong%2C%20and%20Num%20Pong%20Ansorng.jpg'},
-  {id:'num-kroch',icon:'🍘',name:'នំក្រូច',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20desserts%20num%20kom%20num%20kroch%20chek%20chien.jpg'},
-  {id:'num-chek-chien',icon:'🍌',name:'នំចេកចៀន',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Noum%20Chek%20Chien.jpg'},
-  {id:'num-sleuk-tey',icon:'🍃',name:'នំស្លឹកតយ',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cold%20Cambodian%20dessert%20Khmer%20dessert%20Khmer%20food%20Cambodian%20food.jpg'},
-  {id:'num-lapov',icon:'🎃',name:'នំល្ពៅ',price:499,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Sankya%20lapov.jpg'},
   {id:'chan-srak',icon:'🍱',name:'ចានស្រាក់',price:499,tab:'Cambodia',image:'./assets/chan-srak-gift.svg'},
   {id:'ring',icon:'💍',name:'Love Ring',price:299,tab:'Ring'},
   {id:'toy',icon:'🪀',name:'Toy',price:99,tab:'Toy'},
