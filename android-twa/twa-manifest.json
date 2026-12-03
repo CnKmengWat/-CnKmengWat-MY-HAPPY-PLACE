@@ -1,6 +1,6 @@
 {
-  "appVersion": "1.0.0",
-  "appVersionCode": 1,
+  "appVersion": "1.0.1",
+  "appVersionCode": 2,
   "backgroundColor": "#100e14",
   "display": "standalone",
   "enableNotifications": false,
@@ -29,5 +29,10 @@
     "path": "nan-party-upload-key-v3.keystore",
     "alias": "nanparty-upload-v3"
   },
-  "webManifestUrl": "https://cnkmengwat.github.io/-CnKmengWat-MY-HAPPY-PLACE/manifest.json"
+  "webManifestUrl": "https://cnkmengwat.github.io/-CnKmengWat-MY-HAPPY-PLACE/manifest.json",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  }
 }
