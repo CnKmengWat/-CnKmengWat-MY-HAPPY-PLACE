@@ -20,8 +20,8 @@
   "appVersionCode": 1,
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
-    "path": "./nan-party-upload-key.keystore",
-    "alias": "nanparty-upload"
+    "path": "REPLACE_WITH_LOCAL_KEYSTORE_PATH",
+    "alias": "REPLACE_WITH_KEY_ALIAS"
   },
   "features": {
     "playBilling": {
