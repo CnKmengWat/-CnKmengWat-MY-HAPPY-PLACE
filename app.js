@@ -513,7 +513,7 @@ function ensureVoicePanel(){
   {id:'num-kroch',icon:'🍘',name:'នំក្រូច',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cambodian%20desserts%20num%20kom%20num%20kroch%20chek%20chien.jpg'},
   {id:'num-chek-chien',icon:'🍌',name:'នំចេកចៀន',price:299,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Noum%20Chek%20Chien.jpg'},
   {id:'num-sleuk-tey',icon:'🍃',name:'នំស្លឹកតយ',price:399,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cold%20Cambodian%20dessert%20Khmer%20dessert%20Khmer%20food%20Cambodian%20food.jpg'},
-  {id:'num-lapov',icon:'🎃',name:'នំល្ពៅ',price:499,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Pumpkin-coconut%20custard.jpg'},
+  {id:'num-lapov',icon:'🎃',name:'នំល្ពៅ',price:499,tab:'Cambodia',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Sankya%20lapov.jpg'},
   {id:'ring',icon:'💍',name:'Love Ring',price:299,tab:'Ring'},
   {id:'toy',icon:'🪀',name:'Toy',price:99,tab:'Toy'},
   {id:'souvenir',icon:'🎁',name:'Souvenir',price:199,tab:'Souvenir'},
