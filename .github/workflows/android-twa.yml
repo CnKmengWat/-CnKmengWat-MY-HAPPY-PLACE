@@ -28,15 +28,25 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK packages
+        shell: bash
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          set -euo pipefail
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER" || { echo "sdkmanager not found under $ANDROID_HOME/cmdline-tools"; exit 1; }
+          echo "Using $SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Bubblewrap CLI
         run: npm install --global @bubblewrap/cli
 
       - name: Configure Bubblewrap
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p "$HOME/.bubblewrap"
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.bubblewrap/config.json"
           bubblewrap doctor
@@ -45,14 +55,15 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 secret"; exit 1; }
           mkdir -p android-twa
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android-twa/nan-party-upload-key-v3.keystore
           test -s android-twa/nan-party-upload-key-v3.keystore
 
       - name: Generate Android project from TWA manifest
         working-directory: android-twa
-        run: bubblewrap update --skipVersionUpgrade
+        run: bubblewrap update --skipVersionUpgrade --manifest=.
 
       - name: Build signed Android APK and AAB
         working-directory: android-twa
@@ -60,9 +71,10 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$BUBBLEWRAP_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
-          test -n "$BUBBLEWRAP_KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD secret" && exit 1)
-          bubblewrap build --skipPwaValidation --signingKeyPath=./nan-party-upload-key-v3.keystore --signingKeyAlias=nanparty-upload-v3
+          set -euo pipefail
+          test -n "$BUBBLEWRAP_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD secret"; exit 1; }
+          test -n "$BUBBLEWRAP_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD secret"; exit 1; }
+          bubblewrap build --skipPwaValidation --manifest=. --signingKeyPath=./nan-party-upload-key-v3.keystore --signingKeyAlias=nanparty-upload-v3
           test -s app-release-bundle.aab
           test -s app-release-signed.apk
 
