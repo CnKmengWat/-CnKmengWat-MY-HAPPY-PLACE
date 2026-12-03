@@ -41,8 +41,8 @@ jobs:
         run: |
           test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing GitHub secret ANDROID_KEYSTORE_BASE64" && exit 1)
           mkdir -p android-twa
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android-twa/nan-party-upload-key-v2.keystore
-          test -s android-twa/nan-party-upload-key-v2.keystore
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android-twa/nan-party-upload-key-v3.keystore
+          test -s android-twa/nan-party-upload-key-v3.keystore
 
       - name: Generate Android TWA project
         working-directory: android-twa
@@ -59,7 +59,7 @@ jobs:
         run: |
           test -n "$BUBBLEWRAP_KEYSTORE_PASSWORD" || (echo "Missing GitHub secret ANDROID_KEYSTORE_PASSWORD" && exit 1)
           test -n "$BUBBLEWRAP_KEY_PASSWORD" || (echo "Missing GitHub secret ANDROID_KEY_PASSWORD" && exit 1)
-          bubblewrap build --skipPwaValidation --signingKeyPath=./nan-party-upload-key-v2.keystore --signingKeyAlias=nanparty-upload-v2
+          bubblewrap build --skipPwaValidation --signingKeyPath=./nan-party-upload-key-v3.keystore --signingKeyAlias=nanparty-upload-v3
 
       - name: Upload Android build artifacts
         uses: actions/upload-artifact@v4
