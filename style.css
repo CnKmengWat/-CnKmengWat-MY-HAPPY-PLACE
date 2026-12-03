@@ -4829,3 +4829,12 @@ html,body{background:#0b0912!important;color:#f7f2fc!important}
 .voice-gift-recipient-option-copy{
  min-width:0;
 }
+
+
+/* Keep the member section label on the left */
+.voice-gift-recipient-divider{
+ direction:ltr!important;
+ text-align:left!important;
+ padding-left:12px!important;
+ padding-right:8px!important;
+}
