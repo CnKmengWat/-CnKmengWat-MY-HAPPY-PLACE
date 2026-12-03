@@ -29,5 +29,6 @@
     "path": "nan-party-upload-key.keystore",
     "alias": "nanparty-upload"
   },
-  "webManifestUrl": "https://cnkmengwat.github.io/-CnKmengWat-MY-HAPPY-PLACE/manifest.json"
+  "webManifestUrl": "https://cnkmengwat.github.io/-CnKmengWat-MY-HAPPY-PLACE/manifest.json",
+  "appVersionName": "1.0.0"
 }
