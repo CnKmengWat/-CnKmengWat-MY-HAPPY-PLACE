@@ -187,7 +187,7 @@ function onlinePresenceIds(){return new Set(onlinePresenceEntries().map(entry=>S
 async function trackOnlineRoom(roomId=currentVoiceRoomId,title=$('voiceRoomTitle')?.textContent||'',roomCode=currentVoiceDisplayId||''){if(!onlinePresenceChannel||!user)return;let ownerName='';if(roomId&&currentVoiceHostId){const {data}=await client.from('profiles').select('display_name').eq('id',currentVoiceHostId).maybeSingle();ownerName=data?.display_name||''}const payload={user_id:user.id,online_at:new Date().toISOString(),room_id:roomId?String(roomId):null,room_title:roomId?String(title||'NANORA Voice'):'',room_code:roomId?String(roomCode||''):'',room_owner_id:roomId?String(currentVoiceHostId||''):'',room_owner_name:roomId?String(ownerName||''):'',};const {error}=await onlinePresenceChannel.track(payload);if(error)console.warn('Online room presence update failed:',error)}
 async function loadOnlineFriends(){
  const box=$('people');if(!box)return;
- if(!client){box.innerHTML='<p class="hint">មិនអាចភ្ជាប់ Database បានទេ។ សូម Refresh App។</p>';return}
+ if(!client){box.innerHTML='<p class="hint">មិនអាចភ្ជាប់ Database បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយសាកម្ដងទៀត។</p>';return}
  // Recover the authenticated account from Supabase when the page renders before auth state is restored.
  if(!user){
   box.innerHTML='<p class="hint">កំពុងពិនិត្យគណនី...</p>';
@@ -1054,7 +1054,7 @@ $('editTagOptions').onclick=e=>{const b=e.target.closest('[data-edit-tag]');if(!
 $('editProfileSave').onclick=async()=>{if(!user||!client)return;const btn=$('editProfileSave'),display_name=$('editNickname').value.trim(),bio=$('editBioText').value.trim().slice(0,200),birthday=$('editBirthday').value,profile_tags=[...editSelectedTags];if(!display_name){toast('សូមបញ្ចូល Nickname');return}btn.disabled=true;btn.textContent='Saving...';try{const avatarFile=$('editAvatarFile')?.files?.[0],coverFile=$('editCoverFile')?.files?.[0];if(avatarFile)await uploadAvatar(avatarFile);if(coverFile)await uploadProfileCover(coverFile);const {data,error}=await client.auth.updateUser({data:{...user.user_metadata,display_name,bio,birthday,profile_tags}});if(error)throw error;const {error:profileError}=await client.from('profiles').upsert({id:user.id,display_name,bio,avatar_url:user.user_metadata?.avatar_url||null,cover_url:user.user_metadata?.cover_url||null},{onConflict:'id'});if(profileError)throw profileError;user=data.user||{...user,user_metadata:{...user.user_metadata,display_name,bio,birthday,profile_tags}};updateProfile();$('editAvatarFile').value='';$('editCoverFile').value='';$('editProfileOverlay').classList.add('hidden');toast('បានរក្សាទុក Profile ហើយ')}catch(e){$('editProfileHint').textContent='រក្សាទុកមិនបាន៖ '+(e.message||'សូមពិនិត្យការភ្ជាប់');toast('រក្សាទុក Profile មិនបាន')}finally{btn.disabled=false;btn.textContent='Done'}};
 $('authForm').onsubmit=async e=>{
  e.preventDefault();
- if(!client){$('authMessage').textContent='មិនអាចភ្ជាប់ Supabase បានទេ។ សូម Refresh App ហើយសាកម្ដងទៀត។';return}
+ if(!client){$('authMessage').textContent='មិនអាចភ្ជាប់ Database បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយសាកម្ដងទៀត។';return}
  const submit=$('authSubmit'),email=$('email').value.trim(),password=$('password').value,action=mode;
  submit.disabled=true;submit.textContent='កំពុងដំណើរការ...';$('authMessage').textContent='កំពុងពិនិត្យគណនី...';
  try{
