@@ -1181,14 +1181,79 @@ async function checkMyBan(){
 function updateProfile(){const bioEl=$('profileBioText');if(bioEl)bioEl.textContent=user?.user_metadata?.bio||'✨ Make friends • Share moments • Be happy';const tagsEl=$('profileTagsDisplay');if(tagsEl){const tags=Array.isArray(user?.user_metadata?.profile_tags)?user.user_metadata.profile_tags:[];tagsEl.innerHTML=tags.map(tag=>'<span class="profile-tag-pill">'+escapePostHtml(tag)+'</span>').join('');tagsEl.hidden=!tags.length;}const idEl=$('profileIdValue');if(idEl)idEl.textContent=user?.user_metadata?.profile_id||'—';let n=user?.user_metadata?.display_name||user?.email?.split('@')[0]||'NAN Friend';const nameEl=$('profileName');if(nameEl)nameEl.textContent=n;let avatar=user?.user_metadata?.avatar_url;const avatarEl=$('profileAvatar');if(avatarEl)avatarEl.innerHTML=avatar?'<img src="'+avatar+'" alt="Profile">':n.slice(0,1).toUpperCase();const navAvatar=$('navProfileAvatar');if(navAvatar)navAvatar.innerHTML=avatar?'<img src="'+avatar+'" alt="">':'';let cover=user?.user_metadata?.cover_url;const coverEl=document.querySelector('.profile-cover');if(coverEl){coverEl.classList.toggle('has-cover',!!cover);coverEl.style.setProperty('background-image',cover?'url('+JSON.stringify(cover)+')':'linear-gradient(135deg,#56326b,#262e55)','important');coverEl.style.backgroundSize='cover';coverEl.style.backgroundPosition='center';coverEl.style.backgroundRepeat='no-repeat'}const loginEl=$('loginTop');if(loginEl)loginEl.textContent=user?'គណនី':'ចូលគណនី';if(user)loadCoinBalance();else{coinBalance=0;const coinEl=$('profileCoinBalance');if(coinEl)coinEl.textContent='💎 0 កាក់'}}
 
 const diamondShopOverlay=$('diamondShopOverlay');
-function openDiamondShop(){if(!user){page('auth');toast('សូមចូលគណនីជាមុន');return}if(!diamondShopOverlay)return;diamondShopOverlay.hidden=false;$('diamondShopBalance').textContent='💎 '+Number(coinBalance||0).toLocaleString();}
+const diamondPlayProducts={
+ '0.49':{sku:'nan_diamond_049',diamonds:540},
+ '0.99':{sku:'nan_diamond_099',diamonds:1090},
+ '2.99':{sku:'nan_diamond_299',diamonds:3290},
+ '6.99':{sku:'nan_diamond_699',diamonds:7690},
+ '34.99':{sku:'nan_diamond_3499',diamonds:38490},
+ '84.99':{sku:'nan_diamond_8499',diamonds:93490},
+ '249.99':{sku:'nan_diamond_24999',diamonds:274990}
+};
+let diamondPlayServicePromise=null;
+async function getDiamondPlayService(){
+ if(!('getDigitalGoodsService'in window))throw new Error('Google Play Billing អាចប្រើបានតែក្នុង NAN PARTY ដែលដំឡើងពី Play Store ប៉ុណ្ណោះ');
+ if(!diamondPlayServicePromise)diamondPlayServicePromise=window.getDigitalGoodsService('https://play.google.com/billing');
+ return await diamondPlayServicePromise;
+}
+async function refreshDiamondPlayPrices(){
+ try{
+  const service=await getDiamondPlayService();
+  const details=await service.getDetails(Object.values(diamondPlayProducts).map(x=>x.sku));
+  (details||[]).forEach(item=>{
+   const entry=Object.entries(diamondPlayProducts).find(([,p])=>p.sku===item.itemId);
+   if(!entry||!item.price)return;
+   const pack=document.querySelector('[data-diamond-pack="'+entry[0]+'"]');
+   const price=pack?.querySelector('strong');
+   if(price)price.textContent=new Intl.NumberFormat(navigator.language,{style:'currency',currency:item.price.currency}).format(Number(item.price.value));
+  });
+ }catch(error){console.info('Google Play Billing not ready yet:',error?.message||error);}
+}
+async function purchaseDiamondPack(pack){
+ if(!user||!client){page('auth');toast('សូម Login មុនទិញពេជ្រ');return;}
+ const price=pack?.dataset?.diamondPack;
+ const product=diamondPlayProducts[price];
+ if(!product){toast('កញ្ចប់ពេជ្រមិនត្រឹមត្រូវទេ');return;}
+ if(typeof PaymentRequest==='undefined'){toast('ឧបករណ៍នេះមិនគាំទ្រ Google Play Payment ទេ');return;}
+ pack.disabled=true;
+ let paymentResponse=null;
+ let completed=false;
+ try{
+  const service=await getDiamondPlayService();
+  const details=await service.getDetails([product.sku]);
+  if(!details?.some(item=>item.itemId===product.sku))throw new Error('រកមិនឃើញផលិតផលនេះក្នុង Google Play Console ទេ');
+  const request=new PaymentRequest(
+   [{supportedMethods:'https://play.google.com/billing',data:{sku:product.sku}}],
+   {total:{label:'NAN PARTY Diamond',amount:{currency:'USD',value:'0'}}}
+  );
+  paymentResponse=await request.show();
+  const purchaseToken=paymentResponse?.details?.purchaseToken;
+  if(!purchaseToken)throw new Error('Google Play មិនបានផ្ដល់ Purchase Token ទេ');
+  const result=await client.functions.invoke('verify-play-purchase',{body:{productId:product.sku,purchaseToken}});
+  if(result.error||!result.data?.success){
+   try{await paymentResponse.complete('fail');completed=true}catch(_){}
+   throw new Error(result.data?.error||result.error?.message||'ផ្ទៀងផ្ទាត់ការទូទាត់មិនបានទេ');
+  }
+  await paymentResponse.complete('success');
+  completed=true;
+  await loadCoinBalance();
+  if($('diamondShopBalance'))$('diamondShopBalance').textContent='💎 '+Number(coinBalance||result.data.balance||0).toLocaleString();
+  toast('ទិញបានជោគជ័យ! បានបញ្ចូល '+Number(result.data.diamonds||product.diamonds).toLocaleString()+' 💎');
+  if(result.data.consumePending)console.warn('Google Play purchase consume is pending; backend retry is required.');
+ }catch(error){
+  if(paymentResponse&&!completed){try{await paymentResponse.complete('fail')}catch(_){}}
+  if(error?.name==='AbortError'){toast('បានបោះបង់ការទិញ');}
+  else{console.error('NAN PARTY Google Play purchase:',error);toast(error?.message||'ទិញពេជ្រមិនបានទេ');}
+ }finally{pack.disabled=false;}
+}
+function openDiamondShop(){if(!user){page('auth');toast('សូមចូលគណនីជាមុន');return}if(!diamondShopOverlay)return;diamondShopOverlay.hidden=false;$('diamondShopBalance').textContent='💎 '+Number(coinBalance||0).toLocaleString();refreshDiamondPlayPrices();}
 function closeDiamondShop(){if(diamondShopOverlay)diamondShopOverlay.hidden=true;}
 document.querySelector('.profile-menu button:nth-child(3)')?.addEventListener('click',openDiamondShop);
 $('profileCoinBalance')?.addEventListener('click',openDiamondShop);
 diamondShopOverlay?.addEventListener('click',e=>{
  if(e.target===diamondShopOverlay||e.target.closest('[data-diamond-close]'))closeDiamondShop();
  const pack=e.target.closest('[data-diamond-pack]');
- if(pack)toast('កញ្ចប់ $'+pack.dataset.diamondPack+'៖ ការទូទាត់ Google Play កំពុងរៀបចំ');
+ if(pack)purchaseDiamondPack(pack);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDiamondShop();});
 $('copyProfileId')?.addEventListener('click',async()=>{const value=user?.user_metadata?.profile_id||'';try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(String(value));else{const field=document.createElement('textarea');field.value=String(value);field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('copy failed')}toast('PROFILE ID បានចម្លងហើយ')}catch(error){toast('ចម្លងមិនបាន សូមសាកម្ដងទៀត')}});
