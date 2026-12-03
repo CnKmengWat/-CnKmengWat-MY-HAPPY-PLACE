@@ -5987,3 +5987,19 @@ body.messages-mode #messagesPage #realChat .chat-more-menu button{
   width:100%!important;text-align:center!important;
   padding:11px 10px!important;
 }
+
+/* Force centered alignment for each action in the direct-chat three-dot menu. */
+body.messages-mode #messagesPage #realChat #chatMoreMenu{
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:flex-start!important;
+  text-align:center!important;
+}
+body.messages-mode #messagesPage #realChat #chatMoreMenu > button,
+body.messages-mode #messagesPage #realChat #chatMoreMenu button[data-chat-action]{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-height:40px!important;
+  padding:10px 8px!important;margin:0!important;
+  text-align:center!important;
+  text-indent:0!important;
+  justify-content:center!important;align-items:center!important;
+}
