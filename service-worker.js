@@ -1,4 +1,4 @@
-const CACHE='nan-party-v28';
+const CACHE='nan-party-v29';
 const ASSETS=['./','./index.html','./style.css','./app.js','./config.js','./manifest.json','./assets/nan-party-play-store-icon.svg'];
 
 self.addEventListener('install', event => {
