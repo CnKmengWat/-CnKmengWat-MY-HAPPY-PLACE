@@ -80,7 +80,7 @@ jobs:
 
       - name: Generate Android project from TWA manifest
         working-directory: android-twa
-        run: bubblewrap update --skipVersionUpgrade --manifest=.
+        run: bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
 
       - name: Build signed Android APK and AAB
         working-directory: android-twa
@@ -91,7 +91,7 @@ jobs:
           set -euo pipefail
           test -n "$BUBBLEWRAP_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD secret"; exit 1; }
           test -n "$BUBBLEWRAP_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD secret"; exit 1; }
-          bubblewrap build --skipPwaValidation --manifest=. --signingKeyPath=./nan-party-upload-key-v3.keystore --signingKeyAlias=nanparty-upload-v3
+          bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json --signingKeyPath=./nan-party-upload-key-v3.keystore --signingKeyAlias=nanparty-upload-v3
           test -s app-release-bundle.aab
           test -s app-release-signed.apk
 
