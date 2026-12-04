@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3b0"/><stop offset=".28" stop-color="#ffd65b"/><stop offset=".58" stop-color="#d88a18"/><stop offset=".82" stop-color="#fff0a0"/><stop offset="1" stop-color="#a95b08"/></linearGradient>
+ <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9b56dc"/><stop offset="1" stop-color="#4c237f"/></linearGradient>
+ <radialGradient id="face"><stop stop-color="#fff7ca"/><stop offset=".62" stop-color="#f7c94e"/><stop offset="1" stop-color="#b66a0b"/></radialGradient>
+</defs>
+<path d="M82 151 64 237l54-27 16 30 20-89z" fill="url(#ribbon)" stroke="#f5cf67" stroke-width="5" stroke-linejoin="round"/>
+<path d="m174 151 18 86-54-27-16 30-20-89z" fill="url(#ribbon)" stroke="#f5cf67" stroke-width="5" stroke-linejoin="round"/>
+<path d="M128 12 145 28 168 25 178 47 201 57 199 81 218 98 208 121 218 144 199 161 201 185 178 195 168 217 145 214 128 232 111 214 88 217 78 195 55 185 57 161 38 144 48 121 38 98 57 81 55 57 78 47 88 25 111 28Z" fill="url(#gold)" stroke="#8e510d" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="128" cy="120" r="72" fill="url(#face)" stroke="#fff0a0" stroke-width="7"/>
+<circle cx="128" cy="120" r="61" fill="none" stroke="#a96512" stroke-width="3" stroke-dasharray="3 6"/>
+<path d="m128 66 15 31 34 5-25 24 6 34-30-16-30 16 6-34-25-24 34-5z" fill="#fff4bf" stroke="#a96713" stroke-width="4" stroke-linejoin="round"/>
+<path d="m128 78 11 22 24 4-18 17 4 24-21-11-21 11 4-24-18-17 24-4z" fill="#f4b62e"/>
+<circle cx="128" cy="120" r="7" fill="#fff7d1"/>
+<path d="M82 44 95 34M174 44l-13-10M50 119l13 1M206 119l-13 1" stroke="#fff7c8" stroke-width="5" stroke-linecap="round"/>
+</svg>
