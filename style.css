@@ -6191,3 +6191,37 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 .party-music-repeat,.party-music-speaker{color:#aaa;font-size:23px}
 .party-music-seek{display:block;margin:8px 0}
 .party-music-times{display:flex;justify-content:space-between;color:#aaa;font-size:12px;font-variant-numeric:tabular-nums}
+
+
+/* NANORA Party Music — refreshed three-tab design */
+.party-music-sheet{height:min(78%,760px);min-height:470px;padding:0 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(165deg,#292331 0%,#19171e 48%,#141319 100%);border:1px solid rgba(206,164,255,.16);border-bottom:0;box-shadow:0 -18px 55px rgba(0,0,0,.48)}
+.party-music-handle{height:30px}
+.party-music-handle span{width:46px;height:4px;background:#766b80}
+.party-music-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px 0 14px}
+.party-music-tabs button{min-width:0;padding:12px 5px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.045);font-size:12px;font-weight:700;color:#c0b7c9;transition:background .18s ease,border-color .18s ease}
+.party-music-tabs button.active{color:#fff;border:1px solid rgba(190,135,255,.58);background:linear-gradient(135deg,rgba(153,91,220,.34),rgba(102,67,148,.2));box-shadow:0 5px 18px rgba(126,76,190,.18)}
+.party-music-search{height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.055);gap:10px}
+.party-music-search span{font-size:23px;color:#c9a7ed}
+.party-music-search input{font-size:13px}
+.party-music-results{padding:12px 0 16px;scrollbar-width:thin;scrollbar-color:#655073 transparent}
+.party-music-track{gap:11px;margin:0 0 8px;padding:11px;border:1px solid rgba(255,255,255,.065);border-radius:15px;background:linear-gradient(110deg,rgba(255,255,255,.055),rgba(255,255,255,.018));}
+.party-music-note{width:40px;height:40px;background:linear-gradient(145deg,#65427f,#382847);color:#f0d5ff;font-size:20px;box-shadow:inset 0 1px 0 #ffffff20}
+.party-music-track-copy b{font-size:12px;line-height:1.45}
+.party-music-track-copy small{font-size:10px;color:#b6aabd}
+.party-music-track button{width:34px;height:34px;padding:0;border-radius:50%;background:linear-gradient(145deg,#b77af4,#7944bd);font-size:21px;box-shadow:0 4px 12px #8c52d844}
+.party-music-cloud{color:#c6a1e5}
+.party-music-empty{min-height:190px;gap:13px;color:#b5a8bd;font-size:13px}
+.party-music-empty div{font-size:76px;color:#b77af4;text-shadow:0 8px 22px #9c5de955}
+.party-music-scan-more{width:100%;min-height:44px;margin:12px auto;border:1px solid #a77ad2;background:rgba(139,91,192,.18);font-size:13px;border-radius:14px}
+.party-music-upload{gap:10px;margin:12px 0 20px;padding:14px;border:1px solid rgba(193,147,235,.18);border-radius:16px;background:linear-gradient(145deg,rgba(123,78,158,.2),rgba(255,255,255,.035))}
+.party-music-upload b{font-size:13px}
+.party-music-upload p{line-height:1.5}
+.party-music-upload input{border-color:#665572;background:#1b1821;border-radius:12px}
+.party-music-upload button{background:linear-gradient(100deg,#a56ae0,#7546b2);box-shadow:0 6px 18px #7e4cba44}
+.party-music-now{margin:12px -4px 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));border:1px solid rgba(191,148,235,.2);border-bottom:0;border-radius:18px 18px 0 0;background:linear-gradient(145deg,#292231,#17151d);box-shadow:0 -8px 28px #0006}
+.party-music-now-row{gap:12px;margin:12px 0}
+.party-music-now-row>[data-now-toggle]{width:46px;height:46px;background:linear-gradient(145deg,#bd83fa,#8148c3);box-shadow:0 5px 16px #9d5bdf55}
+.party-music-now-copy b{font-size:13px}
+.party-music-now-copy small{font-size:10px}
+.party-music-repeat,.party-music-speaker{font-size:19px;color:#c6afd9}
+@media(max-height:650px){.party-music-sheet{height:88%;min-height:390px}.party-music-tabs{padding:8px 0 10px}.party-music-track{padding:8px;margin-bottom:6px}}
