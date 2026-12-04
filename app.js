@@ -576,20 +576,20 @@ function ensureVoicePanel(){
  };
  const getVoiceGiftOnMicIds=()=>{
   if(!liveRoom||!liveRoom.localParticipant)return [];
-  const connected=new Set([liveRoom.localParticipant,...liveRoom.remoteParticipants.values()].map(p=>String(p?.identity||'')).filter(Boolean));
-  return [...new Set([...voiceSeatAssignments.keys()].map(String))].filter(id=>connected.has(id));
+  const participants=[liveRoom.localParticipant,...liveRoom.remoteParticipants.values()];
+  return [...new Set(participants.filter(p=>p?.isMicrophoneEnabled===true).map(p=>String(p.identity||'')).filter(Boolean))];
  };
  const renderVoiceGiftRecipient=()=>{
   const select=$('voiceGiftRecipient'),list=$('voiceGiftRecipientList'),name=$('voiceGiftRecipientName'),avatar=$('voiceGiftRecipientButton')?.querySelector('.voice-gift-recipient-avatar');
   if(!select||!list)return;
   const value=select.value,selected=voiceGiftRecipients.find(p=>String(p.id)===value);
   const onMic=getVoiceGiftOnMicIds();
-  const label=value==='all_on_mic'?'All seated':value==='all_in_party'?'All in the party':selected?.display_name||'ជ្រើសរើសសមាជិក';
+  const label=value==='all_on_mic'?'All in Mic':value==='all_in_party'?'All My Party':selected?.display_name||'ជ្រើសរើសសមាជិក';
   name.textContent=label;
   avatar.innerHTML=selected?.avatar_url?'<img src="'+escapeVoiceText(selected.avatar_url)+'" alt="">':value==='all_on_mic'?'🎙️':value==='all_in_party'?'👥':'👤';
   const row=(key,title,icon,detail)=>'<button type="button" class="voice-gift-recipient-option voice-gift-recipient-group'+(value===key?' selected':'')+'" role="option" aria-selected="'+(value===key)+'" data-recipient-id="'+key+'"><span class="voice-gift-recipient-option-avatar">'+icon+'</span><span class="voice-gift-recipient-option-copy"><span class="voice-gift-recipient-option-name">'+title+'</span><small>'+detail+'</small></span><span class="voice-gift-recipient-radio">'+(value===key?'<i></i>':'')+'</span></button>';
   const people=voiceGiftRecipients.filter(p=>String(p.id)!==String(user?.id)).map(p=>'<button type="button" class="voice-gift-recipient-option'+(String(p.id)===value?' selected':'')+'" role="option" aria-selected="'+(String(p.id)===value)+'" data-recipient-id="'+escapeVoiceText(p.id)+'"><span class="voice-gift-recipient-option-avatar">'+(p.avatar_url?'<img src="'+escapeVoiceText(p.avatar_url)+'" alt="">':'👤')+'</span><span class="voice-gift-recipient-option-copy"><span class="voice-gift-recipient-option-name">'+escapeVoiceText(p.display_name||'NAN Friend')+'</span></span><span class="voice-gift-recipient-radio">'+(String(p.id)===value?'<i></i>':'')+'</span></button>').join('');
-  list.innerHTML=row('all_on_mic','All seated', '🪑',onMic.length+' សមាជិកអង្គុយលើកៅអី')+row('all_in_party','All in the party','👥',getVoiceGiftAllMemberIds().length+' សមាជិកក្នុង Party')+(people?'<div class="voice-gift-recipient-divider">សមាជិក</div>'+people:'<div class="voice-gift-recipient-empty">មិនមានសមាជិកផ្សេងទៀត</div>');
+  list.innerHTML=row('all_in_party','All My Party','👥',getVoiceGiftAllMemberIds().length+' សមាជិកក្នុង Party')+row('all_on_mic','All in Mic','🎙️',onMic.length+' សមាជិកកំពុងបើក Mic')+(people?'<div class="voice-gift-recipient-divider">សមាជិក</div>'+people:'<div class="voice-gift-recipient-empty">មិនមានសមាជិកផ្សេងទៀត</div>');
  };
  const loadVoiceGiftRecipients=async()=>{
   const select=$('voiceGiftRecipient');select.innerHTML='<option value="">កំពុងទាញសមាជិក...</option>';
@@ -601,7 +601,7 @@ function ensureVoicePanel(){
   const inRoom=new Set(getVoiceGiftAllMemberIds());
   const profileMap=new Map((profiles||[]).map(p=>[String(p.id),p]));
   voiceGiftRecipients=ids.map(id=>profileMap.get(String(id))||{id,display_name:'NAN Friend',avatar_url:null});
-  select.innerHTML='<option value="">ជ្រើសរើសអ្នកទទួល</option><option value="all_on_mic">All on mic</option><option value="all_in_party">All in the party</option>'+voiceGiftRecipients.filter(p=>String(p.id)!==String(user.id)).map(p=>'<option value="'+escapeVoiceText(p.id)+'">'+escapeVoiceText(p.display_name||'NAN Friend')+'</option>').join('');
+  select.innerHTML='<option value="">ជ្រើសរើសអ្នកទទួល</option><option value="all_in_party">All My Party</option><option value="all_on_mic">All in Mic</option>'+voiceGiftRecipients.filter(p=>String(p.id)!==String(user.id)).map(p=>'<option value="'+escapeVoiceText(p.id)+'">'+escapeVoiceText(p.display_name||'NAN Friend')+'</option>').join('');
   if(voiceGiftRecipients.length===1)select.value=voiceGiftRecipients[0].id;
   renderVoiceGiftRecipient();
  };
@@ -641,9 +641,9 @@ function ensureVoicePanel(){
   if(!client||!user||!currentVoiceRoomId){toast('សូម Login និងចូល Room មុនផ្ញើ Gift');return}
   const currentlyInRoom=new Set(getVoiceGiftAllMemberIds());
   let recipientIds=selection==='all_on_mic'?getVoiceGiftOnMicIds():selection==='all_in_party'?getVoiceGiftAllMemberIds():[selection];
-  recipientIds=[...new Set(recipientIds)].filter(id=>id&&currentlyInRoom.has(String(id))&&(selection==='all_in_party'||id!==String(user.id)));
+  recipientIds=[...new Set(recipientIds)].filter(id=>id&&currentlyInRoom.has(String(id))&&(selection==='all_in_party'||selection==='all_on_mic'||id!==String(user.id)));
   if(selection!=='all_on_mic'&&selection!=='all_in_party'&&!recipientIds.length){await loadVoiceGiftRecipients();toast('សមាជិកនេះបានចេញពី Room ហើយ។ សូមជ្រើសរើសអ្នកដែលនៅក្នុង Room');return}
-  if(!recipientIds.length){toast(selection==='all_on_mic'?'មិនមានសមាជិកអង្គុយលើកៅអីទេ':'មិនមានអ្នកទទួលក្នុង Party ទេ');return}
+  if(!recipientIds.length){toast(selection==='all_on_mic'?'មិនមានសមាជិកកំពុងបើក Mic ទេ':'មិនមានអ្នកទទួលក្នុង Party ទេ');return}
   const totalCost=Number(selectedVoiceGift.price)*voiceGiftQuantity*recipientIds.length;
   if(Number(coinBalance||0)<totalCost){toast('💎 មិនគ្រប់គ្រាន់ទេ។ ត្រូវការ '+totalCost.toLocaleString()+' សម្រាប់ '+recipientIds.length+' នាក់');return}
   const button=$('voiceGiftSend');const originalLabel=button.textContent;button.disabled=true;button.textContent='កំពុងផ្ញើ…';button.classList.add('is-sending');let sent=0;
