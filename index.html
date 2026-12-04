@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100e14"><meta name="description" content="NANORA - Meet friends, chat and party"><link rel="icon" type="image/svg+xml" href="./assets/nan-party-play-store-icon.svg"><link rel="apple-touch-icon" href="./assets/nan-party-play-store-icon.svg">
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=20261204-party-level-panel1">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=20261204-music-player1">
 <title>NANORA</title>
 </head>
 <body class="home-mode">
@@ -18,7 +18,8 @@
 <button class="mode-card" data-page="match"><span class="emoji violet">✦</span><b>Party Match</b><small>▮ 14325 Playing</small></button>
 </div>
 <button class="world-card" data-page="match"><span class="planet">🪐</span><span><b>Worldwide Match ›</b><small>Meet worldwide friends online</small></span><em>Domestic ↔</em></button>
-<div class="section-row"><h2>មិត្តភក្តិ Online</h2></div>
+<button class="world-card music-entry-card" data-page="musicPage"><span class="planet">🎧</span><span><b>Music · ស្តាប់ចម្រៀង</b><small>បទសេដថ្មីៗ SAD និងបទវៀតណាមសេដខ្លាំង</small></span><em>Play ▶</em></button>
+ <div class="section-row"><h2>មិត្តភក្តិ Online</h2></div>
 <div class="people" id="people"></div>
 
 </section>
@@ -70,7 +71,13 @@
 <div id="allRooms" class="room-list"></div>
 </section>
 
-<section id="friendsPage" class="page friends-page">
+<section id="musicPage" class="page music-page">
+ <header class="music-page-head"><button type="button" data-page="home" aria-label="ត្រឡប់">‹</button><div><small>NANORA MUSIC</small><h1>Music 🎧</h1></div></header>
+ <div class="music-category-tabs"><button type="button" class="selected" data-music-category="sad">💔 បទសេដថ្មីៗ SAD</button><button type="button" data-music-category="vietnam">🇻🇳 បទវៀតណាមសេដខ្លាំង</button></div>
+ <div class="music-player-card"><div class="music-player-art">🎧<span>♫</span></div><div class="music-now-label">NOW PLAYING</div><h2 id="musicNowTitle">ជ្រើសរើសបទដើម្បីស្តាប់</h2><p id="musicNowArtist">NANORA Music</p><div class="music-video-frame" id="musicVideoFrame"><div class="music-empty-player">ចុចបទខាងក្រោម ដើម្បីចាក់តន្ត្រី ▶</div></div><small class="music-source-note">ចាក់តន្ត្រីតាម YouTube Player ផ្លូវការ</small></div>
+ <div class="music-track-heading"><h2 id="musicListTitle">បទសេដថ្មីៗ SAD</h2><span>ចុចដើម្បីចាក់</span></div><div class="music-track-list" id="musicTrackList"></div>
+ </section>
+ <section id="friendsPage" class="page friends-page">
 <div class="friends-hero">
  <div class="friends-hero-top"><span class="friends-kicker">NANORA COMMUNITY</span><button class="friends-close" data-page="home" aria-label="បិទ">×</button></div>
  <div class="friends-hero-copy"><div><h1>ស្វែងរកមិត្តថ្មី 💜</h1><p>ភ្ជាប់ទំនាក់ទំនង ចែករំលែកស្នាមញញឹម និងក្លាយជាមិត្តគ្នា។</p></div><div class="friends-hero-art" aria-hidden="true">🫶</div></div>
@@ -168,6 +175,6 @@
 </div>
 <div id="toast" class="toast"></div>
 </div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script src="config.js"></script><script src="app.js?v=20261204-party-level-panel-fix1"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script src="config.js"></script><script src="app.js?v=20261204-music-player1"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});</script>
 </body></html>
