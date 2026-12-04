@@ -6165,3 +6165,14 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 .party-music-cloud{color:#bca3d7;font-size:18px;padding:0 8px}
 .party-music-empty{height:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#77717c;font-size:16px}
 .party-music-empty div{font-size:112px;line-height:1;color:#a65df0;text-shadow:0 12px 0 rgba(255,255,255,.04)}
+
+
+/* NANORA Add Music catalog inspired by the reference layout */
+.party-music-scan-more{display:block;flex:none;width:88%;min-height:54px;margin:18px auto 14px;border:0;border-radius:32px;background:#805bd0;color:#fff;font-size:17px;font-weight:700}
+.party-music-upload{display:grid;gap:11px;margin:8px 2px 24px;padding:16px;border-radius:16px;background:#2b282e;color:#f5f1f7}
+.party-music-upload p{margin:0;color:#aaa3ae;font-size:12px}
+.party-music-upload input{width:100%;min-width:0;box-sizing:border-box;padding:12px;border:1px solid #514a58;border-radius:10px;background:#211f22;color:#fff;font-size:13px}
+.party-music-upload input[type=file]{padding:10px}
+.party-music-upload button{min-height:44px;border:0;border-radius:12px;background:#805bd0;color:#fff;font-weight:700}
+.party-music-upload small{color:#c9a9e8;font-size:11px;overflow-wrap:anywhere}
+.party-music-results{padding-bottom:16px}
