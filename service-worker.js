@@ -33,7 +33,7 @@ self.addEventListener("notificationclick", (event) => {
   })());
 });
 
-const CACHE='nan-party-v93';
+const CACHE='nan-party-v94';
 const ASSETS=['./','./index.html','./style.css','./app.js','./config.js','./manifest.json','./assets/nan-party-play-store-icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
