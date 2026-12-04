@@ -6130,3 +6130,13 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 .music-track-copy b{font-size:13px;line-height:1.4}
 .music-track-copy small{font-size:10px;color:#aaa1b2}
 .music-track-more{color:#c6a1e5}
+
+/* YouTube link connector below the official-player note */
+.youtube-link-form{display:grid;gap:8px;margin:12px 0 2px;padding:12px;border:1px solid rgba(190,145,230,.18);border-radius:14px;background:rgba(17,14,24,.72);text-align:left}
+.youtube-link-form>label{font-size:12px;font-weight:700;color:#e9d9f8}
+.youtube-link-row{display:flex;align-items:center;gap:8px}
+.youtube-link-row input{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid rgba(205,166,255,.25);border-radius:10px;background:#100d16;color:#fff;font-size:12px;outline:none}
+.youtube-link-row input::placeholder{color:#82788e}
+.youtube-link-row button{flex:none;height:42px;padding:0 15px;border:0;border-radius:10px;background:linear-gradient(120deg,#7948a6,#a45b91);color:#fff;font-size:12px;font-weight:800}
+.youtube-link-message{min-height:0;color:#c9a9e8;font-size:10px;line-height:1.4}
+.youtube-link-message:empty{display:none}
