@@ -1558,4 +1558,37 @@ applySettings();
 if($('logoutBtn'))$('logoutBtn').onclick=async()=>{stopOnlinePresence();if(client)await client.auth.signOut();user=null;updateProfile();page('auth')};
 if(client){client.auth.onAuthStateChange((event,session)=>{if(session?.user){const changed=user?.id!==session.user.id;user=session.user;updateProfile();if(changed){startNotificationListener();startBanListener();startOnlinePresence();if($('discover').classList.contains('active')||$('partychat').classList.contains('active'))refreshFeeds()}}else if(event==='SIGNED_OUT'&&user){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null}user=null;stopOnlinePresence();if(banChannel){client.removeChannel(banChannel);banChannel=null}updateProfile();page('auth')}});client.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session?.user){user=data.session.user;updateProfile();if(await checkMyBan())return;try{await ensureProfile();startNotificationListener();if(Notification.permission==='granted')registerFcmToken();startBanListener();startOnlinePresence()}catch(err){console.warn('Profile initialization failed:',err);const detail=String(err?.message||err||'Unknown error');const msg='Profile មិនអាចទាញបាន៖ '+detail;$('authMessage').textContent=msg;toast(msg)}}}).catch(err=>{console.warn('Session restore failed:',err);recoverInvalidRefreshToken(err)})}
 else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
+
+ // NANORA Music: official YouTube embeds; playback starts after a user tap.
+ const NANORA_MUSIC_TRACKS={
+  sad:[
+   {title:'ជម្រើសបទសេដពិរោះៗថ្មីៗ 2026',artist:'ពិភព Music',video:'gaMXvEc43Gc',note:'Khmer Sad Playlist'},
+   {title:'Sad Love Songs Playlist 2026',artist:'L-Veng',video:'Lq8-QyLkt20',note:'Khmer Sad Collection'}
+  ],
+  vietnam:[
+   {title:'Top Ballad Việt Tâm Trạng 2026',artist:'NhacPro Tuyển Chọn',video:'UOUj2v2p1D4',note:'Vietnamese Sad Ballad'},
+   {title:'Top Ballad Việt Tâm Trạng 2026 · Vol. 2',artist:'NhacPro Tuyển Chọn',video:'a2c2Nk1P9WE',note:'Vietnamese Sad Ballad'}
+  ]
+ };
+ let nanoraMusicCategory='sad';
+ function renderNanoraMusic(category='sad'){
+  nanoraMusicCategory=category;
+  const list=$('musicTrackList');if(!list)return;
+  document.querySelectorAll('[data-music-category]').forEach(b=>b.classList.toggle('selected',b.dataset.musicCategory===category));
+  const title=category==='vietnam'?'បទវៀតណាមសេដខ្លាំង':'បទសេដថ្មីៗ SAD';
+  if($('musicListTitle'))$('musicListTitle').textContent=title;
+  list.innerHTML=NANORA_MUSIC_TRACKS[category].map((t,i)=>'<button type="button" class="music-track" data-music-track="'+category+'" data-music-index="'+i+'"><span class="music-track-play">▶</span><span class="music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span><span class="music-track-more">♫</span></button>').join('');
+ }
+ function playNanoraMusic(category,index){
+  const track=NANORA_MUSIC_TRACKS[category]?.[Number(index)];if(!track)return;
+  if($('musicNowTitle'))$('musicNowTitle').textContent=track.title;
+  if($('musicNowArtist'))$('musicNowArtist').textContent=track.artist;
+  const frame=$('musicVideoFrame');if(frame){
+   frame.innerHTML='<iframe title="'+escapePostHtml(track.title)+'" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(track.video)+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  }
+ }
+ if($('musicTrackList'))$('musicTrackList').addEventListener('click',e=>{const b=e.target.closest('[data-music-track]');if(b)playNanoraMusic(b.dataset.musicTrack,b.dataset.musicIndex)});
+ document.querySelectorAll('[data-music-category]').forEach(b=>b.addEventListener('click',()=>renderNanoraMusic(b.dataset.musicCategory)));
+ renderNanoraMusic('sad');
+
 })();
