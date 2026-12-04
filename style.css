@@ -6140,3 +6140,28 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 .youtube-link-row button{flex:none;height:42px;padding:0 15px;border:0;border-radius:10px;background:linear-gradient(120deg,#7948a6,#a45b91);color:#fff;font-size:12px;font-weight:800}
 .youtube-link-message{min-height:0;color:#c9a9e8;font-size:10px;line-height:1.4}
 .youtube-link-message:empty{display:none}
+
+
+/* Party Room Music sheet */
+.party-music-overlay{position:absolute;inset:0;z-index:1005;display:flex;align-items:flex-end;justify-content:center}
+.party-music-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.66)}
+.party-music-sheet{position:relative;z-index:1;width:100%;height:min(64%,680px);min-height:390px;box-sizing:border-box;background:#211f22;color:#f7f4f8;border-radius:28px 28px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;box-shadow:0 -12px 38px rgba(0,0,0,.32)}
+.party-music-handle{height:34px;flex:none;border:0;background:transparent;display:grid;place-items:center}
+.party-music-handle span{width:54px;height:5px;border-radius:8px;background:#858087}
+.party-music-tabs{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px 0 18px}
+.party-music-tabs button{border:0;background:transparent;color:#aaa5ad;font-size:15px;padding:8px 2px 12px;white-space:nowrap;border-bottom:3px solid transparent}
+.party-music-tabs button.active{color:#fff;border-bottom-color:#a66aff}
+.party-music-search{height:48px;display:flex;align-items:center;gap:12px;flex:none;padding:0 8px;color:#f5f1f7}
+.party-music-search span{font-size:30px;line-height:1}
+.party-music-search input{width:100%;border:0;outline:0;background:transparent;color:#fff;font-size:14px}
+.party-music-search input::placeholder{color:#a49da8}
+.party-music-results{flex:1;min-height:0;overflow:auto;padding:12px 0 8px}
+.party-music-track{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
+.party-music-note{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#473052;color:#d8a0ff;font-size:22px;flex:none}
+.party-music-track-copy{min-width:0;flex:1;display:grid;gap:5px}
+.party-music-track-copy b{font-size:13px;line-height:1.4;font-weight:600}
+.party-music-track-copy small{font-size:10px;color:#aaa3ae}
+.party-music-track button{border:0;border-radius:18px;padding:7px 12px;background:#8c52d8;color:#fff;font-size:12px;font-weight:700}
+.party-music-cloud{color:#bca3d7;font-size:18px;padding:0 8px}
+.party-music-empty{height:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#77717c;font-size:16px}
+.party-music-empty div{font-size:112px;line-height:1;color:#a65df0;text-shadow:0 12px 0 rgba(255,255,255,.04)}
