@@ -669,7 +669,7 @@ function ensureVoicePanel(){
  if($('voiceEmoji'))if($('voiceEmoji'))$('voiceEmoji').onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;$('voiceEmoji').setAttribute('aria-expanded',String(!emojiPicker.hidden));};
  emojiPicker.addEventListener('click',e=>{const button=e.target.closest('[data-sticker]');if(!button)return;const sticker=nanPartyStickers.find(item=>item.id===button.dataset.sticker);if(!sticker)return;sendVoiceSticker(sticker);emojiPicker.hidden=true;$('voiceEmoji').setAttribute('aria-expanded','false');});
  if($('voiceRoomItem'))if($('voiceRoomItem'))$('voiceRoomItem').onclick=()=>{const input=$('voiceChatInput');input.value=(input.value||'')+'🎴';input.focus();};
- if($('voiceClose'))if($('voiceClose'))$('voiceClose').onclick=minimizeVoiceRoom;const toggleVoiceMenu=(menuId,buttonId)=>{const menu=$(menuId);const opening=menu.hidden;menu.hidden=!opening;$(buttonId).setAttribute('aria-expanded',String(opening));};if($('voiceMoreTop'))if($('voiceMoreTop'))$('voiceMoreTop').onclick=()=>toggleVoiceMenu('voiceMoreMenu','voiceMoreTop');if($('voiceMore'))if($('voiceMore'))$('voiceMore').onclick=()=>toggleVoiceMenu('voiceMoreMenuBottom','voiceMore');if($('voiceMenuMusicBottom'))$('voiceMenuMusicBottom').onclick=()=>{const menu=$('voiceMoreMenuBottom');if(menu)menu.hidden=true;$('voiceMore').setAttribute('aria-expanded','false');const panel=$('voicePanel');if(panel){panel.classList.add('hidden');panel.style.display='none';}page('musicPage');let dock=$('voiceRoomReturn');if(!dock){dock=document.createElement('button');dock.id='voiceRoomReturn';dock.type='button';dock.textContent='🎙️ ត្រឡប់ទៅ Room';dock.style.cssText='position:fixed;z-index:99998;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:10px 15px;background:linear-gradient(135deg,#9b5de5,#6c35b5);color:#fff;font-weight:700;box-shadow:0 6px 22px #0005;';dock.onclick=()=>{const p=$('voicePanel');if(p){p.classList.remove('hidden');p.style.display='grid';}dock.remove();};document.body.appendChild(dock);}else dock.hidden=false;};const closeVoiceRules=()=>{$('voiceRulesModal').hidden=true;};
+ if($('voiceClose'))if($('voiceClose'))$('voiceClose').onclick=minimizeVoiceRoom;const toggleVoiceMenu=(menuId,buttonId)=>{const menu=$(menuId);const opening=menu.hidden;menu.hidden=!opening;$(buttonId).setAttribute('aria-expanded',String(opening));};if($('voiceMoreTop'))if($('voiceMoreTop'))$('voiceMoreTop').onclick=()=>toggleVoiceMenu('voiceMoreMenu','voiceMoreTop');if($('voiceMore'))if($('voiceMore'))$('voiceMore').onclick=()=>toggleVoiceMenu('voiceMoreMenuBottom','voiceMore');if($('voiceMenuMusicBottom'))$('voiceMenuMusicBottom').onclick=()=>{const menu=$('voiceMoreMenuBottom');if(menu)menu.hidden=true;$('voiceMore').setAttribute('aria-expanded','false');openPartyMusicSheet();};const closeVoiceRules=()=>{$('voiceRulesModal').hidden=true;};
  const closeEditRoom=()=>{$('voiceEditRoomSheet').hidden=true;};
  const openEditRoom=async()=>{
   $('voiceMoreMenu').hidden=true;$('voiceMoreTop').setAttribute('aria-expanded','false');
@@ -1643,6 +1643,45 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
 
 
 
+ // Party Room Music bottom sheet (Cloud Music / Play List / Add Music).
+ const partyMusicCatalog=[
+  {id:'khmer-sad-1',title:'ជម្រើសបទសេដពិរោះៗថ្មីៗ 2026',artist:'ពិភព Music',note:'Khmer Sad Playlist'},
+  {id:'khmer-sad-2',title:'Sad Love Songs Playlist 2026',artist:'L-Veng',note:'Khmer Sad Collection'},
+  {id:'viet-ballad-1',title:'Top Ballad Việt Tâm Trạng 2026',artist:'NhacPro Tuyển Chọn',note:'Vietnamese Sad Ballad'},
+  {id:'viet-ballad-2',title:'Top Ballad Việt Tâm Trạng 2026 · Vol. 2',artist:'NhacPro Tuyển Chọn',note:'Vietnamese Sad Ballad'}
+ ];
+ let partyMusicPlaylist=[];
+ let partyMusicTab='cloud';
+ function openPartyMusicSheet(){
+  const panel=$('voicePanel');if(!panel)return;
+  let sheet=$('partyMusicSheet');
+  if(!sheet){
+   sheet=document.createElement('div');sheet.id='partyMusicSheet';sheet.className='party-music-overlay';
+   sheet.innerHTML='<div class="party-music-backdrop" data-music-close></div><section class="party-music-sheet" role="dialog" aria-modal="true" aria-label="Party Music"><button class="party-music-handle" type="button" aria-label="បិទ" data-music-close><span></span></button><nav class="party-music-tabs"><button type="button" data-party-music-tab="cloud">Cloud Music</button><button type="button" data-party-music-tab="playlist">Play List</button><button type="button" data-party-music-tab="add">Add Music</button></nav><label class="party-music-search"><span>⌕</span><input id="partyMusicSearch" type="search" placeholder="Please enter song name" autocomplete="off"></label><div id="partyMusicResults" class="party-music-results"></div></section>';
+   panel.appendChild(sheet);
+   sheet.addEventListener('click',e=>{
+    if(e.target.closest('[data-music-close]')){sheet.remove();return;}
+    const tab=e.target.closest('[data-party-music-tab]');
+    if(tab){partyMusicTab=tab.dataset.partyMusicTab;renderPartyMusicSheet();return;}
+    const add=e.target.closest('[data-party-music-add]');
+    if(add){const track=partyMusicCatalog.find(t=>t.id===add.dataset.partyMusicAdd);if(track&&!partyMusicPlaylist.some(t=>t.id===track.id))partyMusicPlaylist.push(track);partyMusicTab='playlist';renderPartyMusicSheet();return;}
+    const remove=e.target.closest('[data-party-music-remove]');
+    if(remove){partyMusicPlaylist=partyMusicPlaylist.filter(t=>t.id!==remove.dataset.partyMusicRemove);renderPartyMusicSheet();}
+   });
+   sheet.querySelector('#partyMusicSearch').addEventListener('input',renderPartyMusicSheet);
+  }
+  renderPartyMusicSheet();
+ }
+ function renderPartyMusicSheet(){
+  const sheet=$('partyMusicSheet');if(!sheet)return;
+  sheet.querySelectorAll('[data-party-music-tab]').forEach(b=>b.classList.toggle('active',b.dataset.partyMusicTab===partyMusicTab));
+  const q=(sheet.querySelector('#partyMusicSearch')?.value||'').trim().toLowerCase();
+  const source=partyMusicTab==='playlist'?partyMusicPlaylist:partyMusicCatalog;
+  const filtered=source.filter(t=>(t.title+' '+t.artist+' '+t.note).toLowerCase().includes(q));
+  const results=sheet.querySelector('#partyMusicResults');
+  if(!filtered.length){results.innerHTML='<div class="party-music-empty"><div>♫</div><span>'+(partyMusicTab==='playlist'?'Empty Play List':'រកមិនឃើញបទចម្រៀងទេ')+'</span></div>';return;}
+  results.innerHTML=filtered.map(t=>'<article class="party-music-track"><span class="party-music-note">♫</span><span class="party-music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span>'+(partyMusicTab==='add'?'<button type="button" data-party-music-add="'+t.id+'">＋ Add</button>':partyMusicTab==='playlist'?'<button type="button" data-party-music-remove="'+t.id+'" aria-label="Remove">×</button>':'<span class="party-music-cloud">☁</span>')+'</article>').join('');
+ }
  // NANORA Music: official YouTube embeds; playback starts after a user tap.
  const NANORA_MUSIC_TRACKS={
   sad:[
