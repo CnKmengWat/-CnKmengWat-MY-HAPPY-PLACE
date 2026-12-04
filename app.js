@@ -1705,7 +1705,8 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
   const sheet=$('partyMusicSheet');if(!sheet)return;
   sheet.querySelectorAll('[data-party-music-tab]').forEach(b=>b.classList.toggle('active',b.dataset.partyMusicTab===partyMusicTab));
   const q=(sheet.querySelector('#partyMusicSearch')?.value||'').trim().toLowerCase();
-  const results=sheet.querySelector('#partyMusicResults');\n  updatePartyMusicPlayerUI();
+  const results=sheet.querySelector('#partyMusicResults');
+  updatePartyMusicPlayerUI();
   if(partyMusicTab==='add'){
    const filtered=partyMusicCatalog.filter(t=>(t.title+' '+t.artist+' '+t.note).toLowerCase().includes(q));
    results.innerHTML=(filtered.length?filtered.map(t=>'<article class="party-music-track"><span class="party-music-note">♫</span><span class="party-music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+'</small></span><button type="button" data-party-music-add="'+t.id+'">＋</button></article>').join(''):'<div class="party-music-empty">រកមិនឃើញបទចម្រៀងទេ</div>')+'<button type="button" class="party-music-scan-more" data-music-scan-more>Scan More</button><div class="party-music-upload"><b>🎵 បញ្ចូលបទ MP3 ពីទូរស័ព្ទ</b><p>ជ្រើសរើសឯកសារ MP3 (អតិបរមា 20MB)</p><input id="partyMp3Title" type="text" maxlength="100" placeholder="ឈ្មោះបទចម្រៀង (មិនបាច់ក៏បាន)"><input id="partyMp3File" type="file" accept="audio/mpeg,.mp3,audio/mp3"><button type="button" id="partyMp3Upload">⬆ បញ្ចូល MP3</button><small id="partyMp3Status"></small></div>';return;
