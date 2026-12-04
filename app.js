@@ -1667,8 +1667,8 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
   let sheet=$('partyMusicSheet');
   if(!sheet){
    sheet=document.createElement('div');sheet.id='partyMusicSheet';sheet.className='party-music-overlay';
-   sheet.innerHTML='<div class="party-music-backdrop" data-music-close></div><section class="party-music-sheet" role="dialog" aria-modal="true" aria-label="Party Music"><button class="party-music-handle" type="button" aria-label="បិទ" data-music-close><span></span></button><nav class="party-music-tabs"><button type="button" data-party-music-tab="cloud">Cloud Music</button><button type="button" data-party-music-tab="playlist">Play List</button><button type="button" data-party-music-tab="add">Add Music</button></nav><label class="party-music-search"><span>⌕</span><input id="partyMusicSearch" type="search" placeholder="Please enter song name" autocomplete="off"></label><div id="partyMusicResults" class="party-music-results"></div></section>';
-   panel.appendChild(sheet);
+   sheet.innerHTML='<div class="party-music-backdrop" data-music-close></div><section class="party-music-sheet" role="dialog" aria-modal="true" aria-label="Party Music"><button class="party-music-handle" type="button" aria-label="បិទ" data-music-close><span></span></button><nav class="party-music-tabs"><button type="button" data-party-music-tab="cloud">Cloud Music</button><button type="button" data-party-music-tab="playlist">Play List</button><button type="button" data-party-music-tab="add">Add Music</button></nav><label class="party-music-search"><span>⌕</span><input id="partyMusicSearch" type="search" placeholder="Please enter song name" autocomplete="off"></label><div id="partyMusicResults" class="party-music-results"></div><section id="partyMusicNowPlaying" class="party-music-now" hidden><label class="party-music-volume"><span>🔉</span><input data-now-volume type="range" min="0" max="100" value="70"><span>🔊</span></label><div class="party-music-now-row"><button type="button" data-now-toggle>▶</button><div class="party-music-now-copy"><b data-now-title>Music</b><small>Party Room · ស្តាប់ជាមួយគ្នា</small></div><span class="party-music-repeat">⟳</span><span class="party-music-speaker">◖))</span></div><input class="party-music-seek" data-now-seek type="range" min="0" max="1" value="0"><div class="party-music-times"><span data-now-elapsed>00:00</span><span data-now-duration>00:00</span></div></section></section>';
+   panel.appendChild(sheet);\n   bindPartyMusicPlayerControls(sheet);
    sheet.addEventListener('click',e=>{
     if(e.target.closest('[data-music-close]')){sheet.remove();return;}
     const tab=e.target.closest('[data-party-music-tab]');
@@ -1682,11 +1682,29 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
   }
   renderPartyMusicSheet();
  }
+
+ function musicTimeLabel(sec){sec=Math.max(0,Math.floor(Number(sec)||0));return Math.floor(sec/60).toString().padStart(2,'0')+':'+(sec%60).toString().padStart(2,'0')}
+ function updatePartyMusicPlayerUI(){
+  const sheet=$('partyMusicSheet');if(!sheet)return;const st=nanoraRoomMusicState,active=!!(st?.audio_url||st?.video_id),audio=!!st?.audio_url;
+  const panel=sheet.querySelector('#partyMusicNowPlaying');if(!panel)return;panel.hidden=!active;if(!active)return;
+  const title=panel.querySelector('[data-now-title]'),play=panel.querySelector('[data-now-toggle]'),seek=panel.querySelector('[data-now-seek]'),elapsed=panel.querySelector('[data-now-elapsed]'),duration=panel.querySelector('[data-now-duration]'),vol=panel.querySelector('[data-now-volume]');
+  if(title)title.textContent=st.title||'Music';if(play)play.textContent=st.is_playing?'Ⅱ':'▶';
+  let cur=0,dur=0,volume=.7;if(audio&&nanoraRoomAudioPlayer){cur=nanoraRoomAudioPlayer.currentTime||nanoraMusicPosition(st);dur=Number.isFinite(nanoraRoomAudioPlayer.duration)?nanoraRoomAudioPlayer.duration:0;volume=nanoraRoomAudioPlayer.volume}
+  else if(nanoraRoomMusicPlayer){try{cur=nanoraRoomMusicPlayer.getCurrentTime?.()||nanoraMusicPosition(st);dur=nanoraRoomMusicPlayer.getDuration?.()||0;volume=(nanoraRoomMusicPlayer.getVolume?.()??70)/100}catch(e){}}
+  if(seek){seek.max=String(Math.max(1,Math.floor(dur||1)));if(document.activeElement!==seek)seek.value=String(Math.min(cur,Number(seek.max)))}
+  if(elapsed)elapsed.textContent=musicTimeLabel(cur);if(duration)duration.textContent=musicTimeLabel(dur);if(vol&&document.activeElement!==vol)vol.value=String(Math.round(volume*100));
+ }
+ function bindPartyMusicPlayerControls(sheet){
+  const panel=sheet.querySelector('#partyMusicNowPlaying');if(!panel||panel.dataset.bound)return;panel.dataset.bound='1';
+  panel.addEventListener('click',async e=>{const toggle=e.target.closest('[data-now-toggle]');if(!toggle)return;const st=nanoraRoomMusicState;if(!st)return;const pos=st.audio_url?(nanoraRoomAudioPlayer?.currentTime??nanoraMusicPosition(st)):(nanoraRoomMusicPlayer?.getCurrentTime?.()??nanoraMusicPosition(st));await saveNanoraRoomMusic({video_id:st.video_id||null,audio_url:st.audio_url||null,title:st.title||'Music',position_seconds:Math.max(0,pos),is_playing:!st.is_playing,started_at:st.is_playing?null:new Date().toISOString()})});
+  panel.querySelector('[data-now-seek]').addEventListener('change',e=>{const v=Number(e.target.value)||0;if(nanoraRoomMusicState?.audio_url&&nanoraRoomAudioPlayer)nanoraRoomAudioPlayer.currentTime=v;else nanoraRoomMusicPlayer?.seekTo?.(v,true)});
+  panel.querySelector('[data-now-volume]').addEventListener('input',e=>{const v=(Number(e.target.value)||0)/100;if(nanoraRoomMusicState?.audio_url&&nanoraRoomAudioPlayer)nanoraRoomAudioPlayer.volume=v;else nanoraRoomMusicPlayer?.setVolume?.(v*100)});
+ }
  function renderPartyMusicSheet(){
   const sheet=$('partyMusicSheet');if(!sheet)return;
   sheet.querySelectorAll('[data-party-music-tab]').forEach(b=>b.classList.toggle('active',b.dataset.partyMusicTab===partyMusicTab));
   const q=(sheet.querySelector('#partyMusicSearch')?.value||'').trim().toLowerCase();
-  const results=sheet.querySelector('#partyMusicResults');
+  const results=sheet.querySelector('#partyMusicResults');\n  updatePartyMusicPlayerUI();
   if(partyMusicTab==='add'){
    const filtered=partyMusicCatalog.filter(t=>(t.title+' '+t.artist+' '+t.note).toLowerCase().includes(q));
    results.innerHTML=(filtered.length?filtered.map(t=>'<article class="party-music-track"><span class="party-music-note">♫</span><span class="party-music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+'</small></span><button type="button" data-party-music-add="'+t.id+'">＋</button></article>').join(''):'<div class="party-music-empty">រកមិនឃើញបទចម្រៀងទេ</div>')+'<button type="button" class="party-music-scan-more" data-music-scan-more>Scan More</button><div class="party-music-upload"><b>🎵 បញ្ចូលបទ MP3 ពីទូរស័ព្ទ</b><p>ជ្រើសរើសឯកសារ MP3 (អតិបរមា 20MB)</p><input id="partyMp3Title" type="text" maxlength="100" placeholder="ឈ្មោះបទចម្រៀង (មិនបាច់ក៏បាន)"><input id="partyMp3File" type="file" accept="audio/mpeg,.mp3,audio/mp3"><button type="button" id="partyMp3Upload">⬆ បញ្ចូល MP3</button><small id="partyMp3Status"></small></div>';return;
