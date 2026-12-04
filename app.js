@@ -1616,10 +1616,9 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
  function renderNanoraMusic(category='sad'){
   nanoraMusicCategory=category;
   const list=$('musicTrackList');if(!list)return;
-  document.querySelectorAll('[data-music-category]').forEach(b=>b.classList.toggle('selected',b.dataset.musicCategory===category));
-  const title=category==='vietnam'?'បទវៀតណាមសេដខ្លាំង':'បទសេដថ្មីៗ SAD';
-  if($('musicListTitle'))$('musicListTitle').textContent=title;
-  list.innerHTML=NANORA_MUSIC_TRACKS[category].map((t,i)=>'<button type="button" class="music-track" data-music-track="'+category+'" data-music-index="'+i+'"><span class="music-track-play">▶</span><span class="music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span><span class="music-track-more">♫</span></button>').join('');
+  document.querySelectorAll('[data-music-category]').forEach(b=>b.classList.toggle('selected',b.dataset.musicCategory==='sad'));
+  if($('musicListTitle'))$('musicListTitle').textContent='បទសេដថ្មីៗ SAD';
+  list.innerHTML=NANORA_MUSIC_TRACKS.sad.map((t,i)=>'<button type="button" class="music-track" data-music-track="sad" data-music-index="'+i+'"><span class="music-track-play">▶</span><span class="music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span><span class="music-track-more">♫</span></button>').join('');
  }
  function playNanoraMusic(category,index){
   const track=NANORA_MUSIC_TRACKS[category]?.[Number(index)];if(!track)return;
@@ -1630,7 +1629,7 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
   }
  }
  if($('musicTrackList'))$('musicTrackList').addEventListener('click',e=>{const b=e.target.closest('[data-music-track]');if(b)playNanoraMusic(b.dataset.musicTrack,b.dataset.musicIndex)});
- document.querySelectorAll('[data-music-category]').forEach(b=>b.addEventListener('click',()=>renderNanoraMusic(b.dataset.musicCategory)));
+ document.querySelectorAll('[data-music-category]').forEach(b=>b.addEventListener('click',()=>renderNanoraMusic('sad')));
  renderNanoraMusic('sad');
 
 })();
