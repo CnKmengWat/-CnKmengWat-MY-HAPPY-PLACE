@@ -70,6 +70,17 @@
 <div id="allRooms" class="room-list"></div>
 </section>
 
+ <section id="musicPage" class="page music-page">
+ <header class="music-page-head"><button type="button" data-page="home" aria-label="ត្រឡប់">‹</button><div><small>NANORA MUSIC</small><h1>Music 🎧</h1></div></header>
+ <div class="music-category-tabs"><button type="button" class="selected" data-music-category="sad">💔 បទសេដថ្មីៗ SAD</button></div>
+ <div class="music-player-card"><div class="music-player-art">🎧<span>♫</span></div><div class="music-now-label">NOW PLAYING</div><h2 id="musicNowTitle">ជ្រើសរើសបទដើម្បីស្តាប់</h2><p id="musicNowArtist">NANORA Music</p><div class="music-video-frame" id="musicVideoFrame"><div class="music-empty-player">ចុចបទខាងក្រោម ដើម្បីចាក់តន្ត្រី ▶</div></div><small class="music-source-note">ចាក់តន្ត្រីតាម YouTube Player ផ្លូវការ</small>
+ <form id="youtubeLinkForm" class="youtube-link-form">
+  <label for="youtubeLinkInput">Paste your YouTube link</label>
+  <div class="youtube-link-row"><input id="youtubeLinkInput" type="url" inputmode="url" autocomplete="url" placeholder="youtube.com/watch?v="><button type="submit">Connect</button></div>
+  <small id="youtubeLinkMessage" class="youtube-link-message" aria-live="polite"></small>
+ </form></div>
+ <div class="music-track-heading"><h2 id="musicListTitle">បទសេដថ្មីៗ SAD</h2><span>ចុចដើម្បីចាក់</span></div><div class="music-track-list" id="musicTrackList"></div>
+ </section>
  <section id="friendsPage" class="page friends-page">
 <div class="friends-hero">
  <div class="friends-hero-top"><span class="friends-kicker">NANORA COMMUNITY</span><button class="friends-close" data-page="home" aria-label="បិទ">×</button></div>
@@ -112,6 +123,7 @@
 <button class="nav" data-nav="profile" aria-label="Profile"><span id="navProfileAvatar" class="nav-profile-avatar" aria-hidden="true"></span><small>Profile</small></button>
 </nav>
 <div id="sideMenu" class="side-menu-overlay hidden"><aside class="side-menu" role="dialog" aria-modal="true" aria-label="ម៉ឺនុយ NANORA"><div class="side-menu-head"><b>NANORA</b><button id="menuClose" aria-label="បិទ">×</button></div><button class="side-menu-item side-menu-add" data-menu-page="friendsPage">Add Friends</button>
+<button class="side-menu-item" data-menu-page="musicPage" type="button">🎧 Music <span>♫</span></button>
 <button class="side-menu-item" id="makeRoom" type="button">Create Room <span>＋</span></button></aside></div>
 <div id="settingsOverlay" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
  <div class="settings-sheet">
@@ -168,6 +180,6 @@
 </div>
 <div id="toast" class="toast"></div>
 </div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script src="config.js"></script><script src="app.js?v=20261204-remove-all-music"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script src="config.js"></script><script src="app.js?v=20261204-music-in-menu"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});</script>
 </body></html>
