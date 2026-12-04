@@ -1660,46 +1660,8 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
   const list=$('musicTrackList');if(!list)return;
   document.querySelectorAll('[data-music-category]').forEach(b=>b.classList.toggle('selected',b.dataset.musicCategory==='sad'));
   if($('musicListTitle'))$('musicListTitle').textContent='បទសេដថ្មីៗ SAD';
-  list.innerHTML=NANORA_MUSIC_TRACKS.sad.map((t,i)=>'<button type="button" class="music-track" data-music-track="sad" data-music-index="'+i+'"><span class="music-track-play">▶</span><span class="music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span><span class="music-track-more">♫</span></button>').join('');
+  list.innerHTML=NANORA_MUSIC_TRACKS.sad.map(t=>'<div class="music-track"><span class="music-track-play">♫</span><span class="music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span><span class="music-track-more">♫</span></div>').join('');
  }
- function playNanoraMusic(category,index){
-  const track=NANORA_MUSIC_TRACKS[category]?.[Number(index)];if(!track)return;
-  if($('musicNowTitle'))$('musicNowTitle').textContent=track.title;
-  if($('musicNowArtist'))$('musicNowArtist').textContent=track.artist;
-  const frame=$('musicVideoFrame');if(frame){
-   frame.innerHTML='<iframe title="'+escapePostHtml(track.title)+'" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(track.video)+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-  }
- }
-
- const youtubeForm=$('youtubeLinkForm');
- if(youtubeForm)youtubeForm.addEventListener('submit',e=>{
-  e.preventDefault();
-  const input=$('youtubeLinkInput');
-  const message=$('youtubeLinkMessage');
-  const raw=(input?.value||'').trim();
-  if(message)message.textContent='';
-  let videoId='';
-  try{
-   const candidate=/^[a-zA-Z0-9_-]{11}$/.test(raw)?raw:raw.match(/^https?:\/\//i)?raw:'https://'+raw;
-   const parsed=new URL(candidate);
-   const host=parsed.hostname.toLowerCase().replace(/^www\./,'');
-   if(host==='youtu.be')videoId=parsed.pathname.split('/').filter(Boolean)[0]||'';
-   else if(host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'){
-    videoId=parsed.searchParams.get('v')||'';
-    if(!videoId){const parts=parsed.pathname.split('/').filter(Boolean);if(['shorts','embed','live'].includes(parts[0]))videoId=parts[1]||'';}
-   }
-  }catch(_){}
-  if(!/^[A-Za-z0-9_-]{11}$/.test(videoId)){
-   if(message)message.textContent='តំណ YouTube មិនត្រឹមត្រូវទេ។ សូមពិនិត្យ Link ម្ដងទៀត។';
-   return;
-  }
-  if($('musicNowTitle'))$('musicNowTitle').textContent='YouTube · កំពុងចាក់';
-  if($('musicNowArtist'))$('musicNowArtist').textContent='ភ្ជាប់ពី YouTube';
-  const frame=$('musicVideoFrame');
-  if(frame)frame.innerHTML='<iframe title="YouTube music player" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-  if(message)message.textContent='បានភ្ជាប់ YouTube Player ហើយ 💜';
- });
- if($('musicTrackList'))$('musicTrackList').addEventListener('click',e=>{const b=e.target.closest('[data-music-track]');if(b)playNanoraMusic(b.dataset.musicTrack,b.dataset.musicIndex)});
  document.querySelectorAll('[data-music-category]').forEach(b=>b.addEventListener('click',()=>renderNanoraMusic('sad')));
  renderNanoraMusic('sad');
 
