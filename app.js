@@ -1656,12 +1656,11 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
 
  // Party Room Music bottom sheet (Cloud Music / Play List / Add Music).
  const partyMusicCatalog=[
-  {id:'khmer-sad-1',title:'ជម្រើសបទសេដពិរោះៗថ្មីៗ 2026',artist:'ពិភព Music',note:'Khmer Sad Playlist'},
-  {id:'khmer-sad-2',title:'Sad Love Songs Playlist 2026',artist:'L-Veng',note:'Khmer Sad Collection'},
-  {id:'viet-ballad-1',title:'Top Ballad Việt Tâm Trạng 2026',artist:'NhacPro Tuyển Chọn',note:'Vietnamese Sad Ballad'},
-  {id:'viet-ballad-2',title:'Top Ballad Việt Tâm Trạng 2026 · Vol. 2',artist:'NhacPro Tuyển Chọn',note:'Vietnamese Sad Ballad'}
+  {id:'khmer-sad-1',title:'ជម្រើសបទសេដពិរោះៗថ្មីៗ 2026',artist:'ពិភព Music',note:'Khmer Sad Playlist',video:'gaMXvEc43Gc'},
+  {id:'khmer-sad-2',title:'Sad Love Songs Playlist 2026',artist:'L-Veng',note:'Khmer Sad Collection',video:'Lq8-QyLkt20'},
+  {id:'viet-ballad-1',title:'Top Ballad Việt Tâm Trạng 2026',artist:'NhacPro Tuyển Chọn',note:'Vietnamese Sad Ballad',video:'UOUj2v2p1D4'},
+  {id:'viet-ballad-2',title:'Top Ballad Việt Tâm Trạng 2026 · Vol. 2',artist:'NhacPro Tuyển Chọn',note:'Vietnamese Sad Ballad',video:'a2c2Nk1P9WE'}
  ];
- let partyMusicPlaylist=[];
  let partyMusicTab='cloud';
  function openPartyMusicSheet(){
   const panel=$('voicePanel');if(!panel)return;
@@ -1675,11 +1674,9 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
     const tab=e.target.closest('[data-party-music-tab]');
     if(tab){partyMusicTab=tab.dataset.partyMusicTab;renderPartyMusicSheet();return;}
     const add=e.target.closest('[data-party-music-add]');
-    if(add){const track=partyMusicCatalog.find(t=>t.id===add.dataset.partyMusicAdd);if(track&&!partyMusicPlaylist.some(t=>t.id===track.id))partyMusicPlaylist.push(track);partyMusicTab='playlist';renderPartyMusicSheet();return;}
-    const upload=e.target.closest('#partyMp3Upload');
-    if(upload){(async()=>{const file=sheet.querySelector('#partyMp3File')?.files?.[0],status=sheet.querySelector('#partyMp3Status');if(!file){if(status)status.textContent='សូមជ្រើសរើស MP3 ជាមុន';return}if(!file.name.toLowerCase().endsWith('.mp3')||file.size>20*1024*1024){if(status)status.textContent='សូមប្រើ MP3 ដែលមានទំហំក្រោម 20MB';return}if(!client||!user||!nanoraRoomMusicRoomId||String(user.id)!==String(currentVoiceHostId)){if(status)status.textContent='មានតែម្ចាស់ Room អាចបញ្ចូលបទបាន';return}upload.disabled=true;if(status)status.textContent='កំពុងបញ្ចូលបទ...';try{const safe=file.name.replace(/[^\\w.\\-]/g,'_'),path=nanoraRoomMusicRoomId+'/'+user.id+'/'+Date.now()+'-'+safe;const up=await client.storage.from('room-music').upload(path,file,{contentType:'audio/mpeg',upsert:false});if(up.error)throw up.error;const pub=client.storage.from('room-music').getPublicUrl(path);const title=(sheet.querySelector('#partyMp3Title')?.value||file.name.replace(/\\.mp3$/i,'')).trim();await saveNanoraRoomMusic({video_id:null,audio_url:pub.data.publicUrl,title:title||'MP3 Music',position_seconds:0,is_playing:true,started_at:new Date().toISOString()});partyMusicTab='playlist';renderPartyMusicSheet()}catch(err){if(status)status.textContent='បញ្ចូលមិនបាន៖ '+(err.message||'សូមសាកម្ដងទៀត');upload.disabled=false}})();return;}
-    const remove=e.target.closest('[data-party-music-remove]');
-    if(remove){partyMusicPlaylist=partyMusicPlaylist.filter(t=>t.id!==remove.dataset.partyMusicRemove);renderPartyMusicSheet();}
+    if(add){const track=partyMusicCatalog.find(t=>t.id===add.dataset.partyMusicAdd);if(track){saveNanoraRoomMusic({video_id:track.video,audio_url:null,title:track.title,position_seconds:0,is_playing:true,started_at:new Date().toISOString()});partyMusicTab='playlist';renderPartyMusicSheet()}return;}
+    if(e.target.closest('#partyMp3Upload')){(async()=>{const file=sheet.querySelector('#partyMp3File')?.files?.[0],status=sheet.querySelector('#partyMp3Status'),upload=sheet.querySelector('#partyMp3Upload');if(!file){if(status)status.textContent='សូមជ្រើសរើស MP3 ជាមុន';return}if(!file.name.toLowerCase().endsWith('.mp3')||file.size>20*1024*1024){if(status)status.textContent='សូមប្រើ MP3 ដែលមានទំហំក្រោម 20MB';return}if(!client||!user||!nanoraRoomMusicRoomId||String(user.id)!==String(currentVoiceHostId)){if(status)status.textContent='មានតែម្ចាស់ Room អាចបញ្ចូលបទបាន';return}upload.disabled=true;if(status)status.textContent='កំពុងបញ្ចូលបទ...';try{const safe=file.name.replace(/[^\\w.\\-]/g,'_'),path=nanoraRoomMusicRoomId+'/'+user.id+'/'+Date.now()+'-'+safe;const up=await client.storage.from('room-music').upload(path,file,{contentType:'audio/mpeg',upsert:false});if(up.error)throw up.error;const pub=client.storage.from('room-music').getPublicUrl(path);const title=(sheet.querySelector('#partyMp3Title')?.value||file.name.replace(/\\.mp3$/i,'')).trim();await saveNanoraRoomMusic({video_id:null,audio_url:pub.data.publicUrl,title:title||'MP3 Music',position_seconds:0,is_playing:true,started_at:new Date().toISOString()});partyMusicTab='playlist';renderPartyMusicSheet()}catch(err){if(status)status.textContent='បញ្ចូលមិនបាន៖ '+(err.message||'សូមសាកម្ដងទៀត');upload.disabled=false}})();return;}
+    if(e.target.closest('[data-music-scan-more]')){const area=sheet.querySelector('.party-music-upload');if(area)area.scrollIntoView({behavior:'smooth',block:'center'});return;}
    });
    sheet.querySelector('#partyMusicSearch').addEventListener('input',renderPartyMusicSheet);
   }
@@ -1689,12 +1686,18 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
   const sheet=$('partyMusicSheet');if(!sheet)return;
   sheet.querySelectorAll('[data-party-music-tab]').forEach(b=>b.classList.toggle('active',b.dataset.partyMusicTab===partyMusicTab));
   const q=(sheet.querySelector('#partyMusicSearch')?.value||'').trim().toLowerCase();
-  const source=partyMusicTab==='playlist'?partyMusicPlaylist:partyMusicCatalog;
   const results=sheet.querySelector('#partyMusicResults');
-  if(partyMusicTab==='add'){results.innerHTML='<div class="party-music-upload"><div style="font-size:34px">🎵</div><b>បញ្ចូលបទចម្រៀង MP3</b><p>ជ្រើសរើស MP3 ពីទូរស័ព្ទរបស់អ្នក (អតិបរមា 20MB)</p><input id="partyMp3Title" type="text" maxlength="100" placeholder="ឈ្មោះបទចម្រៀង (មិនបាច់ក៏បាន)"><input id="partyMp3File" type="file" accept="audio/mpeg,.mp3,audio/mp3"><button type="button" id="partyMp3Upload">⬆ បញ្ចូល MP3</button><small id="partyMp3Status"></small></div>';return;}
-  const filtered=source.filter(t=>(t.title+' '+t.artist+' '+t.note).toLowerCase().includes(q));
-  if(!filtered.length){results.innerHTML='<div class="party-music-empty"><div>♫</div><span>'+(partyMusicTab==='playlist'?'Empty Play List':'រកមិនឃើញបទចម្រៀងទេ')+'</span></div>';return;}
-  results.innerHTML=filtered.map(t=>'<article class="party-music-track"><span class="party-music-note">♫</span><span class="party-music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span>'+(partyMusicTab==='add'?'<button type="button" data-party-music-add="'+t.id+'">＋ Add</button>':partyMusicTab==='playlist'?'<button type="button" data-party-music-remove="'+t.id+'" aria-label="Remove">×</button>':'<span class="party-music-cloud">☁</span>')+'</article>').join('');
+  if(partyMusicTab==='add'){
+   const filtered=partyMusicCatalog.filter(t=>(t.title+' '+t.artist+' '+t.note).toLowerCase().includes(q));
+   results.innerHTML=(filtered.length?filtered.map(t=>'<article class="party-music-track"><span class="party-music-note">♫</span><span class="party-music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+'</small></span><button type="button" data-party-music-add="'+t.id+'">＋</button></article>').join(''):'<div class="party-music-empty">រកមិនឃើញបទចម្រៀងទេ</div>')+'<button type="button" class="party-music-scan-more" data-music-scan-more>Scan More</button><div class="party-music-upload"><b>🎵 បញ្ចូលបទ MP3 ពីទូរស័ព្ទ</b><p>ជ្រើសរើសឯកសារ MP3 (អតិបរមា 20MB)</p><input id="partyMp3Title" type="text" maxlength="100" placeholder="ឈ្មោះបទចម្រៀង (មិនបាច់ក៏បាន)"><input id="partyMp3File" type="file" accept="audio/mpeg,.mp3,audio/mp3"><button type="button" id="partyMp3Upload">⬆ បញ្ចូល MP3</button><small id="partyMp3Status"></small></div>';return;
+  }
+  if(partyMusicTab==='playlist'){
+   const st=nanoraRoomMusicState;
+   const has=!!(st?.audio_url||st?.video_id);
+   results.innerHTML=has?'<article class="party-music-track"><span class="party-music-note">♫</span><span class="party-music-track-copy"><b>'+escapePostHtml(st.title||'Music')+'</b><small>'+(st.audio_url?'MP3 · Party shared playlist':'Cloud Music · Party shared playlist')+'</small></span><span class="party-music-cloud">✓</span></article>':'<div class="party-music-empty"><div>♫</div><span>Empty Play List</span></div>';return;
+  }
+  const filtered=partyMusicCatalog.filter(t=>(t.title+' '+t.artist+' '+t.note).toLowerCase().includes(q));
+  results.innerHTML=filtered.map(t=>'<article class="party-music-track"><span class="party-music-note">♫</span><span class="party-music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span><span class="party-music-cloud">☁</span></article>').join('')||'<div class="party-music-empty">រកមិនឃើញបទចម្រៀងទេ</div>';
  }
  // NANORA Music: official YouTube embeds; playback starts after a user tap.
  const NANORA_MUSIC_TRACKS={
