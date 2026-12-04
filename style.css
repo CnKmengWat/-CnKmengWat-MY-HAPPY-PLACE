@@ -6176,3 +6176,18 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 .party-music-upload button{min-height:44px;border:0;border-radius:12px;background:#805bd0;color:#fff;font-weight:700}
 .party-music-upload small{color:#c9a9e8;font-size:11px;overflow-wrap:anywhere}
 .party-music-results{padding-bottom:16px}
+
+
+/* NANORA shared music player controls */
+.party-music-sheet{padding-bottom:0!important}
+.party-music-now{position:sticky;bottom:0;z-index:5;margin:12px -2px 0;padding:18px 18px 22px;background:#17191b;border-radius:18px 18px 0 0;box-shadow:0 -8px 28px #0005;color:#fff}
+.party-music-volume{display:flex;align-items:center;gap:12px;color:#aaa}
+.party-music-volume input,.party-music-seek{width:100%;accent-color:#a45aff}
+.party-music-now-row{display:flex;align-items:center;gap:14px;margin:18px 0 12px}
+.party-music-now-row>[data-now-toggle]{width:52px;height:52px;flex:none;border:0;border-radius:50%;background:#a45aff;color:white;font-size:24px;font-weight:800}
+.party-music-now-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.party-music-now-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.party-music-now-copy small{color:#aaa;font-size:11px}
+.party-music-repeat,.party-music-speaker{color:#aaa;font-size:23px}
+.party-music-seek{display:block;margin:8px 0}
+.party-music-times{display:flex;justify-content:space-between;color:#aaa;font-size:12px;font-variant-numeric:tabular-nums}
