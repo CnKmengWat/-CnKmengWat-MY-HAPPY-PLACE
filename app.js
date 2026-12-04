@@ -902,7 +902,7 @@ async function updateVoicePeople(){
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 let nanoraRoomMusicChannel=null,nanoraRoomMusicPlayer=null,nanoraRoomAudioPlayer=null,nanoraRoomMusicState=null,nanoraRoomMusicRoomId=null,nanoraRoomMusicApiPromise=null;
-function isCurrentVoiceUserSeated(){const ids=[user?.id,liveRoom?.localParticipant?.identity].filter(Boolean).map(String);return ids.some(id=>voiceSeatAssignments.has(id));}
+function isCurrentVoiceUserSeated(){const localId=String(liveRoom?.localParticipant?.identity||'');const ids=[user?.id,localId].filter(Boolean).map(String);if(ids.some(id=>voiceSeatAssignments.has(id)))return true;const people=$('voicePeople');if(localId&&people&&[...people.querySelectorAll('.voice-person.occupied[data-voice-user]')].some(el=>el.dataset.voiceUser===localId))return true;return false;}
 
 function loadNanoraYouTubeApi(){
  if(window.YT?.Player)return Promise.resolve(window.YT);if(nanoraRoomMusicApiPromise)return nanoraRoomMusicApiPromise;
