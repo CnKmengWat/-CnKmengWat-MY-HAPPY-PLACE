@@ -901,7 +901,7 @@ async function updateVoicePeople(){
 }
 function escapeVoiceText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-let nanoraRoomMusicChannel=null,nanoraRoomMusicPlayer=null,nanoraRoomMusicState=null,nanoraRoomMusicRoomId=null,nanoraRoomMusicApiPromise=null;
+let nanoraRoomMusicChannel=null,nanoraRoomMusicPlayer=null,nanoraRoomAudioPlayer=null,nanoraRoomMusicState=null,nanoraRoomMusicRoomId=null,nanoraRoomMusicApiPromise=null;
 function loadNanoraYouTubeApi(){
  if(window.YT?.Player)return Promise.resolve(window.YT);if(nanoraRoomMusicApiPromise)return nanoraRoomMusicApiPromise;
  nanoraRoomMusicApiPromise=new Promise((resolve,reject)=>{const finish=()=>{if(window.YT?.Player){clearInterval(poll);resolve(window.YT)}};const poll=setInterval(finish,100);const oldReady=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{oldReady?.()}catch(e){}finish()};if(!document.querySelector('script[data-nanora-youtube-api]')){const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.async=true;script.dataset.nanoraYoutubeApi='1';script.onerror=()=>{clearInterval(poll);reject(new Error('YouTube Player API មិនអាចភ្ជាប់បាន'))};document.head.appendChild(script)}setTimeout(()=>{if(!window.YT?.Player){clearInterval(poll);reject(new Error('YouTube Player API មិនឆ្លើយតប'))}},12000)});return nanoraRoomMusicApiPromise;
@@ -910,6 +910,17 @@ function nanoraYouTubeId(raw){let id='';try{const candidate=/^[A-Za-z0-9_-]{11}$
 function nanoraMusicPosition(st){const base=Math.max(0,Number(st?.position_seconds)||0);if(st?.is_playing&&st?.started_at){const elapsed=(Date.now()-Date.parse(st.started_at))/1000;return base+Math.max(0,Number.isFinite(elapsed)?elapsed:0)}return base}
 async function applyNanoraRoomMusic(st){
  nanoraRoomMusicState=st||null;const title=$('voiceMusicTitle'),status=$('voiceMusicStatus'),play=$('voiceMusicPlay'),pause=$('voiceMusicPause');
+ if(st?.audio_url){
+  if(nanoraRoomMusicPlayer){try{nanoraRoomMusicPlayer.destroy()}catch(e){}nanoraRoomMusicPlayer=null}
+  if(title)title.textContent=st.title||'MP3 Music';if(status)status.textContent=st.is_playing?'🎵 កំពុងចាក់ MP3 ជាមួយគ្នា':'⏸️ បានផ្អាក';
+  const owner=String(user?.id)===String(currentVoiceHostId);if(play)play.disabled=!owner||!!st.is_playing;if(pause)pause.disabled=!owner||!st.is_playing;
+  if(!nanoraRoomAudioPlayer){nanoraRoomAudioPlayer=new Audio();nanoraRoomAudioPlayer.preload='auto';nanoraRoomAudioPlayer.addEventListener('ended',()=>{if(String(user?.id)===String(currentVoiceHostId))saveNanoraRoomMusic({is_playing:false,position_seconds:0,started_at:null})})}
+  if(nanoraRoomAudioPlayer.src!==st.audio_url){nanoraRoomAudioPlayer.pause();nanoraRoomAudioPlayer.src=st.audio_url;nanoraRoomAudioPlayer.load()}
+  const target=nanoraMusicPosition(st);if(Math.abs((nanoraRoomAudioPlayer.currentTime||0)-target)>2){try{nanoraRoomAudioPlayer.currentTime=target}catch(e){}}
+  if(st.is_playing){const p=nanoraRoomAudioPlayer.play();if(p?.catch)p.catch(()=>{if(status)status.textContent='ចុច 🔊 ស្តាប់តន្ត្រី ដើម្បីអនុញ្ញាតសំឡេង'})}else nanoraRoomAudioPlayer.pause();
+  return;
+ }
+ if(nanoraRoomAudioPlayer){nanoraRoomAudioPlayer.pause();nanoraRoomAudioPlayer.removeAttribute('src');nanoraRoomAudioPlayer.load()}
  if(!st?.video_id){if(title)title.textContent='មិនទាន់មានបទចម្រៀង';if(status)status.textContent='ម្ចាស់ Room អាចបញ្ចូល Link YouTube ដើម្បីចាក់ជាមួយគ្នា';if(play)play.disabled=true;if(pause)pause.disabled=true;return}
  if(title)title.textContent=st.title||'YouTube Music';if(status)status.textContent=st.is_playing?'🎵 កំពុងចាក់ជាមួយគ្នា':'⏸️ បានផ្អាក';
  const owner=String(user?.id)===String(currentVoiceHostId);if(play)play.disabled=!owner||!!st.is_playing;if(pause)pause.disabled=!owner||!st.is_playing;
@@ -932,11 +943,11 @@ async function startNanoraRoomMusic(roomId){
  if($('voiceMusicCloudList')&&!$('voiceMusicCloudList').dataset.bound){$('voiceMusicCloudList').dataset.bound='1';$('voiceMusicCloudList').addEventListener('click',async e=>{const b=e.target.closest('[data-cloud-music]');if(!b)return;if(String(user.id)!==String(currentVoiceHostId)){toast('មានតែម្ចាស់ Room អាចបន្ថែមបទបាន');return}await saveNanoraRoomMusic({video_id:b.dataset.cloudMusic,title:b.dataset.cloudTitle,position_seconds:0,is_playing:true,started_at:new Date().toISOString()});showMusicTab('playlist')})}
 
  const form=$('voiceMusicForm');if(form&&!form.dataset.bound){form.dataset.bound='1';form.addEventListener('submit',async e=>{e.preventDefault();if(String(user.id)!==String(currentVoiceHostId)){toast('មានតែម្ចាស់ Room អាចបន្ថែមបទបាន');return}const input=$('voiceMusicLink'),id=nanoraYouTubeId(input?.value?.trim()||'');if(!id){toast('សូមបញ្ចូល Link YouTube ត្រឹមត្រូវ');return}await saveNanoraRoomMusic({video_id:id,title:'YouTube · '+id,position_seconds:0,is_playing:true,started_at:new Date().toISOString()});if(input)input.value='';showMusicTab('playlist')})}
- if($('voiceMusicPlay')&&!$('voiceMusicPlay').dataset.bound){$('voiceMusicPlay').dataset.bound='1';$('voiceMusicPlay').onclick=async()=>{const st=nanoraRoomMusicState;if(st?.video_id)await saveNanoraRoomMusic({video_id:st.video_id,title:st.title||'YouTube Music',position_seconds:nanoraMusicPosition(st),is_playing:true,started_at:new Date().toISOString()})}}
- if($('voiceMusicPause')&&!$('voiceMusicPause').dataset.bound){$('voiceMusicPause').dataset.bound='1';$('voiceMusicPause').onclick=async()=>{const st=nanoraRoomMusicState;if(!st?.video_id)return;let pos=nanoraMusicPosition(st);try{pos=nanoraRoomMusicPlayer?.getCurrentTime?.()??pos}catch(e){}await saveNanoraRoomMusic({video_id:st.video_id,title:st.title||'YouTube Music',position_seconds:Math.max(0,pos),is_playing:false,started_at:null})}}
+ if($('voiceMusicPlay')&&!$('voiceMusicPlay').dataset.bound){$('voiceMusicPlay').dataset.bound='1';$('voiceMusicPlay').onclick=async()=>{const st=nanoraRoomMusicState;if(st?.audio_url||st?.video_id)await saveNanoraRoomMusic({video_id:st.video_id||null,audio_url:st.audio_url||null,title:st.title||'Music',position_seconds:nanoraMusicPosition(st),is_playing:true,started_at:new Date().toISOString()})}}
+ if($('voiceMusicPause')&&!$('voiceMusicPause').dataset.bound){$('voiceMusicPause').dataset.bound='1';$('voiceMusicPause').onclick=async()=>{const st=nanoraRoomMusicState;if(!st?.video_id&&!st?.audio_url)return;let pos=nanoraMusicPosition(st);try{pos=st.audio_url?(nanoraRoomAudioPlayer?.currentTime??pos):(nanoraRoomMusicPlayer?.getCurrentTime?.()??pos)}catch(e){}await saveNanoraRoomMusic({video_id:st.video_id||null,audio_url:st.audio_url||null,title:st.title||'Music',position_seconds:Math.max(0,pos),is_playing:false,started_at:null})}}
  if($('voiceMusicListen')&&!$('voiceMusicListen').dataset.bound){$('voiceMusicListen').dataset.bound='1';$('voiceMusicListen').onclick=()=>{const st=nanoraRoomMusicState;if(!st?.video_id)return;loadNanoraYouTubeApi().then(()=>{const latest=nanoraRoomMusicState;if(!latest)return;nanoraRoomMusicPlayer?.seekTo?.(nanoraMusicPosition(latest),true);if(latest.is_playing)nanoraRoomMusicPlayer?.playVideo?.()}).catch(e=>toast(e.message||'YouTube មិនអាចភ្ជាប់បាន'))}}
 }
-async function stopNanoraRoomMusic(){if(nanoraRoomMusicChannel&&client){try{await client.removeChannel(nanoraRoomMusicChannel)}catch(e){}nanoraRoomMusicChannel=null}if(nanoraRoomMusicPlayer){try{nanoraRoomMusicPlayer.destroy()}catch(e){}nanoraRoomMusicPlayer=null}nanoraRoomMusicState=null;nanoraRoomMusicRoomId=null}
+async function stopNanoraRoomMusic(){if(nanoraRoomMusicChannel&&client){try{await client.removeChannel(nanoraRoomMusicChannel)}catch(e){}nanoraRoomMusicChannel=null}if(nanoraRoomMusicPlayer){try{nanoraRoomMusicPlayer.destroy()}catch(e){}nanoraRoomMusicPlayer=null}if(nanoraRoomAudioPlayer){nanoraRoomAudioPlayer.pause();nanoraRoomAudioPlayer.removeAttribute('src');nanoraRoomAudioPlayer.load();nanoraRoomAudioPlayer=null}nanoraRoomMusicState=null;nanoraRoomMusicRoomId=null}
 
 async function joinVoiceRoom(roomId,title,roomCode){
  if(!client||!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}
@@ -1665,6 +1676,8 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
     if(tab){partyMusicTab=tab.dataset.partyMusicTab;renderPartyMusicSheet();return;}
     const add=e.target.closest('[data-party-music-add]');
     if(add){const track=partyMusicCatalog.find(t=>t.id===add.dataset.partyMusicAdd);if(track&&!partyMusicPlaylist.some(t=>t.id===track.id))partyMusicPlaylist.push(track);partyMusicTab='playlist';renderPartyMusicSheet();return;}
+    const upload=e.target.closest('#partyMp3Upload');
+    if(upload){(async()=>{const file=sheet.querySelector('#partyMp3File')?.files?.[0],status=sheet.querySelector('#partyMp3Status');if(!file){if(status)status.textContent='សូមជ្រើសរើស MP3 ជាមុន';return}if(!file.name.toLowerCase().endsWith('.mp3')||file.size>20*1024*1024){if(status)status.textContent='សូមប្រើ MP3 ដែលមានទំហំក្រោម 20MB';return}if(!client||!user||!nanoraRoomMusicRoomId||String(user.id)!==String(currentVoiceHostId)){if(status)status.textContent='មានតែម្ចាស់ Room អាចបញ្ចូលបទបាន';return}upload.disabled=true;if(status)status.textContent='កំពុងបញ្ចូលបទ...';try{const safe=file.name.replace(/[^\\w.\\-]/g,'_'),path=nanoraRoomMusicRoomId+'/'+user.id+'/'+Date.now()+'-'+safe;const up=await client.storage.from('room-music').upload(path,file,{contentType:'audio/mpeg',upsert:false});if(up.error)throw up.error;const pub=client.storage.from('room-music').getPublicUrl(path);const title=(sheet.querySelector('#partyMp3Title')?.value||file.name.replace(/\\.mp3$/i,'')).trim();await saveNanoraRoomMusic({video_id:null,audio_url:pub.data.publicUrl,title:title||'MP3 Music',position_seconds:0,is_playing:true,started_at:new Date().toISOString()});partyMusicTab='playlist';renderPartyMusicSheet()}catch(err){if(status)status.textContent='បញ្ចូលមិនបាន៖ '+(err.message||'សូមសាកម្ដងទៀត');upload.disabled=false}})();return;}
     const remove=e.target.closest('[data-party-music-remove]');
     if(remove){partyMusicPlaylist=partyMusicPlaylist.filter(t=>t.id!==remove.dataset.partyMusicRemove);renderPartyMusicSheet();}
    });
@@ -1677,8 +1690,9 @@ else {if($('loginTop'))$('loginTop').textContent='ចូលគណនី';}
   sheet.querySelectorAll('[data-party-music-tab]').forEach(b=>b.classList.toggle('active',b.dataset.partyMusicTab===partyMusicTab));
   const q=(sheet.querySelector('#partyMusicSearch')?.value||'').trim().toLowerCase();
   const source=partyMusicTab==='playlist'?partyMusicPlaylist:partyMusicCatalog;
-  const filtered=source.filter(t=>(t.title+' '+t.artist+' '+t.note).toLowerCase().includes(q));
   const results=sheet.querySelector('#partyMusicResults');
+  if(partyMusicTab==='add'){results.innerHTML='<div class="party-music-upload"><div style="font-size:34px">🎵</div><b>បញ្ចូលបទចម្រៀង MP3</b><p>ជ្រើសរើស MP3 ពីទូរស័ព្ទរបស់អ្នក (អតិបរមា 20MB)</p><input id="partyMp3Title" type="text" maxlength="100" placeholder="ឈ្មោះបទចម្រៀង (មិនបាច់ក៏បាន)"><input id="partyMp3File" type="file" accept="audio/mpeg,.mp3,audio/mp3"><button type="button" id="partyMp3Upload">⬆ បញ្ចូល MP3</button><small id="partyMp3Status"></small></div>';return;}
+  const filtered=source.filter(t=>(t.title+' '+t.artist+' '+t.note).toLowerCase().includes(q));
   if(!filtered.length){results.innerHTML='<div class="party-music-empty"><div>♫</div><span>'+(partyMusicTab==='playlist'?'Empty Play List':'រកមិនឃើញបទចម្រៀងទេ')+'</span></div>';return;}
   results.innerHTML=filtered.map(t=>'<article class="party-music-track"><span class="party-music-note">♫</span><span class="party-music-track-copy"><b>'+escapePostHtml(t.title)+'</b><small>'+escapePostHtml(t.artist)+' · '+escapePostHtml(t.note)+'</small></span>'+(partyMusicTab==='add'?'<button type="button" data-party-music-add="'+t.id+'">＋ Add</button>':partyMusicTab==='playlist'?'<button type="button" data-party-music-remove="'+t.id+'" aria-label="Remove">×</button>':'<span class="party-music-cloud">☁</span>')+'</article>').join('');
  }
