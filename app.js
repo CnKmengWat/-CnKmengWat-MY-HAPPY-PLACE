@@ -1693,7 +1693,32 @@ function openSettings(){
  $('settingsAvatar').innerHTML=av?'<img src="'+escapeVoiceText(av)+'" alt="">':escapeVoiceText(($('settingsName').textContent||'N').slice(0,1).toUpperCase());
  updateNotificationButton();applySettings();updateLocationSettingUI();$('settingsOverlay').classList.remove('hidden');
 }
+
+async function openNanAdminPanel(){
+ if(!client||!user){toast('សូម Login ជាមុន');return;}
+ $('settingsOverlay')?.classList.add('hidden');
+ let panel=$('nanAdminOverlay');
+ if(!panel){panel=document.createElement('div');panel.id='nanAdminOverlay';panel.className='nan-admin-overlay';panel.innerHTML='<section class="nan-admin-panel"><header><div><small>NAN PARTY · SUPER ADMIN</small><h2>🛡️ Admin Panel</h2></div><button type="button" id="nanAdminClose">×</button></header><div class="nan-admin-stats" id="nanAdminStats"></div><div class="nan-admin-toolbar"><b>📩 User Reports</b><button type="button" id="nanAdminRefresh">↻ Refresh</button></div><div id="nanAdminReports" class="nan-admin-reports"><p>កំពុងពិនិត្យសិទ្ធិ Admin...</p></div></section>';document.body.appendChild(panel);panel.querySelector('#nanAdminClose').onclick=()=>panel.remove();panel.querySelector('#nanAdminRefresh').onclick=loadNanAdminReports;}
+ panel.hidden=false;await loadNanAdminReports();
+}
+async function loadNanAdminReports(){
+ const box=$('nanAdminReports');if(!box)return;box.innerHTML='<p>កំពុងទាញ Reports...</p>';
+ try{
+  const {data:allowed,error:authError}=await client.rpc('nan_is_admin');
+  if(authError)throw new Error('មិនអាចពិនិត្យសិទ្ធិ Admin បាន៖ '+authError.message);
+  if(allowed!==true){box.innerHTML='<p class="nan-admin-empty">⛔ គណនីនេះមិនមានសិទ្ធិ Super Admin ទេ។</p>';return;}
+  const {data,error}=await client.from('user_reports').select('id,reporter_id,reported_id,reason,status,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const rows=data||[];const pending=rows.filter(x=>(x.status||'pending')==='pending').length;
+  $('nanAdminStats').innerHTML='<div><b>'+rows.length+'</b><small>All Reports</small></div><div><b>'+pending+'</b><small>Pending</small></div>';
+  if(!rows.length){box.innerHTML='<p class="nan-admin-empty">🎉 មិនទាន់មាន Report ទេ។</p>';return;}
+  box.innerHTML=rows.map(row=>'<article class="nan-admin-report"><div class="nan-admin-report-top"><b>Report #'+escapePostHtml(String(row.id))+'</b><span>'+escapePostHtml(row.status||'pending')+'</span></div><p>'+escapePostHtml(row.reason||'គ្មានមូលហេតុ')+'</p><small>Reporter: '+escapePostHtml(row.reporter_id)+'<br>Reported: '+escapePostHtml(row.reported_id)+'<br>'+escapePostHtml(row.created_at?new Date(row.created_at).toLocaleString():'')+'</small><div class="nan-admin-report-actions"><button type="button" data-report-status="reviewed" data-report-id="'+escapePostHtml(String(row.id))+'">✓ Reviewed</button><button type="button" data-report-status="resolved" data-report-id="'+escapePostHtml(String(row.id))+'">✓ Resolve</button></div></article>').join('');
+  box.querySelectorAll('[data-report-status]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;const {error:updateError}=await client.from('user_reports').update({status:btn.dataset.reportStatus}).eq('id',btn.dataset.reportId);if(updateError){toast('មិនអាច Update Report៖ '+updateError.message);btn.disabled=false;return;}toast('បាន Update Report');await loadNanAdminReports();});
+ }catch(error){box.innerHTML='<p class="nan-admin-empty">មិនអាចបើក Admin Panel បាន៖ '+escapePostHtml(error.message||String(error))+'</p>';}
+}
+
 if($('settingsBtn'))$('settingsBtn').onclick=openSettings;
+if($('openNanAdminPanel'))$('openNanAdminPanel').onclick=openNanAdminPanel;
 if($('settingsProfileBtn'))$('settingsProfileBtn').onclick=openSettings;
 if($('settingsClose'))$('settingsClose').onclick=()=>$('settingsOverlay').classList.add('hidden');
 if($('settingsDone'))$('settingsDone').onclick=()=>$('settingsOverlay').classList.add('hidden');
