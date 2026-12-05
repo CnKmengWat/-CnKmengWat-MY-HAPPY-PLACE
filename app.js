@@ -222,11 +222,37 @@ async function openCommunityProfile(profileUserId){
     sheet.remove();return;
    }
    if(action==='report'){
-    const reason=await profileDialog({title:'រាយការណ៍គណនី',message:'សូមប្រាប់មូលហេតុដែលអ្នកចង់ Report។',placeholder:'ឧ. Spam, បៀតបៀន, គណនីក្លែងក្លាយ',input:true,confirmText:'ផ្ញើ Report',danger:true});
-    if(reason===null)return;const clean=reason.trim().slice(0,500);if(!clean){toast('សូមបញ្ចូលមូលហេតុ Report');return;}
-    const {error}=await client.from('user_reports').insert({reporter_id:user.id,reported_id:profileUserId,reason:clean});
-    if(error){toast('Report មិនបាន៖ '+error.message);return;}
-    toast('បានផ្ញើ Report ទៅក្រុមការងារ NAN PARTY ហើយ');sheet.remove();return;
+    const reasons=['Dislike Without Reason','Sexual Harassment','Illegal Activity','Scamming','Bullying','Underage (<18)','Other'];
+    const wrap=document.createElement('div');wrap.className='community-profile-dialog-backdrop nan-report-backdrop';
+    wrap.innerHTML='<section class="community-profile-dialog nan-report-dialog" role="dialog" aria-modal="true"><div class="nan-report-head"><div class="community-profile-dialog-mark">⚠️</div><h3>Report</h3><p>ជ្រើសរើសមូលហេតុ និងផ្តល់ព័ត៌មានបន្ថែម ប្រសិនបើមាន</p></div><label class="nan-report-label" for="nanReportReason">Report Reason</label><select id="nanReportReason">'+reasons.map((x,i)=>'<option value="'+escapePostHtml(x)+'" '+(i===0?'selected':'')+'>'+escapePostHtml(x)+'</option>').join('')+'</select><div class="nan-report-description-head"><label class="nan-report-label" for="nanReportDescription">Please briefly describe your report</label><span id="nanReportCount">0/200</span></div><textarea id="nanReportDescription" maxlength="200" placeholder="សរសេរព័ត៌មានលម្អិតខ្លីៗ..."></textarea><label class="nan-report-label">Picture/Video Evidence</label><p class="nan-report-hint">Provide more evidence to accelerate report processing</p><input id="nanReportFile" type="file" accept="image/*,video/*" hidden><button type="button" class="nan-report-upload" id="nanReportChoose"><span>＋</span><b>បន្ថែមរូបភាព / វីដេអូ</b></button><div id="nanReportFileName" class="nan-report-file-name">មិនទាន់មានឯកសារភ្ជាប់</div><div class="community-profile-dialog-actions"><button type="button" data-report-cancel>Cancel</button><button type="button" class="danger" data-report-submit>Submit</button></div></section>';
+    overlay.appendChild(wrap);
+    const reasonField=wrap.querySelector('#nanReportReason'),descField=wrap.querySelector('#nanReportDescription'),fileField=wrap.querySelector('#nanReportFile'),count=wrap.querySelector('#nanReportCount'),fileName=wrap.querySelector('#nanReportFileName'),submit=wrap.querySelector('[data-report-submit]');
+    let pickedFile=null;
+    descField.addEventListener('input',()=>count.textContent=descField.value.length+'/200');
+    wrap.querySelector('#nanReportChoose').onclick=()=>fileField.click();
+    fileField.onchange=()=>{pickedFile=fileField.files?.[0]||null;if(pickedFile){if(!pickedFile.type.startsWith('image/')&&!pickedFile.type.startsWith('video/')){pickedFile=null;fileField.value='';fileName.textContent='ប្រភេទឯកសារមិនត្រឹមត្រូវ';return;}if(pickedFile.size>15*1024*1024){pickedFile=null;fileField.value='';fileName.textContent='ឯកសារត្រូវតូចជាង 15MB';return;}fileName.textContent='✓ '+pickedFile.name;}else fileName.textContent='មិនទាន់មានឯកសារភ្ជាប់';};
+    const closeReport=()=>wrap.remove();
+    wrap.querySelector('[data-report-cancel]').onclick=closeReport;
+    wrap.addEventListener('click',e=>{if(e.target===wrap)closeReport()});
+    submit.onclick=async()=>{
+     if(!client||!user){toast('សូម Login មុនផ្ញើ Report');return;}
+     submit.disabled=true;submit.textContent='Submitting...';
+     try{
+      let evidenceUrl='';
+      if(pickedFile){
+       const ext=(pickedFile.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+       const path=user.id+'/reports/'+Date.now()+'.'+ext;
+       const {error:uploadError}=await client.storage.from('post-media').upload(path,pickedFile,{upsert:false,contentType:pickedFile.type});
+       if(uploadError)throw new Error('Upload Evidence មិនបាន៖ '+uploadError.message);
+       evidenceUrl=client.storage.from('post-media').getPublicUrl(path).data.publicUrl;
+      }
+      const details='['+reasonField.value+']'+(descField.value.trim()?'\nDescription: '+descField.value.trim():'')+(evidenceUrl?'\nEvidence: '+evidenceUrl:'');
+      const {error}=await client.from('user_reports').insert({reporter_id:user.id,reported_id:profileUserId,reason:details});
+      if(error)throw error;
+      toast('បានផ្ញើ Report ទៅក្រុមការងារ NAN PARTY ហើយ');closeReport();sheet.remove();
+     }catch(error){toast('Report មិនបាន៖ '+(error.message||String(error)));submit.disabled=false;submit.textContent='Submit';}
+    };
+    return;
    }
   });
  };
