@@ -6502,3 +6502,134 @@ body.partychat-mode .nan-main-header{
   color:#68480b!important;
   font-size:25px!important;
 }
+
+
+/* NANORA live online friends panel */
+.online-friends-heading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  margin:22px 0 12px!important;
+}
+.online-friends-heading h2{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:16px!important;
+  font-weight:800;
+  color:#fff!important;
+}
+.online-live-label{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 8px;
+  border:1px solid rgba(69,220,151,.25);
+  border-radius:20px;
+  background:rgba(39,190,119,.12);
+  color:#72e5ad;
+  font-size:9px;
+  letter-spacing:.6px;
+}
+.online-live-label i,.online-friend-dot{
+  display:block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#42df91;
+  box-shadow:0 0 0 3px rgba(66,223,145,.13),0 0 10px rgba(66,223,145,.6);
+}
+.online-friends-count{
+  flex-shrink:0;
+  padding:6px 10px;
+  border:1px solid rgba(73,218,151,.2);
+  border-radius:18px;
+  background:rgba(35,174,111,.12);
+  color:#76e6ae;
+  font-size:10px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.online-friends-list{
+  gap:10px!important;
+  padding:5px 1px 14px!important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(180,145,225,.35) transparent;
+}
+.online-friend-card{
+  position:relative;
+  flex:0 0 112px;
+  min-width:112px!important;
+  min-height:126px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:7px;
+  padding:12px 8px 10px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:17px;
+  background:linear-gradient(155deg,rgba(54,47,76,.88),rgba(29,34,55,.9));
+  box-shadow:0 8px 22px rgba(0,0,0,.16);
+}
+.online-friend-card.is-online{
+  border-color:rgba(66,223,145,.28);
+  background:linear-gradient(155deg,rgba(37,75,68,.78),rgba(31,38,61,.94));
+}
+.online-friend-avatar{
+  position:relative;
+  width:58px!important;
+  height:58px!important;
+  flex:0 0 58px;
+  margin:0!important;
+  border:2px solid rgba(255,255,255,.15)!important;
+  background:linear-gradient(135deg,#6651a4,#b15c9d)!important;
+  box-shadow:0 5px 15px rgba(0,0,0,.22);
+}
+.is-online .online-friend-avatar{border-color:#48d996!important}
+.online-friend-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.online-friend-dot{
+  position:absolute;
+  right:0;
+  bottom:1px;
+  width:12px;
+  height:12px;
+  border:2px solid #252b3c;
+}
+.online-friend-meta{width:100%;min-width:0;text-align:center}
+.online-friend-meta b{
+  display:block;
+  overflow:hidden;
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.online-friend-room{
+  display:block;
+  min-height:14px;
+  margin-top:4px;
+  overflow:hidden;
+  color:#8ee6b8!important;
+  font-size:9px!important;
+  line-height:1.4;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.is-offline .online-friend-room{color:#aaa5b3!important}
+.online-friend-join{
+  max-width:100%;
+  margin-top:1px;
+  padding:5px 9px;
+  border:1px solid rgba(91,224,164,.28);
+  border-radius:14px;
+  background:rgba(54,190,128,.16);
+  color:#9af0c2;
+  font:inherit;
+  font-size:9px;
+  font-weight:700;
+}
+.online-friend-join:disabled{opacity:.55}
