@@ -6316,7 +6316,7 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 
 /* NANORA branded confirmation and input dialogs */
 .community-profile-dialog-backdrop{
- position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+ position:fixed;inset:0;z-index:200000;display:flex;align-items:center;justify-content:center;
  padding:22px;background:rgba(8,5,15,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
 }
 .community-profile-dialog{
