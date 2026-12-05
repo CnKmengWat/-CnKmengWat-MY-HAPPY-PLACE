@@ -1558,6 +1558,10 @@ if($('authForm'))$('authForm').onsubmit=async e=>{
    ?await client.auth.signUp({email,password,options:{data:{display_name:$('displayName').value.trim()||email.split('@')[0]}}})
    :await client.auth.signInWithPassword({email,password});
   if(r.error)throw r.error;
+  // Supabase returns an obfuscated user with no identities when this email is already registered.
+  if(action==='signup'&&r.data.user&&Array.isArray(r.data.user.identities)&&r.data.user.identities.length===0){
+   throw new Error('អ៊ីមែលនេះបានបង្កើតគណនីរួចហើយ។ សូមចូលគណនី (Login) ជំនួសវិញ។');
+  }
   if(action==='signup'&&!r.data.session){
    $('authMessage').textContent='បានបង្កើតគណនីហើយ។ សូមពិនិត្យអ៊ីមែល រួចចុចបញ្ជាក់ មុនចូលគណនី។';
    return;
