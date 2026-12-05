@@ -316,7 +316,7 @@ function updateChatPeerPresenceStatus(){const status=$('chatPeerStatus');if(!sta
 async function trackOnlineRoom(roomId=currentVoiceRoomId,title=$('voiceRoomTitle')?.textContent||'',roomCode=currentVoiceDisplayId||''){if(!onlinePresenceChannel||!user)return;let ownerName='';if(roomId&&currentVoiceHostId){const {data}=await client.from('profiles').select('display_name').eq('id',currentVoiceHostId).maybeSingle();ownerName=data?.display_name||''}const payload={user_id:user.id,online_at:new Date().toISOString(),room_id:roomId?String(roomId):null,room_title:roomId?String(title||'NANORA Voice'):'',room_code:roomId?String(roomCode||''):'',room_owner_id:roomId?String(currentVoiceHostId||''):'',room_owner_name:roomId?String(ownerName||''):'',};const {error}=await onlinePresenceChannel.track(payload);if(error)console.warn('Online room presence update failed:',error)}
 async function loadOnlineFriends(){
  const box=$('people');if(!box)return;
- if(!client){box.innerHTML='<p class="hint">មិនអាចភ្ជាប់ Database បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយសាកម្ដងទៀត។</p>';return}
+ if(!client){$('onlineFriendsCount')&&($('onlineFriendsCount').textContent='0 Online');box.innerHTML='<p class="hint">មិនអាចភ្ជាប់ Database បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយសាកម្ដងទៀត។</p>';return}
  // Recover the authenticated account from Supabase when the page renders before auth state is restored.
  if(!user){
   box.innerHTML='<p class="hint">កំពុងពិនិត្យគណនី...</p>';
@@ -332,15 +332,15 @@ async function loadOnlineFriends(){
    }
   }catch(sessionError){console.warn('Online friends session recovery failed:',sessionError)}
  }
- if(!user){box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>';return}
+ if(!user){$('onlineFriendsCount')&&($('onlineFriendsCount').textContent='0 Online');box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>';return}
  const accountId=user.id;
  const {data:followRows,error:followError}=await client.from('user_follows').select('following_id').eq('follower_id',accountId);
- if(followError){box.innerHTML='<p class="hint">ទាញបញ្ជីមិត្តភក្តិមិនបាន។</p>';console.warn(followError);return}
+ if(followError){$('onlineFriendsCount')&&($('onlineFriendsCount').textContent='0 Online');box.innerHTML='<p class="hint">ទាញបញ្ជីមិត្តភក្តិមិនបាន។</p>';console.warn(followError);return}
  const ids=[...new Set((followRows||[]).map(x=>String(x.following_id||'')).filter(x=>x&&x!==user.id))];
- if(!ids.length){box.innerHTML='<p class="hint">មិនទាន់មានមិត្តភក្តិទេ។ ចាប់ផ្ដើម Add Friend ជាមុន។</p>';return}
+ if(!ids.length){$('onlineFriendsCount')&&($('onlineFriendsCount').textContent='0 Online');box.innerHTML='<p class="hint">មិនទាន់មានមិត្តភក្តិទេ។ ចាប់ផ្ដើម Add Friend ជាមុន។</p>';return}
  const presenceMap=onlinePresenceMap(),online=onlinePresenceIds();
  const profilesResult=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);
- if(profilesResult.error){box.innerHTML='<p class="hint">ទាញ Profile មិត្តភក្តិមិនបាន។</p>';console.warn(profilesResult.error);return}
+ if(profilesResult.error){$('onlineFriendsCount')&&($('onlineFriendsCount').textContent='0 Online');box.innerHTML='<p class="hint">ទាញ Profile មិត្តភក្តិមិនបាន។</p>';console.warn(profilesResult.error);return}
  // Live Presence alone determines online and current-room status; old room_members rows are ignored.
  const roomIds=[...new Set(ids.map(id=>String(presenceMap.get(id)?.room_id||'')).filter(Boolean))];
  let roomMap=new Map();
@@ -357,7 +357,9 @@ async function loadOnlineFriends(){
   else console.warn('Room owner lookup failed:',ownersResult.error);
  }
  const profiles=new Map((profilesResult.data||[]).map(p=>[String(p.id),p]));
-  const people=ids.map(id=>{const presence=presenceMap.get(id)||{};const room=presence.room_id?roomMap.get(String(presence.room_id)):null;return {profile:profiles.get(id),presence,room:room||null,isOnline:online.has(id)}}).filter(x=>x.profile);
+  const people=ids.map(id=>{const presence=presenceMap.get(id)||{};const room=presence.room_id?roomMap.get(String(presence.room_id)):null;return {profile:profiles.get(id),presence,room:room||null,isOnline:online.has(id)}}).filter(x=>x.profile).sort((a,b)=>Number(b.isOnline)-Number(a.isOnline));
+  const onlineCount=people.filter(person=>person.isOnline).length;
+  const countLabel=$('onlineFriendsCount');if(countLabel)countLabel.textContent=onlineCount+' Online';
   if(!people.length){box.innerHTML='<p class="hint">មិនទាន់មានមិត្តភក្តិទេ។ ចាប់ផ្ដើម Add Friend ជាមុន។</p>';return}
   box.innerHTML=people.map(({profile:p,presence,room,isOnline})=>{
    const name=p.display_name||'មិត្តភក្តិ';
