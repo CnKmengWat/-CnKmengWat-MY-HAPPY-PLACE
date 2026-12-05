@@ -234,7 +234,7 @@ async function openCommunityProfile(profileUserId){
  if(moderationBox)moderationBox.querySelectorAll('[data-room-action]').forEach(button=>button.onclick=async()=>{
   const action=button.dataset.roomAction;const labels={kick:'Kick សមាជិកនេះចេញពី Room?',ban:'Ban សមាជិកនេះពី Room?',promote_admin:'តែងតាំងសមាជិកនេះជា Admin?',remove_admin:'ដកសិទ្ធិ Admin របស់សមាជិកនេះ?',unban:'Unban សមាជិកនេះ?'};
   if(!client||!user||!currentVoiceRoomId){toast('សូមចូលក្នុង Voice Room មុនគ្រប់គ្រងសមាជិក');return;}
-  if(labels[action]&&!confirm(labels[action]))return;
+  if(labels[action]&&!await nanAppDialog({title:'បញ្ជាក់សកម្មភាព',message:labels[action],confirmText:'បញ្ជាក់',danger:true}))return;
   button.disabled=true;
   try{
    const {data,error}=await client.rpc('nan_room_moderate_member',{target_room_id:currentVoiceRoomId,target_user_id:profileUserId,moderation_action:action});
@@ -534,7 +534,7 @@ async function openVoiceBanList(){
   rows.innerHTML=items.length?items.map(p=>'<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff22;">'+(p.avatar_url?'<img src="'+escapeVoiceText(p.avatar_url)+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;" alt="">':'<span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#63458a;">'+escapeVoiceText((p.display_name||'N').slice(0,1))+'</span>')+'<span style="flex:1;min-width:0;"><b style="display:block;">'+escapeVoiceText(p.display_name||'NAN Friend')+'</b><small style="opacity:.7;">ID: '+escapeVoiceText(p.profile_id||'—')+'</small></span><button type="button" data-unban-user="'+escapeVoiceText(p.user_id)+'" style="background:#8b5cf6;color:white;border:0;border-radius:12px;padding:9px 12px;font-weight:700;">♻️ Unban</button></div>').join(''):'<p style="text-align:center;opacity:.75;padding:20px 0;">មិនមានគណនីត្រូវបាន Ban ក្នុង Room នេះទេ។</p>';
   rows.querySelectorAll('[data-unban-user]').forEach(btn=>btn.onclick=async()=>{
    const target=btn.dataset.unbanUser;
-   if(!confirm('ដក Ban គណនីនេះ ហើយអនុញ្ញាតឱ្យចូល Room វិញ?'))return;
+   if(!await nanAppDialog({title:'Unban សមាជិក',message:'ដក Ban គណនីនេះ ហើយអនុញ្ញាតឱ្យចូល Room វិញ?',confirmText:'Unban'}))return;
    btn.disabled=true;
    const {data,error}=await client.rpc('nan_room_moderate_member',{target_room_id:currentVoiceRoomId,target_user_id:target,moderation_action:'unban'});
    if(error||data===false){btn.disabled=false;toast('Unban មិនបាន៖ '+(error?.message||'សកម្មភាពមិនបានអនុវត្ត'));return}
@@ -1250,7 +1250,7 @@ async function handleFeedAction(event){
  const remove=event.target.closest('[data-delete-post]');
  if(remove){
   if(!user){page('auth');return}
-  if(!window.confirm('តើអ្នកចង់លុប Post នេះមែនទេ?'))return;
+  if(!await nanAppDialog({title:'លុប Post',message:'តើអ្នកចង់លុប Post នេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',confirmText:'លុប Post',danger:true}))return;
   const {error}=await client.from('posts').delete().eq('id',remove.dataset.deletePost).eq('user_id',user.id);
   if(error)toast('លុប Post មិនបាន៖ '+error.message);else{toast('បានលុប Post ហើយ');await refreshFeeds()}
   return;
@@ -1545,6 +1545,25 @@ if($('authForm'))$('authForm').onsubmit=async e=>{
 function chatLocalStore(key,fallback={}){try{return JSON.parse(localStorage.getItem('nan_party_chat_'+key)||'null')||fallback}catch(e){return fallback}}
 function chatPeerBlocked(peerId=activeChatUserId){const list=chatLocalStore('blocked_'+user?.id,{});return !!list[String(peerId)]}
 function chatPeerAlias(peerId=activeChatUserId,fallback=activeChatName){const names=chatLocalStore('aliases_'+user?.id,{});return names[String(peerId)]||fallback}
+async function nanAppDialog({title,message,initial='',placeholder='',input=false,confirmText='បន្ត',danger=false}={}){
+ return new Promise(resolve=>{
+  const backdrop=document.createElement('div');backdrop.className='community-profile-dialog-backdrop';
+  const panel=document.createElement('section');panel.className='community-profile-dialog';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+  const mark=document.createElement('div');mark.className='community-profile-dialog-mark';mark.textContent=danger?'⚠️':'💜';
+  const heading=document.createElement('h3');heading.textContent=title||'NANORA';
+  const detail=document.createElement('p');detail.textContent=message||'';
+  panel.append(mark,heading,detail);
+  let field=null;if(input){field=document.createElement('textarea');field.maxLength=500;field.placeholder=placeholder||'';field.value=initial||'';panel.appendChild(field);}
+  const actions=document.createElement('div');actions.className='community-profile-dialog-actions';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='បោះបង់';
+  const ok=document.createElement('button');ok.type='button';ok.className=danger?'danger':'primary';ok.textContent=confirmText;
+  actions.append(cancel,ok);panel.appendChild(actions);backdrop.appendChild(panel);document.body.appendChild(backdrop);
+  const finish=value=>{backdrop.remove();resolve(value)};
+  cancel.onclick=()=>finish(null);ok.onclick=()=>finish(input?(field.value||'').trim():true);
+  backdrop.onclick=e=>{if(e.target===backdrop)finish(null)};
+  if(field){field.focus();field.setSelectionRange(field.value.length,field.value.length)}
+ });
+}
 function updateChatBlockState(){const blocked=chatPeerBlocked();const input=$('messageInput'),send=$('messageForm')?.querySelector('button[type="submit"]');if(input)input.disabled=blocked;if(send)send.disabled=blocked;if($('chatMessage'))$('chatMessage').textContent=blocked?'អ្នកបាន Block មិត្តនេះ។ សូម Unblock មុនផ្ញើសារ។':'';const action=$('chatMenuBlock');if(action)action.textContent=blocked?'♻️ Unblock មិត្ត':'⛔ Block មិត្ត'}
 function applyDirectChatBackground(){const box=$('realChat');if(!box||!user||!activeChatUserId)return;const bg=chatLocalStore('backgrounds_'+user.id,{})[String(activeChatUserId)];if(bg){box.style.setProperty('--direct-chat-background','url('+JSON.stringify(String(bg))+')')}else{box.style.removeProperty('--direct-chat-background')}box.style.backgroundSize='cover';box.style.backgroundPosition='center';box.style.backgroundRepeat='no-repeat'}
 function openChatMoreMenu(){const menu=$('chatMoreMenu');if(!menu)return;menu.hidden=!menu.hidden;if(!menu.hidden)updateChatBlockState()}
@@ -1553,8 +1572,8 @@ function initDirectChatMenu(){
  if(more)more.onclick=e=>{e.stopPropagation();openChatMoreMenu()};
  if(menu)menu.onclick=async e=>{const action=e.target.closest('[data-chat-action]')?.dataset.chatAction;if(!action)return;menu.hidden=true;
   if(action==='background'){file?.click();return}
-  if(action==='rename'){const current=chatPeerAlias();const next=prompt('ដាក់ឈ្មោះមិត្តក្នុង Chat',current);if(next===null)return;const name=next.trim().slice(0,40);if(!name){toast('សូមបញ្ចូលឈ្មោះ');return}const names=chatLocalStore('aliases_'+user.id,{});names[String(activeChatUserId)]=name;localStorage.setItem('nan_party_chat_aliases_'+user.id,JSON.stringify(names));activeChatName=name;$('chatTitle').textContent=name;toast('បានប្ដូរឈ្មោះក្នុង Chat ហើយ');return}
-  if(action==='block'){const blocked=chatPeerBlocked();if(blocked){const list=chatLocalStore('blocked_'+user.id,{});delete list[String(activeChatUserId)];localStorage.setItem('nan_party_chat_blocked_'+user.id,JSON.stringify(list));toast('បាន Unblock មិត្តហើយ')}else{if(!confirm('តើអ្នកចង់ Block មិត្តនេះមែនទេ? អ្នកនឹងមិនអាចផ្ញើសារទៅគាត់បានទេ។'))return;const list=chatLocalStore('blocked_'+user.id,{});list[String(activeChatUserId)]=true;localStorage.setItem('nan_party_chat_blocked_'+user.id,JSON.stringify(list));toast('បាន Block មិត្តនេះហើយ')}updateChatBlockState();return}
+  if(action==='rename'){const current=chatPeerAlias();const next=await nanAppDialog({title:'កែឈ្មោះមិត្ត',message:'ដាក់ឈ្មោះដែលអ្នកចង់បង្ហាញក្នុង Chat។',initial:current,placeholder:'ឈ្មោះមិត្ត',input:true,confirmText:'រក្សាទុក'});if(next===null)return;const name=next.trim().slice(0,40);if(!name){toast('សូមបញ្ចូលឈ្មោះ');return}const names=chatLocalStore('aliases_'+user.id,{});names[String(activeChatUserId)]=name;localStorage.setItem('nan_party_chat_aliases_'+user.id,JSON.stringify(names));activeChatName=name;$('chatTitle').textContent=name;toast('បានប្ដូរឈ្មោះក្នុង Chat ហើយ');return}
+  if(action==='block'){const blocked=chatPeerBlocked();if(blocked){const list=chatLocalStore('blocked_'+user.id,{});delete list[String(activeChatUserId)];localStorage.setItem('nan_party_chat_blocked_'+user.id,JSON.stringify(list));toast('បាន Unblock មិត្តហើយ')}else{if(!await nanAppDialog({title:'Block មិត្ត',message:'អ្នកនឹងមិនអាចផ្ញើសារទៅគាត់បានទេ។ តើចង់បន្តមែនទេ?',confirmText:'Block',danger:true}))return;const list=chatLocalStore('blocked_'+user.id,{});list[String(activeChatUserId)]=true;localStorage.setItem('nan_party_chat_blocked_'+user.id,JSON.stringify(list));toast('បាន Block មិត្តនេះហើយ')}updateChatBlockState();return}
  };
  if(file)file.onchange=async()=>{const picked=file.files?.[0];if(!picked)return;if(!picked.type.startsWith('image/')){toast('សូមជ្រើសរើសរូបភាព');file.value='';return}if(!client||!user||!activeChatUserId){toast('សូមបើក Chat មុនជ្រើសរើស Background');file.value='';return}try{toast('កំពុង Upload Background...');const {data:authData,error:authError}=await client.auth.getUser();const authUser=authData?.user;if(authError||!authUser)throw new Error('សូម Login ម្តងទៀត');const ext=(picked.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=authUser.id+'/chat-background-'+String(activeChatUserId)+'-'+Date.now()+'.'+ext;const {error:uploadError}=await client.storage.from('avatars').upload(path,picked,{upsert:false,contentType:picked.type});if(uploadError)throw uploadError;const {data}=client.storage.from('avatars').getPublicUrl(path);const all=chatLocalStore('backgrounds_'+user.id,{});all[String(activeChatUserId)]=data.publicUrl;localStorage.setItem('nan_party_chat_backgrounds_'+user.id,JSON.stringify(all));applyDirectChatBackground();toast('បានប្ដូរ Background ហើយ')}catch(e){console.warn('Chat background upload failed:',e);toast('Upload Background មិនបាន៖ '+(e?.message||'សូមសាកម្ដងទៀត'))}finally{file.value=''}};
  document.addEventListener('click',e=>{if(menu&&!menu.hidden&&!e.target.closest('.chat-more-wrap'))menu.hidden=true});
