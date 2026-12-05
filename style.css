@@ -6717,3 +6717,12 @@ body.settings-light-mode .settings-account{background:#fff8e8;border-color:#e8d7
 body.settings-light-mode .settings-account b,body.settings-light-mode .settings-row b{color:#332b1b!important}
 body.settings-light-mode .settings-group{background:#fff;border-color:#e8dfca}
 body.settings-light-mode .settings-row small,body.settings-light-mode .settings-account small{color:#756b5b!important}
+
+
+/* Remove white-looking frames from the settings screen */
+.settings-sheet{border:1px solid rgba(232,189,78,.18)!important}
+.settings-group{border:0!important;outline:0!important;box-shadow:none!important;background:rgba(232,189,78,.045)!important}
+.settings-account{border:1px solid rgba(232,189,78,.18)!important;box-shadow:none!important}
+.settings-close{border:1px solid rgba(232,189,78,.22)!important}
+.settings-admin-group{border:0!important;background:rgba(232,189,78,.075)!important}
+body.settings-light-mode .settings-group{border:0!important;box-shadow:none!important}
