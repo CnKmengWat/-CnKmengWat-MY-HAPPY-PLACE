@@ -1535,6 +1535,19 @@ $('editBioText').oninput=()=>$('editBioCount').textContent=$('editBioText').valu
 if($('editTagTabs'))$('editTagTabs').onclick=e=>{const b=e.target.closest('[data-tag-category]');if(!b)return;editTagCategory=b.dataset.tagCategory;document.querySelectorAll('[data-tag-category]').forEach(x=>x.classList.toggle('selected',x===b));renderEditTags()};
 if($('editTagOptions'))$('editTagOptions').onclick=e=>{const b=e.target.closest('[data-edit-tag]');if(!b)return;const tag=b.dataset.editTag;if(editSelectedTags.has(tag))editSelectedTags.delete(tag);else if(editSelectedTags.size<12)editSelectedTags.add(tag);else{toast('អាចជ្រើសរើស Tags បានច្រើនបំផុត 12');return}renderEditTags()};
 if($('editProfileSave'))$('editProfileSave').onclick=async()=>{if(!user||!client)return;const btn=$('editProfileSave'),display_name=$('editNickname').value.trim(),bio=$('editBioText').value.trim().slice(0,200),birthday=$('editBirthday').value,profile_tags=[...editSelectedTags];if(!display_name){toast('សូមបញ្ចូល Nickname');return}btn.disabled=true;btn.textContent='Saving...';try{const avatarFile=$('editAvatarFile')?.files?.[0],coverFile=$('editCoverFile')?.files?.[0];if(avatarFile)await uploadAvatar(avatarFile);if(coverFile)await uploadProfileCover(coverFile);const {data,error}=await client.auth.updateUser({data:{...user.user_metadata,display_name,bio,birthday,profile_tags}});if(error)throw error;const {error:profileError}=await client.from('profiles').upsert({id:user.id,display_name,bio,avatar_url:user.user_metadata?.avatar_url||null,cover_url:user.user_metadata?.cover_url||null},{onConflict:'id'});if(profileError)throw profileError;user=data.user||{...user,user_metadata:{...user.user_metadata,display_name,bio,birthday,profile_tags}};updateProfile();$('editAvatarFile').value='';$('editCoverFile').value='';$('editProfileOverlay').classList.add('hidden');toast('បានរក្សាទុក Profile ហើយ')}catch(e){$('editProfileHint').textContent='រក្សាទុកមិនបាន៖ '+(e.message||'សូមពិនិត្យការភ្ជាប់');toast('រក្សាទុក Profile មិនបាន')}finally{btn.disabled=false;btn.textContent='Done'}};
+if($('facebookLogin'))$('facebookLogin').onclick=async()=>{
+ if(!client){$('authMessage').textContent='មិនអាចភ្ជាប់ Database បានទេ។';return}
+ const btn=$('facebookLogin');btn.disabled=true;$('authMessage').textContent='កំពុងភ្ជាប់ទៅ Facebook...';
+ try{
+  const {data,error}=await client.auth.signInWithOAuth({provider:'facebook',options:{redirectTo:window.location.origin+window.location.pathname,scopes:'public_profile,email'}});
+  if(error)throw error;
+  if(data?.url)window.location.assign(data.url);
+  else throw new Error('មិនទទួលបានតំណភ្ជាប់ Facebook');
+ }catch(err){
+  $('authMessage').textContent='ភ្ជាប់ Facebook មិនបាន៖ '+(err.message||'សូមពិនិត្យ Facebook Login Provider');
+  btn.disabled=false;
+ }
+};
 if($('authForm'))$('authForm').onsubmit=async e=>{
  e.preventDefault();
  if(!client){$('authMessage').textContent='មិនអាចភ្ជាប់ Database បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយសាកម្ដងទៀត។';return}
