@@ -2,7 +2,6 @@
 const $=id=>document.getElementById(id);let client=null,user=null,mode='login',channel=null,notificationChannel=null,onlinePresenceChannel=null,activeConversationId=null,activeChatUserId=null,activeChatName='NANORA Chat';
 const url=window.NAN_PARTY_SUPABASE_URL,key=window.NAN_PARTY_SUPABASE_ANON_KEY;let moderationChannel=null,banChannel=null;
 if(url&&key&&!url.includes('YOUR_')&&!key.includes('YOUR_')&&window.supabase)client=window.supabase.createClient(url,key);
-const demoPeople=[['🐱','Mey 💗'],['🦊','Nirk ke'],['🐼','CG Team'],['🐻','Ra'],['🐸','Chuan CG']];
 const demoRooms=[['🎙️','សួស្តីមិត្តថ្មី room NAN','អ្នកស្តាប់ 12'],['🌙','Late Night Talk','អ្នកស្តាប់ 8'],['🎵','Music & Chill','អ្នកស្តាប់ 24'],['💜','Friendship Zone','អ្នកស្តាប់ 6']];
 function toast(t){let x=$('toast');if(!x){x=document.createElement('div');x.id='toast';x.className='toast';}if(x.parentElement!==document.body)document.body.appendChild(x);x.textContent=t;x.classList.add('show');clearTimeout(x._hideTimer);x._hideTimer=setTimeout(()=>x.classList.remove('show'),2300)}
 function isInvalidRefreshToken(error){return /invalid refresh token|refresh token not found|refresh_token_not_found/i.test(String(error?.message||error||''))}
@@ -395,14 +394,29 @@ function startOnlinePresence(){
 }
 function stopOnlinePresence(){if(onlineFriendsRefreshTimer){clearInterval(onlineFriendsRefreshTimer);onlineFriendsRefreshTimer=null}if(onlinePresenceChannel&&client)client.removeChannel(onlinePresenceChannel);onlinePresenceChannel=null;const box=$('people');if(box&&!user)box.innerHTML='<p class="hint">សូម Login ដើម្បីមើលមិត្តភក្តិ Online។</p>'}
 function renderPeople(){loadOnlineFriends()}
-function roomHtml(r){
+function roomHtml(r,participants=[]){
  const roomCode=String(r[4]||'');
  const isPrivate=String(r[2]||'').toLowerCase().includes('private');
  const title=String(r[1]||'NANORA Voice');
  const detail=String(r[2]||'NANORA · Public');
  const art=String(r[0]||'🎙️');
  const joinAttrs=r[3]?'data-room-id="'+escapeVoiceText(r[3])+'"':'data-join="'+escapeVoiceText(title)+'"';
- return `<article class="room voice-room-card"><div class="room-cover ${isPrivate?'private':''}"><span class="room-cover-symbol">${art}</span><span class="room-live-pill">● LIVE</span><div class="room-avatar-stack"><span>${demoPeople[0][0]}</span><span>${demoPeople[1][0]}</span><span>${demoPeople[2][0]}</span></div></div><div class="room-info"><b>${escapeVoiceText(title)}</b><small>🎙️ ${escapeVoiceText(detail)} · ${isPrivate?'Private':'Public'}${roomCode?' · ROOM ID: '+escapeVoiceText(roomCode):''}</small></div><button class="join" ${joinAttrs}>ចូលរួម</button></article>`;
+ const avatars=participants.slice(0,3).map(person=>{const name=String(person.display_name||'មិត្តភក្តិ');return '<span class="room-real-avatar" title="'+escapeVoiceText(name)+'">'+(person.avatar_url?'<img src="'+escapeVoiceText(person.avatar_url)+'" alt="'+escapeVoiceText(name)+'">':escapeVoiceText(name.slice(0,1).toUpperCase()))+'</span>'}).join('');
+ const live=participants.length>0;
+ const liveLabel=live?'● LIVE · '+participants.length:'○ 0 Online';
+ return '<article class="room voice-room-card"><div class="room-cover '+(isPrivate?'private':'')+'"><span class="room-cover-symbol">'+art+'</span><span class="room-live-pill '+(live?'is-live':'is-idle')+'">'+liveLabel+'</span><div class="room-avatar-stack">'+(avatars||'<span class="room-no-live">មិនទាន់មានអ្នក Online</span>')+'</div></div><div class="room-info"><b>'+escapeVoiceText(title)+'</b><small>🎙️ '+escapeVoiceText(detail)+' · '+(isPrivate?'Private':'Public')+(roomCode?' · ROOM ID: '+escapeVoiceText(roomCode):'')+'</small></div><button class="join" '+joinAttrs+'>ចូលរួម</button></article>';
+}
+async function renderLiveRoomCards(rooms){
+ const presence=onlinePresenceChannel?.presenceState?.()||{};
+ const entries=Object.values(presence).flat().filter(entry=>entry?.user_id&&entry?.room_id);
+ const roomIds=new Set(rooms.map(room=>String(room.id||room[3]||'')));
+ const liveEntries=entries.filter(entry=>roomIds.has(String(entry.room_id)));
+ const ids=[...new Set(liveEntries.map(entry=>String(entry.user_id)))];
+ let profileMap=new Map();
+ if(ids.length&&client){const {data,error}=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(!error)profileMap=new Map((data||[]).map(profile=>[String(profile.id),profile]));else console.warn('Room card live profile lookup failed:',error)}
+ const byRoom=new Map();
+ liveEntries.forEach(entry=>{const roomId=String(entry.room_id);const profile=profileMap.get(String(entry.user_id));if(!profile)return;if(!byRoom.has(roomId))byRoom.set(roomId,[]);if(!byRoom.get(roomId).some(person=>String(person.id)===String(profile.id)))byRoom.get(roomId).push({...profile,id:profile.id})});
+ return rooms.map(room=>{const id=String(room.id||room[3]||'');const row=Array.isArray(room)?room:[room.is_locked?'🔒':'🎙️',room.title,(room.topic||'NANORA')+' · '+room.room_type+(room.is_locked?' · 🔒 LOCKED':''),room.id,room.room_code];return roomHtml(row,byRoom.get(id)||[])}).join('');
 }
 async function loadPartyRooms(tab='Following'){
  const box=$('feedList');if(!box)return;
@@ -424,25 +438,21 @@ async function loadPartyRooms(tab='Following'){
   rooms.sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
  }
  if(!rooms.length){box.innerHTML='<p class="hint">'+(tab==='Following'?'មិនទាន់មាន Room ពីមិត្តដែលអ្នក Follow ទេ។':'មិនទាន់មាន Party Room ទេ។')+'</p>';return}
- box.innerHTML=rooms.map(r=>roomHtml([r.is_locked?'🔒':'🎙️',r.title,(r.topic||'NANORA')+' · Public'+(r.is_locked?' · 🔒 LOCKED':''),r.id,r.room_code])).join('');
+ box.innerHTML=await renderLiveRoomCards(rooms);
  bindRoomJoins();
  if(rooms.length)warmVoiceToken(rooms[0].id);
 }
 function renderRooms(){loadRooms()}
 async function loadRooms(){
- if(!client){
-  if($('roomCards'))$('roomCards').innerHTML=demoRooms.slice(0,2).map(roomHtml).join('');
-  $('allRooms').innerHTML=demoRooms.map(roomHtml).join('');
-  bindRoomJoins();return;
- }
+ if(!client){const message='<p class="hint">សូមភ្ជាប់គណនី ដើម្បីមើល Party Room ពិតៗ។</p>';if($('roomCards'))$('roomCards').innerHTML=message;if($('allRooms'))$('allRooms').innerHTML=message;return;}
  const {data,error}=await client.from('rooms').select('id,title,topic,room_type,room_code,created_at,is_locked').order('created_at',{ascending:false}).limit(50);
  if(error){
   const message='<p class="hint">មិនអាចទាញបន្ទប់បាន៖ '+escapeVoiceText(error.message)+'</p>';
   if($('roomCards'))$('roomCards').innerHTML=message;if($('allRooms'))$('allRooms').innerHTML=message;return;
  }
  const rooms=(data||[]).map(r=>[r.is_locked?'🔒':(r.room_type==='Private'?'🔐':'🎙️'),r.title,(r.topic||'NANORA')+' · '+r.room_type+(r.is_locked?' · 🔒 LOCKED':''),r.id,r.room_code]);
- if($('roomCards'))$('roomCards').innerHTML=rooms.slice(0,2).map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់សាធារណៈទេ។ សូមបង្កើតបន្ទប់មួយសិន។</p>';
- $('allRooms').innerHTML=rooms.map(roomHtml).join('')||'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
+ if($('roomCards'))$('roomCards').innerHTML=rooms.length?await renderLiveRoomCards(rooms.slice(0,2)):'<p class="hint">មិនទាន់មានបន្ទប់សាធារណៈទេ។ សូមបង្កើតបន្ទប់មួយសិន។</p>';
+ $('allRooms').innerHTML=rooms.length?await renderLiveRoomCards(rooms):'<p class="hint">មិនទាន់មានបន្ទប់ទេ។ ចុច + ដើម្បីបង្កើតបន្ទប់ដំបូង។</p>';
  bindRoomJoins();
  if(rooms.length)warmVoiceToken(rooms[0].id);
 }
