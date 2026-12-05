@@ -947,7 +947,7 @@ async function updateVoicePeopleNow(){
   const avatar=profile.avatar_url?'<img src="'+escapeVoiceText(profile.avatar_url)+'" alt="">':escapeVoiceText(name.slice(0,1).toUpperCase());
   const micPublication=p.local?null:[...(p.participant?.audioTrackPublications?.values?.()||[])].find(pub=>pub.source==='microphone');
   const micOff=p.local?!liveRoom.localParticipant.isMicrophoneEnabled:!!micPublication?.isMuted;
-  const micBadge=micOff?'<span class="voice-mic-status is-muted" title="Mic Off" aria-label="Mic Off"><img src="https://cdn-icons-png.flaticon.com/512/7175/7175253.png" alt=""></span>':'<span class="voice-mic-status" title="Mic On" aria-label="Mic On"><img src="https://cdn-icons-png.flaticon.com/512/7175/7175253.png" alt=""></span>';
+  const micBadge=micOff?'<span class="voice-mic-status is-muted" title="Mic Off" aria-label="Mic Off"><img src="https://cdn-icons-png.flaticon.com/512/9258/9258220.png" alt=""></span>':'<span class="voice-mic-status" title="Mic On" aria-label="Mic On"><img src="https://cdn-icons-png.flaticon.com/512/7175/7175253.png" alt=""></span>';
   const role=voiceRoleCache[p.id]||'member';
   const roleLabel=role==='owner'?'👑 OWNER':role==='admin'?'🛡️ ADMIN':'💜 MEMBER';
   const roleClass=role==='owner'?'voice-role-owner':role==='admin'?'voice-role-admin':'voice-role-member';
