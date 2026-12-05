@@ -6746,8 +6746,8 @@ body :where(*):not(svg):not(svg *){
 #voicePanel .voice-room-lit .voice-mic-status.is-muted{background:#777!important;filter:grayscale(1)!important;opacity:.8!important}
 
 
-/* NANORA: keep the mic badge clearly outside the avatar frame */
+/* NANORA: mic status sits ABOVE the profile frame, never behind it */
 #voicePanel .voice-room-lit .voice-person{overflow:visible!important;position:relative!important}
-#voicePanel .voice-room-lit .voice-person-avatar{position:relative!important;overflow:visible!important;isolation:isolate!important}
-#voicePanel .voice-room-lit .voice-person-avatar>img{clip-path:circle(50%)!important}
-#voicePanel .voice-room-lit .voice-person-avatar>.voice-mic-status{position:absolute!important;top:-5px!important;right:-5px!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:20!important;width:20px!important;height:20px!important;border:2px solid #171225!important;border-radius:50%!important;overflow:hidden!important}
+#voicePanel .voice-room-lit .voice-person-avatar{position:relative!important;overflow:visible!important;isolation:auto!important;z-index:5!important}
+#voicePanel .voice-room-lit .voice-person-avatar>img{position:relative!important;z-index:0!important;clip-path:circle(50%)!important}
+#voicePanel .voice-room-lit .voice-person-avatar>.voice-mic-status{position:absolute!important;top:-9px!important;right:-9px!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:9999!important;width:21px!important;height:21px!important;border:2px solid #171225!important;border-radius:50%!important;overflow:hidden!important;pointer-events:none!important}
