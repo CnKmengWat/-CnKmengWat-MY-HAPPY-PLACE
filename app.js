@@ -156,6 +156,16 @@ async function openCommunityProfile(profileUserId){
  }
  const profileRoomsHtml='<section class="community-profile-voice-party"><div class="community-profile-voice-heading"><span>🎙️</span><div><b>Voice Party</b><small>បន្ទប់ដែលគណនីនេះជា Owner ឬ Admin</small></div><strong>'+profileRooms.length+'</strong></div>'+(profileRooms.length?'<div class="community-profile-voice-list">'+profileRooms.map(room=>'<button type="button" class="community-profile-voice-card" data-profile-join-room="'+escapePostHtml(room.id)+'" data-profile-room-title="'+escapePostHtml(room.title||'NANORA Voice')+'" data-profile-room-code="'+escapePostHtml(room.room_code||'')+'"><span class="community-profile-voice-icon">🎙️</span><span class="community-profile-voice-info"><b>'+escapePostHtml(room.title||'NANORA Voice')+'</b><small>'+escapePostHtml(room.topic||'NANORA')+' · Public</small></span><span class="community-profile-voice-enter">ចូល ›</span></button>').join('')+'</div>':'<p class="community-profile-voice-empty">មិនទាន់មាន Voice Party ដែលគណនីនេះជា Owner ឬ Admin ទេ។</p>')+'</section>';
  overlay.innerHTML='<section class="page lit-profile community-public-profile community-profile-sheet" style="display:block;width:100%;max-width:600px;max-height:88dvh;min-height:0;margin:0 auto;padding:0 16px 28px;overflow-y:auto;border-radius:26px 26px 0 0;"><div class="community-profile-top"><button id="communityProfileBack" type="button" aria-label="ត្រឡប់">‹</button><b>NANORA 💜</b><button id="communityProfileMore" type="button" aria-label="More">•••</button></div><div class="community-profile-cover '+(cover?'has-cover':'')+'" style="'+(cover?'background-image:url(&quot;'+escapePostHtml(cover)+'&quot;);':'')+'"></div><div class="community-profile-main"><div class="community-profile-account-heading"><div class="profile-avatar">'+avatar+'</div><div class="lit-profile-identity"><h1>'+name+' <span class="community-profile-heart">💜</span>'+profileRoleBadge+'</h1><div class="profile-id-row"><small>ID: <span>'+escapePostHtml(profileId)+'</span></small><button id="communityProfileCopy" type="button" aria-label="Copy Profile ID" title="Copy Profile ID">📋</button></div><p>'+bioText+'</p><span class="profile-member-badge">💜 NANORA MEMBER</span></div></div><div class="community-profile-actions"><button id="communityProfileFollow" type="button">'+(isFollowing?'Following':'＋ Follow')+'</button><button id="communityProfileMessage" type="button">💬 Message</button></div>'+moderationAction+'<div class="stats lit-profile-stats"><div><b id="communityFollowingCount">'+(followingCount.count||0)+'</b><small>Following</small></div><div><b id="communityFollowersCount">'+(followersCount.count||0)+'</b><small>Followers</small></div><div><b>'+postCount+'</b><small>Moments</small></div></div>'+profileRoomsHtml+'<div class="community-profile-tabs" role="tablist"><button class="selected" data-community-tab="moments" type="button">Moments</button><button data-community-tab="about" type="button">About</button><button data-community-tab="friends" type="button">Friends</button><button data-community-tab="gift" type="button">Gift</button></div><div id="communityProfilePosts" class="feed-list profile-posts"><div class="lit-empty-post">📷<b>កំពុងទាញ Moments...</b></div></div><div id="communityProfileAbout" class="community-profile-about" hidden><h3>About Me</h3><p>'+bioText+'</p><div>Profile ID: '+escapePostHtml(profileId)+'</div></div><div id="communityProfileFriends" class="community-profile-about" hidden><h3>Friends</h3><p>Followers: '+(followersCount.count||0)+' · Following: '+(followingCount.count||0)+'</p></div><div id="communityProfileGift" class="community-profile-about" hidden><h3>Gift 🎁</h3><p>មុខងារ Gift កំពុងរៀបចំ។</p></div></div></section>';
+ const profileDialog=({title,message,initial='',placeholder='',input=false,confirmText='បន្ត',danger=false})=>new Promise(resolve=>{
+  const wrap=document.createElement('div');wrap.className='community-profile-dialog-backdrop';
+  wrap.innerHTML='<section class="community-profile-dialog" role="dialog" aria-modal="true"><div class="community-profile-dialog-mark">'+(danger?'⚠️':'💜')+'</div><h3>'+escapePostHtml(title)+'</h3><p>'+escapePostHtml(message)+'</p>'+(input?'<textarea maxlength="500" placeholder="'+escapePostHtml(placeholder)+'">'+escapePostHtml(initial)+'</textarea>':'')+'<div class="community-profile-dialog-actions"><button type="button" data-dialog-cancel>បោះបង់</button><button type="button" class="'+(danger?'danger':'primary')+'" data-dialog-ok>'+escapePostHtml(confirmText)+'</button></div></section>';
+  overlay.appendChild(wrap);
+  const field=wrap.querySelector('textarea');if(field){field.focus();field.setSelectionRange(field.value.length,field.value.length);}
+  const finish=value=>{wrap.remove();resolve(value);};
+  wrap.querySelector('[data-dialog-cancel]').onclick=()=>finish(null);
+  wrap.querySelector('[data-dialog-ok]').onclick=()=>finish(input?(field.value||'').trim():true);
+  wrap.addEventListener('click',e=>{if(e.target===wrap)finish(null)});
+ });
  const communityCover=overlay.querySelector('.community-profile-cover');if(communityCover){communityCover.classList.toggle('has-cover',!!cover);const coverImage=communityCover.querySelector('.community-profile-cover-image');if(coverImage){coverImage.onerror=()=>{coverImage.remove();communityCover.classList.remove('has-cover');};}}
  overlay.querySelector('#communityProfileBack').onclick=()=>overlay.remove();
  overlay.querySelector('#communityProfileCopy').onclick=async()=>{try{await navigator.clipboard.writeText(profileId);toast('បាន Copy Profile ID');}catch(e){const field=document.createElement('textarea');field.value=profileId;document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();toast('បាន Copy Profile ID');}};
@@ -178,7 +188,7 @@ async function openCommunityProfile(profileUserId){
    }
    if(action==='alias'){
     const key='nan_party_chat_aliases_'+user.id;let names={};try{names=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
-    const next=prompt('ដាក់ឈ្មោះហៅក្រៅសម្រាប់ '+targetName,names[String(profileUserId)]||targetName);
+    const next=await profileDialog({title:'កែឈ្មោះហៅក្រៅ',message:'ដាក់ឈ្មោះដែលអ្នកចង់ឃើញសម្រាប់ '+targetName,initial:names[String(profileUserId)]||targetName,placeholder:'ឈ្មោះហៅក្រៅ',input:true,confirmText:'រក្សាទុក'});
     if(next===null)return;const alias=next.trim().slice(0,40);if(!alias){toast('សូមបញ្ចូលឈ្មោះ');return;}
     names[String(profileUserId)]=alias;localStorage.setItem(key,JSON.stringify(names));toast('បានប្ដូរឈ្មោះហៅក្រៅហើយ');sheet.remove();return;
    }
@@ -190,7 +200,7 @@ async function openCommunityProfile(profileUserId){
     toast('បាន Unfollow ហើយ');sheet.remove();return;
    }
    if(action==='remove-follower'){
-    if(!confirm('ដក '+targetName+' ចេញពី Followers របស់អ្នកមែនទេ?'))return;
+    if(!await profileDialog({title:'ដកអ្នកតាមដាន',message:'តើអ្នកចង់ដក '+targetName+' ចេញពី Followers មែនទេ?',confirmText:'ដកចេញ',danger:true}))return;
     const {error}=await client.from('user_follows').delete().eq('follower_id',profileUserId).eq('following_id',user.id);
     if(error){toast('Remove Follower មិនបាន៖ '+error.message);return;}
     toast('បាន Remove Follower ហើយ');sheet.remove();return;
@@ -199,12 +209,12 @@ async function openCommunityProfile(profileUserId){
     const {data:existing,error:readError}=await client.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',profileUserId).maybeSingle();
     if(readError){toast('មិនអាចពិនិត្យ Block បាន៖ '+readError.message);return;}
     if(existing){
-     if(!confirm('អ្នកបាន Block គណនីនេះរួចហើយ។ ចង់ Unblock វិញមែនទេ?'))return;
+     if(!await profileDialog({title:'Unblock គណនី',message:'អ្នកបាន Block គណនីនេះរួចហើយ។ តើចង់ដោះ Block វិញមែនទេ?',confirmText:'Unblock'}))return;
      const {error}=await client.from('user_blocks').delete().eq('blocker_id',user.id).eq('blocked_id',profileUserId);
      if(error){toast('Unblock មិនបាន៖ '+error.message);return;}
      toast('បាន Unblock ហើយ');
     }else{
-     if(!confirm('Block '+targetName+' មែនទេ? គណនីទាំងពីរនឹងមិនអាចផ្ញើសារឯកជនឱ្យគ្នាបានទេ។'))return;
+     if(!await profileDialog({title:'Block គណនីនេះ?',message:'បន្ទាប់ពី Block អ្នកទាំងពីរនឹងមិនអាចផ្ញើសារឯកជនឱ្យគ្នាបានទេ។',confirmText:'Block',danger:true}))return;
      const {error}=await client.from('user_blocks').insert({blocker_id:user.id,blocked_id:profileUserId});
      if(error){toast('Block មិនបាន៖ '+error.message);return;}
      toast('បាន Block គណនីនេះហើយ');
@@ -212,7 +222,7 @@ async function openCommunityProfile(profileUserId){
     sheet.remove();return;
    }
    if(action==='report'){
-    const reason=prompt('មូលហេតុ Report គណនីនេះ?\\nឧ. Spam, បៀតបៀន, គណនីក្លែងក្លាយ');
+    const reason=await profileDialog({title:'រាយការណ៍គណនី',message:'សូមប្រាប់មូលហេតុដែលអ្នកចង់ Report។',placeholder:'ឧ. Spam, បៀតបៀន, គណនីក្លែងក្លាយ',input:true,confirmText:'ផ្ញើ Report',danger:true});
     if(reason===null)return;const clean=reason.trim().slice(0,500);if(!clean){toast('សូមបញ្ចូលមូលហេតុ Report');return;}
     const {error}=await client.from('user_reports').insert({reporter_id:user.id,reported_id:profileUserId,reason:clean});
     if(error){toast('Report មិនបាន៖ '+error.message);return;}
