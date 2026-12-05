@@ -6363,3 +6363,6 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 .nan-report-file-name{margin:7px 2px 0;color:#bcaecb;font-size:11px;overflow-wrap:anywhere;min-height:16px}
 .nan-report-dialog .community-profile-dialog-actions{margin-top:18px}.nan-report-dialog .community-profile-dialog-actions button{min-height:47px}.nan-report-dialog .community-profile-dialog-actions button:disabled{opacity:.55}
 @media(max-height:650px){.nan-report-dialog{padding:16px 15px}.nan-report-head .community-profile-dialog-mark{width:38px;height:38px;margin-bottom:4px}.nan-report-head h3{font-size:20px}.nan-report-head p{margin-bottom:9px}.nan-report-label{margin:9px 0 5px}.nan-report-dialog textarea{min-height:70px}}
+
+.nan-report-target-id{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(190,155,225,.22);border-radius:12px;background:rgba(173,126,220,.09)}
+.nan-report-target-id span{color:#cfc0dd;font-size:11px;font-weight:700;white-space:nowrap}.nan-report-target-id code{color:#e6d2ff;font-size:10px;overflow-wrap:anywhere;text-align:right;user-select:text}
