@@ -159,7 +159,67 @@ async function openCommunityProfile(profileUserId){
  const communityCover=overlay.querySelector('.community-profile-cover');if(communityCover){communityCover.classList.toggle('has-cover',!!cover);const coverImage=communityCover.querySelector('.community-profile-cover-image');if(coverImage){coverImage.onerror=()=>{coverImage.remove();communityCover.classList.remove('has-cover');};}}
  overlay.querySelector('#communityProfileBack').onclick=()=>overlay.remove();
  overlay.querySelector('#communityProfileCopy').onclick=async()=>{try{await navigator.clipboard.writeText(profileId);toast('បាន Copy Profile ID');}catch(e){const field=document.createElement('textarea');field.value=profileId;document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();toast('បាន Copy Profile ID');}};
- overlay.querySelector('#communityProfileMore').onclick=()=>toast('NANORA 💜');
+ overlay.querySelector('#communityProfileMore').onclick=()=>{
+  let sheet=overlay.querySelector('#communityProfileActionSheet');
+  if(sheet){sheet.remove();return;}
+  sheet=document.createElement('div');sheet.id='communityProfileActionSheet';sheet.className='community-profile-action-sheet';
+  sheet.innerHTML='<div class="community-profile-action-grip"></div><button type="button" data-profile-menu="share"><span>↗</span><b>Share Contact</b></button><button type="button" data-profile-menu="alias"><span>✎</span><b>Edit Alias</b></button><button type="button" data-profile-menu="unfollow"><span>♡̸</span><b>Unfollow</b></button><button type="button" data-profile-menu="remove-follower"><span>♡</span><b>Remove Follower</b></button><button type="button" data-profile-menu="block"><span>⊘</span><b>Block</b></button><button type="button" data-profile-menu="report"><span>⚠</span><b>Report</b></button><button type="button" class="community-profile-action-cancel" data-profile-menu="cancel">Cancel</button>';
+  overlay.appendChild(sheet);
+  sheet.addEventListener('click',async event=>{
+   const action=event.target.closest('[data-profile-menu]')?.dataset.profileMenu;if(!action)return;
+   if(action==='cancel'){sheet.remove();return;}
+   if(!user){sheet.remove();overlay.remove();page('auth');toast('សូម Login មុនប្រើមុខងារនេះ');return;}
+   if(profileUserId===user.id){toast('មិនអាចប្រើមុខងារនេះលើ Profile ខ្លួនឯងបានទេ');return;}
+   const targetName=p.display_name||'NAN Friend';
+   if(action==='share'){
+    const shareUrl=location.origin+location.pathname+'?profile='+encodeURIComponent(profileId);
+    try{if(navigator.share)await navigator.share({title:'NAN PARTY · '+targetName,text:'មើល Profile របស់ '+targetName+' នៅ NAN PARTY',url:shareUrl});else{await navigator.clipboard.writeText(shareUrl);toast('បាន Copy Link Profile');}}catch(err){if(err?.name!=='AbortError')toast('Share មិនបាន');}
+    sheet.remove();return;
+   }
+   if(action==='alias'){
+    const key='nan_party_chat_aliases_'+user.id;let names={};try{names=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+    const next=prompt('ដាក់ឈ្មោះហៅក្រៅសម្រាប់ '+targetName,names[String(profileUserId)]||targetName);
+    if(next===null)return;const alias=next.trim().slice(0,40);if(!alias){toast('សូមបញ្ចូលឈ្មោះ');return;}
+    names[String(profileUserId)]=alias;localStorage.setItem(key,JSON.stringify(names));toast('បានប្ដូរឈ្មោះហៅក្រៅហើយ');sheet.remove();return;
+   }
+   if(action==='unfollow'){
+    const {error}=await client.from('user_follows').delete().eq('follower_id',user.id).eq('following_id',profileUserId);
+    if(error){toast('Unfollow មិនបាន៖ '+error.message);return;}
+    isFollowing=false;const follow=overlay.querySelector('#communityProfileFollow');if(follow)follow.textContent='＋ Follow';
+    const count=overlay.querySelector('#communityFollowersCount');if(count)count.textContent=Math.max(0,Number(count.textContent)-1);
+    toast('បាន Unfollow ហើយ');sheet.remove();return;
+   }
+   if(action==='remove-follower'){
+    if(!confirm('ដក '+targetName+' ចេញពី Followers របស់អ្នកមែនទេ?'))return;
+    const {error}=await client.from('user_follows').delete().eq('follower_id',profileUserId).eq('following_id',user.id);
+    if(error){toast('Remove Follower មិនបាន៖ '+error.message);return;}
+    toast('បាន Remove Follower ហើយ');sheet.remove();return;
+   }
+   if(action==='block'){
+    const {data:existing,error:readError}=await client.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',profileUserId).maybeSingle();
+    if(readError){toast('មិនអាចពិនិត្យ Block បាន៖ '+readError.message);return;}
+    if(existing){
+     if(!confirm('អ្នកបាន Block គណនីនេះរួចហើយ។ ចង់ Unblock វិញមែនទេ?'))return;
+     const {error}=await client.from('user_blocks').delete().eq('blocker_id',user.id).eq('blocked_id',profileUserId);
+     if(error){toast('Unblock មិនបាន៖ '+error.message);return;}
+     toast('បាន Unblock ហើយ');
+    }else{
+     if(!confirm('Block '+targetName+' មែនទេ? គណនីទាំងពីរនឹងមិនអាចផ្ញើសារឯកជនឱ្យគ្នាបានទេ។'))return;
+     const {error}=await client.from('user_blocks').insert({blocker_id:user.id,blocked_id:profileUserId});
+     if(error){toast('Block មិនបាន៖ '+error.message);return;}
+     toast('បាន Block គណនីនេះហើយ');
+    }
+    sheet.remove();return;
+   }
+   if(action==='report'){
+    const reason=prompt('មូលហេតុ Report គណនីនេះ?\\nឧ. Spam, បៀតបៀន, គណនីក្លែងក្លាយ');
+    if(reason===null)return;const clean=reason.trim().slice(0,500);if(!clean){toast('សូមបញ្ចូលមូលហេតុ Report');return;}
+    const {error}=await client.from('user_reports').insert({reporter_id:user.id,reported_id:profileUserId,reason:clean});
+    if(error){toast('Report មិនបាន៖ '+error.message);return;}
+    toast('បានផ្ញើ Report ទៅក្រុមការងារ NAN PARTY ហើយ');sheet.remove();return;
+   }
+  });
+ };
  const moderationBox=overlay.querySelector('#communityProfileModeration');
  if(moderationBox)moderationBox.querySelectorAll('[data-room-action]').forEach(button=>button.onclick=async()=>{
   const action=button.dataset.roomAction;const labels={kick:'Kick សមាជិកនេះចេញពី Room?',ban:'Ban សមាជិកនេះពី Room?',promote_admin:'តែងតាំងសមាជិកនេះជា Admin?',remove_admin:'ដកសិទ្ធិ Admin របស់សមាជិកនេះ?',unban:'Unban សមាជិកនេះ?'};
@@ -1492,6 +1552,9 @@ function initDirectChatMenu(){
 async function openDirectConversation(otherUserId,otherName='NAN Friend'){
  if(!client||!user){page('auth');toast('សូម Login មុនប្រើ Chat');return;}
  if(otherUserId===user.id){toast('មិនអាច Chat ជាមួយគណនីខ្លួនឯងបានទេ');return;}
+ const {data:blockedRows,error:blockCheckError}=await client.from('user_blocks').select('blocker_id,blocked_id').or('and(blocker_id.eq.'+user.id+',blocked_id.eq.'+otherUserId+'),and(blocker_id.eq.'+otherUserId+',blocked_id.eq.'+user.id+')');
+ if(blockCheckError){toast('មិនអាចពិនិត្យ Block បាន៖ '+blockCheckError.message);return;}
+ if(blockedRows?.length){toast('មិនអាចបើក Chat បានទេ ព្រោះមានគណនីមួយបាន Block');return;}
  $('messages').innerHTML='<p class="hint">កំពុងបើក Private Chat...</p>';
  $('chatMessage').textContent='';
  $('chatTitle').textContent=otherName;
