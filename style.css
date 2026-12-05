@@ -6225,3 +6225,12 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 .party-music-now-copy small{font-size:10px}
 .party-music-repeat,.party-music-speaker{font-size:19px;color:#c6afd9}
 @media(max-height:650px){.party-music-sheet{height:88%;min-height:390px}.party-music-tabs{padding:8px 0 10px}.party-music-track{padding:8px;margin-bottom:6px}}
+
+
+/* Litmatch-style public profile action sheet */
+.community-profile-action-sheet{position:fixed;z-index:100120;left:0;right:0;bottom:0;margin:auto;width:min(100%,600px);padding:14px 22px 28px;background:#2b292e;color:#f7f5f8;border-radius:28px 28px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.35);animation:communityActionRise .2s ease-out;}
+.community-profile-action-grip{width:54px;height:5px;border-radius:9px;background:#bdb9c1;margin:0 auto 22px;}
+.community-profile-action-sheet>button{width:100%;min-height:66px;display:flex;align-items:center;gap:22px;padding:8px 10px;border:0;background:transparent;color:inherit;text-align:left;font:600 17px/1.2 inherit;cursor:pointer;}
+.community-profile-action-sheet>button>span{width:34px;flex:0 0 34px;text-align:center;font-size:27px;font-weight:400;}
+.community-profile-action-sheet>button.community-profile-action-cancel{justify-content:center;min-height:62px;margin-top:12px;border:1px solid #77727c;border-radius:40px;text-align:center;font-size:17px;}
+@keyframes communityActionRise{from{transform:translateY(35px);opacity:.5}to{transform:translateY(0);opacity:1}}
