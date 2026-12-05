@@ -6726,3 +6726,9 @@ body.settings-light-mode .settings-row small,body.settings-light-mode .settings-
 .settings-close{border:1px solid rgba(232,189,78,.22)!important}
 .settings-admin-group{border:0!important;background:rgba(232,189,78,.075)!important}
 body.settings-light-mode .settings-group{border:0!important;box-shadow:none!important}
+
+/* NANORA global typography cleanup: remove white outlines/halos around all text. */
+body :where(*):not(svg):not(svg *){
+  -webkit-text-stroke:0 transparent!important;
+  text-shadow:none!important;
+}
