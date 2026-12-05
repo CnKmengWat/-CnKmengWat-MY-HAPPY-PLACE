@@ -6408,3 +6408,64 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 .nan-main-header.nan-header-stacked .notification-badge{
   border-color:#c9972e!important;
 }
+
+/* NANORA GOLD THEME — apply consistently to all app headers */
+:root{
+  --nan-gold:#d4a017;
+  --nan-gold-light:#f7df91;
+  --nan-gold-deep:#8f6410;
+}
+.nan-main-header,
+body.home-mode .top.nan-main-header,
+#voicePanel .voice-lit-header,
+.voice-gift-header,
+.side-menu-head,
+.settings-header,
+.modal-header,
+.nan-admin-panel>header,
+#voicePanel .voice-edit-room-sheet>header,
+.page-title,
+.section-row,
+body.messages-mode .nan-main-header,
+body.partychat-mode .nan-main-header{
+  background:linear-gradient(135deg,#fff3c4 0%,#e8bd4e 48%,#b98519 100%)!important;
+  border-color:rgba(143,100,16,.28)!important;
+  color:#382607!important;
+  box-shadow:0 3px 14px rgba(143,100,16,.13)!important;
+}
+.nan-main-header .brand,
+.nan-main-header .brand b,
+.nan-main-header .brand small,
+.nan-main-header .menu-open,
+.nan-main-header .top-actions,
+.nan-main-header .top-actions .notification-bell,
+#voicePanel .voice-lit-header,
+#voicePanel .voice-lit-header *,
+.voice-gift-header,
+.voice-gift-header *,
+.side-menu-head *,
+.settings-header *,
+.modal-header *,
+.nan-admin-panel>header *,
+#voicePanel .voice-edit-room-sheet>header *,
+.page-title h1,
+.section-row h2{
+  color:#382607!important;
+}
+.nan-main-header>.menu-open,
+.nan-main-header .top-actions .notification-bell,
+#voicePanel .voice-lit-header button,
+.voice-gift-header button,
+#voicePanel .voice-edit-room-sheet>header button{
+  background:rgba(255,255,255,.48)!important;
+  border:1px solid rgba(143,100,16,.24)!important;
+  color:#68480b!important;
+}
+.nan-main-header .notification-badge{
+  background:#7b1f16!important;
+  color:#fff!important;
+}
+#voicePanel .voice-lit-header .voice-menu-button{
+  background:rgba(255,255,255,.48)!important;
+  color:#68480b!important;
+}
