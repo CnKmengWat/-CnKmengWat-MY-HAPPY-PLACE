@@ -6660,3 +6660,16 @@ body.partychat-mode .nan-main-header{
   text-shadow:0 0 12px rgba(232,189,78,.35)!important;
 }
 #feedTabs button:active{color:#fff0bd!important}
+
+
+/* Force gold colors on Party Chat tabs above legacy page tab rules */
+#partychat #feedTabs button[data-feed-tab]{
+  color:#c5a85f!important;
+  border-bottom:2px solid transparent!important;
+  text-shadow:none!important;
+}
+#partychat #feedTabs button[data-feed-tab].selected{
+  color:#ffe6a0!important;
+  border-bottom:2px solid #e8bd4e!important;
+  text-shadow:0 0 12px rgba(232,189,78,.42)!important;
+}
