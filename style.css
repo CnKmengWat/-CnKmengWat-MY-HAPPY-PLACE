@@ -6751,3 +6751,10 @@ body :where(*):not(svg):not(svg *){
 #voicePanel .voice-room-lit .voice-person-avatar{position:relative!important;overflow:visible!important;isolation:auto!important;z-index:5!important}
 #voicePanel .voice-room-lit .voice-person-avatar>img{position:relative!important;z-index:0!important;clip-path:circle(50%)!important}
 #voicePanel .voice-room-lit .voice-person-avatar>.voice-mic-status{position:absolute!important;top:-9px!important;right:-9px!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:9999!important;width:21px!important;height:21px!important;border:2px solid #171225!important;border-radius:50%!important;overflow:hidden!important;pointer-events:none!important}
+
+
+/* NANORA FIX: place mic badge as a sibling above the avatar frame */
+#voicePanel .voice-room-lit .voice-person{position:relative!important;overflow:visible!important;}
+#voicePanel .voice-room-lit .voice-person>.voice-mic-status{position:absolute!important;top:-7px!important;left:calc(50% + 12px)!important;right:auto!important;bottom:auto!important;z-index:100000!important;width:21px!important;height:21px!important;display:grid!important;place-items:center!important;border:2px solid #171225!important;border-radius:50%!important;background:#f5c84c!important;padding:3px!important;box-sizing:border-box!important;overflow:hidden!important;pointer-events:none!important;}
+#voicePanel .voice-room-lit .voice-person>.voice-mic-status img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;}
+#voicePanel .voice-room-lit .voice-person>.voice-mic-status.is-muted{background:#777!important;filter:grayscale(1)!important;opacity:.9!important;}
