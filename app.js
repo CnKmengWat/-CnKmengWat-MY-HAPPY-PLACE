@@ -372,7 +372,7 @@ async function loadOnlineFriends(){
    const statusText=!isOnline?'⚫ Offline':inRoom?'🎙️ កំពុងនៅក្នុង Room របស់ '+escapePostHtml(ownerName):'🟢 Online';
    const roomStatus='<small class="online-friend-room">'+statusText+'</small>';
    const joinButton=inRoom?'<button type="button" class="online-friend-join" data-friend-room-id="'+escapePostHtml(roomId)+'" data-friend-room-title="'+escapePostHtml(roomTitle)+'" data-friend-room-code="'+escapePostHtml(roomCode)+'">ចូលតាមមិត្ត</button>':'';
-   return '<div class="person online-friend-card" title="'+escapePostHtml(name)+'"><div class="face online-friend-avatar">'+avatar+(isOnline?'<i class="online-friend-dot" aria-label="Online"></i>':'')+'</div><div class="online-friend-meta"><b>'+escapePostHtml(name)+'</b>'+roomStatus+'</div>'+joinButton+'</div>';
+   return '<div class="person online-friend-card '+(isOnline?'is-online':'is-offline')+'" title="'+escapePostHtml(name)+'"><div class="face online-friend-avatar">'+avatar+(isOnline?'<i class="online-friend-dot" aria-label="Online"></i>':'')+'</div><div class="online-friend-meta"><b>'+escapePostHtml(name)+'</b>'+roomStatus+'</div>'+joinButton+'</div>';
   }).join('');
   box.querySelectorAll('[data-friend-room-id]').forEach(b=>{b.onclick=async()=>{if(!user){page('auth');toast('សូម Login មុនចូលបន្ទប់');return}if(b.dataset.joining==='true')return;b.dataset.joining='true';b.disabled=true;try{await joinVoiceRoom(b.dataset.friendRoomId,b.dataset.friendRoomTitle||'NANORA Voice',b.dataset.friendRoomCode||'')}catch(e){toast('ចូល Room មិត្តភក្តិមិនបាន៖ '+(e.message||String(e)))}finally{b.dataset.joining='false';b.disabled=false}}});
 }
