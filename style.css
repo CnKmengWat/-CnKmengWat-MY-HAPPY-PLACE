@@ -6673,3 +6673,14 @@ body.partychat-mode .nan-main-header{
   border-bottom:2px solid #e8bd4e!important;
   text-shadow:0 0 12px rgba(232,189,78,.42)!important;
 }
+
+
+/* White outline around Party Chat tab lettering */
+#partychat #feedTabs button[data-feed-tab]{
+  -webkit-text-stroke:.45px #fff!important;
+  text-shadow:0 0 1px rgba(255,255,255,.9),0 1px 2px rgba(255,255,255,.18)!important;
+}
+#partychat #feedTabs button[data-feed-tab].selected{
+  -webkit-text-stroke:.55px #fff!important;
+  text-shadow:0 0 2px rgba(255,255,255,.95),0 0 10px rgba(232,189,78,.32)!important;
+}
