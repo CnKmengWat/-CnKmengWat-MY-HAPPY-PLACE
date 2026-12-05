@@ -6237,3 +6237,78 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 
 /* NAN PARTY Super Admin report panel */
 .nan-admin-overlay{position:fixed;inset:0;z-index:100300;background:rgba(7,5,12,.82);display:flex;align-items:flex-end;justify-content:center;color:#fff}.nan-admin-overlay[hidden]{display:none}.nan-admin-panel{width:min(100%,650px);height:min(88dvh,850px);overflow:auto;padding:20px 17px calc(28px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:linear-gradient(160deg,#282033,#15131b);border:1px solid #ffffff18}.nan-admin-panel>header{display:flex;justify-content:space-between;align-items:center}.nan-admin-panel>header small{color:#c49ae9;font-size:10px;letter-spacing:1.5px}.nan-admin-panel h2{margin:5px 0 18px;font-size:23px}.nan-admin-panel>header button{width:40px;height:40px;border:0;border-radius:50%;background:#ffffff14;color:white;font-size:25px}.nan-admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 22px}.nan-admin-stats>div{padding:15px;border-radius:15px;background:#ffffff0c;display:grid;gap:5px}.nan-admin-stats b{font-size:24px}.nan-admin-stats small,.nan-admin-report small{color:#bcb3c7;font-size:11px;overflow-wrap:anywhere}.nan-admin-toolbar{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px}.nan-admin-toolbar button,.nan-admin-report-actions button{border:1px solid #a87bd1;border-radius:10px;padding:9px 12px;background:#8d5ab533;color:#fff}.nan-admin-reports{display:grid;gap:11px}.nan-admin-empty{padding:28px 12px;text-align:center;color:#c8bfd0}.nan-admin-report{padding:14px;border:1px solid #ffffff16;border-radius:16px;background:#ffffff09}.nan-admin-report-top{display:flex;justify-content:space-between;gap:10px}.nan-admin-report-top span{color:#d9b5ff;font-size:11px}.nan-admin-report p{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.nan-admin-report-actions{display:flex;gap:8px;margin-top:12px}.nan-admin-report-actions button{flex:1}.nan-admin-report-actions button:disabled{opacity:.5}
+
+
+/* Refined NANORA public-profile action sheet */
+.community-profile-action-sheet{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px!important;
+  width:min(100%,520px)!important;
+  padding:12px 18px calc(18px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(180deg,#30263b 0%,#211b2b 100%)!important;
+  border:1px solid rgba(211,178,255,.16)!important;
+  border-bottom:0!important;
+  border-radius:26px 26px 0 0!important;
+  box-shadow:0 -16px 48px rgba(0,0,0,.42)!important;
+}
+.community-profile-action-grip{
+  grid-column:1/-1;
+  width:42px!important;
+  height:4px!important;
+  margin:0 auto 8px!important;
+  background:#a99ab9!important;
+  opacity:.8;
+}
+.community-profile-action-sheet>button:not(.community-profile-action-cancel){
+  min-width:0!important;
+  min-height:58px!important;
+  gap:10px!important;
+  padding:9px 11px!important;
+  border:1px solid rgba(220,198,245,.12)!important;
+  border-radius:15px!important;
+  background:rgba(255,255,255,.055)!important;
+  color:#f7f1ff!important;
+  font:600 13px/1.25 'Kantumruy Pro',system-ui,sans-serif!important;
+  transition:background .16s ease,transform .16s ease;
+}
+.community-profile-action-sheet>button:not(.community-profile-action-cancel):active{
+  transform:scale(.975);
+  background:rgba(176,126,239,.18)!important;
+}
+.community-profile-action-sheet>button>span{
+  display:grid!important;
+  place-items:center;
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px!important;
+  border-radius:11px;
+  background:rgba(174,129,230,.16);
+  color:#d8bdff!important;
+  font-size:19px!important;
+}
+.community-profile-action-sheet>button>b{font-size:12px!important;font-weight:700!important}
+.community-profile-action-sheet>button[data-profile-menu="block"],
+.community-profile-action-sheet>button[data-profile-menu="report"]{
+  border-color:rgba(255,117,139,.16)!important;
+  background:rgba(255,94,122,.065)!important;
+}
+.community-profile-action-sheet>button[data-profile-menu="block"]>span,
+.community-profile-action-sheet>button[data-profile-menu="report"]>span{
+  color:#ff9cab!important;
+  background:rgba(255,102,129,.13)!important;
+}
+.community-profile-action-sheet>button.community-profile-action-cancel{
+  grid-column:1/-1;
+  min-height:44px!important;
+  margin-top:3px!important;
+  border:1px solid rgba(221,204,241,.2)!important;
+  border-radius:14px!important;
+  background:rgba(255,255,255,.045)!important;
+  color:#d7c9e5!important;
+  font:600 13px/1 'Kantumruy Pro',system-ui,sans-serif!important;
+}
+@media(max-width:360px){
+  .community-profile-action-sheet{padding-left:12px!important;padding-right:12px!important;gap:7px!important}
+  .community-profile-action-sheet>button:not(.community-profile-action-cancel){padding:8px!important;gap:7px!important;font-size:12px!important}
+}
