@@ -6366,3 +6366,18 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
 
 .nan-report-target-id{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(190,155,225,.22);border-radius:12px;background:rgba(173,126,220,.09)}
 .nan-report-target-id span{color:#cfc0dd;font-size:11px;font-weight:700;white-space:nowrap}.nan-report-target-id code{color:#e6d2ff;font-size:10px;overflow-wrap:anywhere;text-align:right;user-select:text}
+
+/* NAN PARTY report reason cards */
+.nan-report-reason-value{display:none!important}
+.nan-report-reason-list{display:grid;gap:8px;margin:0 0 12px}
+.nan-report-reason-option{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:10px 12px;border:1px solid rgba(197,166,230,.24);border-radius:15px;background:rgba(35,26,48,.82);color:#f5edff;text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.nan-report-reason-option:focus-visible{outline:2px solid #c69aff;outline-offset:2px}
+.nan-report-reason-option.is-selected{border:1.5px solid #bd83ff;background:linear-gradient(110deg,rgba(139,78,207,.25),rgba(92,57,130,.17));box-shadow:0 0 0 2px rgba(174,117,237,.12),inset 0 0 18px rgba(170,112,226,.07)}
+.nan-report-reason-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:rgba(177,132,220,.13);font-size:19px}
+.nan-report-reason-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.nan-report-reason-copy b{font-size:13px;line-height:1.35;font-weight:750;color:#f5edff}
+.nan-report-reason-copy small{font-size:10px;line-height:1.25;color:#bda9cf}
+.nan-report-radio{position:relative;flex:0 0 19px;width:19px;height:19px;border:1.5px solid rgba(216,196,238,.58);border-radius:50%;margin-left:4px}
+.nan-report-reason-option.is-selected .nan-report-radio{border-color:#c18cff;background:#b77af0;box-shadow:0 0 0 3px rgba(183,122,240,.15)}
+.nan-report-reason-option.is-selected .nan-report-radio:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}
+@media(max-height:760px){.nan-report-reason-list{gap:6px}.nan-report-reason-option{min-height:50px;padding:7px 10px}.nan-report-reason-icon{width:32px;height:32px;flex-basis:32px}}
