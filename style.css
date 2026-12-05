@@ -6737,3 +6737,10 @@ body :where(*):not(svg):not(svg *){
 /* NANORA room header: black room name and edit pencil */
 #voicePanel #voiceRoomTitle{color:#000!important;-webkit-text-fill-color:#000!important}
 #voicePanel .voice-room-edit-title{color:#000!important;-webkit-text-fill-color:#000!important;font-size:17px!important;font-weight:700!important}
+
+
+/* NANORA: Flaticon microphone badge on each seated member avatar */
+#voicePanel .voice-room-lit .voice-person-avatar{position:relative!important;overflow:visible!important}
+#voicePanel .voice-room-lit .voice-mic-status{position:absolute!important;right:-4px!important;bottom:-3px!important;z-index:8!important;width:20px!important;height:20px!important;display:grid!important;place-items:center!important;border:2px solid #171225!important;border-radius:50%!important;background:#f5c84c!important;padding:3px!important;box-sizing:border-box!important;line-height:1!important}
+#voicePanel .voice-room-lit .voice-mic-status img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:0!important}
+#voicePanel .voice-room-lit .voice-mic-status.is-muted{background:#777!important;filter:grayscale(1)!important;opacity:.8!important}
