@@ -420,21 +420,8 @@ async function loadPartyRooms(tab='Following'){
   rooms=rooms.filter(r=>ids.includes(r.host_id));
  }else if(tab==='For You'){
   rooms=[...rooms].sort(()=>Math.random()-.5);
- }else if(tab==='Hot'){
-  const ids=rooms.map(r=>r.id);
-  if(ids.length){
-   const m=await client.from('room_members').select('room_id').in('room_id',ids);
-   if(!m.error){const counts={};(m.data||[]).forEach(x=>counts[x.room_id]=(counts[x.room_id]||0)+1);rooms.sort((x,y)=>(counts[y.id]||0)-(counts[x.id]||0)||new Date(y.created_at)-new Date(x.created_at))}
-  }
- }else if(tab==='New'){
+ }else if(tab==='Latest'){
   rooms.sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
- }else if(tab==='Recent'){
-  let followedIds=[];
-  if(user){
-   const f=await client.from('user_follows').select('following_id').eq('follower_id',user.id);
-   if(!f.error)followedIds=(f.data||[]).map(x=>x.following_id);
-  }
-  rooms=rooms.filter(r=>!followedIds.includes(r.host_id)).sort(()=>Math.random()-.5);
  }
  if(!rooms.length){box.innerHTML='<p class="hint">'+(tab==='Following'?'មិនទាន់មាន Room ពីមិត្តដែលអ្នក Follow ទេ។':'មិនទាន់មាន Party Room ទេ។')+'</p>';return}
  box.innerHTML=rooms.map(r=>roomHtml([r.is_locked?'🔒':'🎙️',r.title,(r.topic||'NANORA')+' · Public'+(r.is_locked?' · 🔒 LOCKED':''),r.id,r.room_code])).join('');
