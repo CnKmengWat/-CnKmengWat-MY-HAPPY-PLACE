@@ -6765,3 +6765,8 @@ body :where(*):not(svg):not(svg *){
 #voicePanel .voice-room-lit .voice-person>.voice-mic-status{position:absolute!important;top:-8px!important;right:-12px!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:1000000!important;width:21px!important;height:21px!important;display:grid!important;place-items:center!important;border:2px solid #171225!important;border-radius:50%!important;background:#f5c84c!important;padding:3px!important;box-sizing:border-box!important;overflow:hidden!important;pointer-events:none!important;}
 #voicePanel .voice-room-lit .voice-person>.voice-mic-status img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;}
 #voicePanel .voice-room-lit .voice-person>.voice-mic-status.is-muted{background:#777!important;filter:grayscale(1)!important;opacity:.95!important;}
+
+/* NAN PARTY Facebook sign-in button */
+.auth-card .facebook-login{width:100%;min-height:48px;margin-top:13px;display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #ffffff24;border-radius:14px;background:#1877f2;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.auth-card .facebook-login span{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1877f2;font-family:Arial,sans-serif;font-size:19px;font-weight:900}
+.auth-card .facebook-login:disabled{opacity:.65;cursor:wait}
