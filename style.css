@@ -6633,3 +6633,30 @@ body.partychat-mode .nan-main-header{
   font-weight:700;
 }
 .online-friend-join:disabled{opacity:.55}
+
+
+/* NANORA Party Chat tabs — premium gold */
+#feedTabs{
+  display:flex!important;
+  align-items:center!important;
+  gap:24px!important;
+  padding:0 4px 3px!important;
+  margin:0 0 15px!important;
+  border-bottom:1px solid rgba(212,160,23,.28)!important;
+  background:linear-gradient(90deg,rgba(212,160,23,.09),rgba(212,160,23,.025),transparent)!important;
+  border-radius:10px 10px 0 0!important;
+}
+#feedTabs button{
+  position:relative!important;
+  padding:12px 2px 11px!important;
+  color:#c5a85f!important;
+  font-weight:700!important;
+  letter-spacing:.15px!important;
+  transition:color .18s ease, text-shadow .18s ease!important;
+}
+#feedTabs button.selected{
+  color:#ffe6a0!important;
+  border-bottom:2px solid #e8bd4e!important;
+  text-shadow:0 0 12px rgba(232,189,78,.35)!important;
+}
+#feedTabs button:active{color:#fff0bd!important}
