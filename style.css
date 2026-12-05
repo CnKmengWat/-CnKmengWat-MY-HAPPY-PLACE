@@ -6732,3 +6732,8 @@ body :where(*):not(svg):not(svg *){
   -webkit-text-stroke:0 transparent!important;
   text-shadow:none!important;
 }
+
+
+/* NANORA room header: black room name and edit pencil */
+#voicePanel #voiceRoomTitle{color:#000!important;-webkit-text-fill-color:#000!important}
+#voicePanel .voice-room-edit-title{color:#000!important;-webkit-text-fill-color:#000!important;font-size:17px!important;font-weight:700!important}
