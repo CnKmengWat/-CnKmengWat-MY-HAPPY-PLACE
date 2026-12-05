@@ -6469,3 +6469,36 @@ body.partychat-mode .nan-main-header{
   background:rgba(255,255,255,.48)!important;
   color:#68480b!important;
 }
+
+/* Discover page gold header */
+#discover>.page-title{
+  position:sticky!important;
+  top:0!important;
+  z-index:30!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  min-height:58px!important;
+  margin:0 -14px 12px!important;
+  padding:8px 16px!important;
+  background:linear-gradient(110deg,#fff2bd 0%,#e8bd4e 52%,#b98519 100%)!important;
+  border:0!important;
+  border-bottom:1px solid rgba(143,100,16,.28)!important;
+  border-radius:0 0 16px 16px!important;
+  box-shadow:0 4px 15px rgba(143,100,16,.14)!important;
+}
+#discover>.page-title h1{
+  margin:0!important;
+  color:#382607!important;
+  font-weight:850!important;
+  letter-spacing:.1px!important;
+}
+#discover>.page-title .round{
+  width:40px!important;height:40px!important;min-width:40px!important;
+  display:grid!important;place-items:center!important;
+  border:1px solid rgba(143,100,16,.25)!important;
+  border-radius:50%!important;
+  background:rgba(255,255,255,.48)!important;
+  color:#68480b!important;
+  font-size:25px!important;
+}
