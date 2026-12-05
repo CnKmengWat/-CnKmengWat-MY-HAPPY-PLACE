@@ -6312,3 +6312,38 @@ body.messages-mode #messagesPage #realChat #chatMoreMenu:not([hidden]) > button{
   .community-profile-action-sheet{padding-left:12px!important;padding-right:12px!important;gap:7px!important}
   .community-profile-action-sheet>button:not(.community-profile-action-cancel){padding:8px!important;gap:7px!important;font-size:12px!important}
 }
+
+
+/* NANORA branded confirmation and input dialogs */
+.community-profile-dialog-backdrop{
+ position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+ padding:22px;background:rgba(8,5,15,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+}
+.community-profile-dialog{
+ width:min(100%,390px);padding:25px 21px 19px;border:1px solid rgba(206,174,255,.2);
+ border-radius:25px;background:linear-gradient(155deg,#30243d,#1c1726 78%);
+ box-shadow:0 22px 70px rgba(0,0,0,.55);text-align:center;color:#fff;
+ animation:nanProfileDialogIn .18s ease-out;
+}
+@keyframes nanProfileDialogIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.community-profile-dialog-mark{
+ display:grid;place-items:center;width:48px;height:48px;margin:0 auto 13px;border-radius:16px;
+ background:rgba(180,133,238,.15);font-size:23px;
+}
+.community-profile-dialog h3{margin:0 0 9px;font-size:19px;font-weight:800;letter-spacing:.1px}
+.community-profile-dialog p{margin:0 0 18px;color:#c9bfd4;font-size:13px;line-height:1.65}
+.community-profile-dialog textarea{
+ display:block;width:100%;min-height:96px;resize:vertical;box-sizing:border-box;margin:0 0 17px;
+ padding:13px 14px;border:1px solid rgba(207,181,236,.2);border-radius:14px;
+ outline:none;background:rgba(8,6,13,.35);color:#fff;font:14px/1.5 inherit;
+}
+.community-profile-dialog textarea:focus{border-color:#b68ae8;box-shadow:0 0 0 3px rgba(182,138,232,.12)}
+.community-profile-dialog textarea::placeholder{color:#92869f}
+.community-profile-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.community-profile-dialog-actions button{
+ min-height:46px;border-radius:13px;border:1px solid rgba(220,203,239,.16);
+ background:rgba(255,255,255,.06);color:#e9e0f1;font-size:13px;font-weight:700;
+}
+.community-profile-dialog-actions button.primary{border-color:transparent;background:linear-gradient(120deg,#9d68d4,#7650ad);color:#fff}
+.community-profile-dialog-actions button.danger{border-color:transparent;background:linear-gradient(120deg,#d75d78,#a83e60);color:#fff}
+.community-profile-dialog-actions button:active{transform:scale(.98)}
