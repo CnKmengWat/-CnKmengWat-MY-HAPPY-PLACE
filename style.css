@@ -6673,3 +6673,10 @@ body.partychat-mode .nan-main-header{
   border-bottom:2px solid #e8bd4e!important;
   text-shadow:0 0 12px rgba(232,189,78,.42)!important;
 }
+
+
+/* Real online member avatars on room cards; never show placeholder people. */
+.room-avatar-stack .room-real-avatar{overflow:hidden;background:#342448}
+.room-avatar-stack .room-real-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.room-avatar-stack .room-no-live{width:auto;min-width:0;height:auto;margin:0;padding:5px 8px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(25,18,38,.82);font-size:9px;color:#e8bd4e;white-space:nowrap}
+.room-live-pill.is-idle{background:rgba(45,40,58,.9);color:#d4c8e3}
