@@ -1,0 +1,44 @@
+/* NANORA six-screen redesign — visual layer only; preserves existing app logic and data */
+:root{color-scheme:dark;--nr-bg:#10101d;--nr-panel:#1b1b35;--nr-panel2:#242447;--nr-purple:#9b62ff;--nr-pink:#e45bff;--nr-blue:#55caff;--nr-text:#f7f4ff;--nr-muted:#a7a3bf}
+html,body{background:#10101d!important;color:var(--nr-text)!important}
+body{background:radial-gradient(ellipse at 50% -10%,#28205d 0,#111226 46%,#101014 100%)!important}
+.phone{background:transparent!important;max-width:600px!important}
+.top,.nan-main-header{background:linear-gradient(115deg,#1d1b48 0%,#17152f 100%)!important;border:0!important;box-shadow:0 8px 28px #08071366!important}
+.brand b{font-style:italic!important;font-weight:900!important;letter-spacing:-1px!important;color:#fff!important;text-shadow:0 0 5px #fff,0 0 14px #9d67ff,2px 3px 0 #5932a9!important}
+.top button,.round{color:#fff!important}
+.page{background:transparent!important;color:var(--nr-text)!important}
+.page-title h1,.page-title small,.section-row h2{color:#fff!important}
+.mode-grid{gap:10px!important}
+.mode-card{background:linear-gradient(145deg,#30245e,#1a1b39)!important;border:1px solid #7955c9!important;border-radius:20px!important;box-shadow:0 8px 22px #08061480!important;color:#fff!important}
+.mode-card b{color:#fff!important}
+.mode-card small{color:#c3b7e9!important}
+.world-card{background:linear-gradient(110deg,#3c246f,#242b59)!important;border:1px solid #8e63ec!important;border-radius:20px!important;color:#fff!important}
+.tabs{background:transparent!important;border:0!important}
+.tabs button,.discover-tabs button{color:#aaa5c2!important}
+.tabs button.selected,.discover-tabs button.selected{color:#fff!important;border-bottom:3px solid #9c6cff!important;text-shadow:0 0 10px #a56aff!important}
+.feed-list{gap:14px!important}
+.feed-list article,.feed-card,.post-card,.room-card,.party-room-card,.conversation-item,.chat-list-item{background:linear-gradient(135deg,#1d1d38,#17172c)!important;border:1px solid #45436b!important;border-radius:20px!important;color:#f6f2ff!important;box-shadow:0 7px 20px #05050d55!important}
+.room-list{gap:14px!important}
+.room-list>*{border-radius:20px!important}
+.conversation-list{background:transparent!important}
+.conversation-list>*{border-bottom:1px solid #34324d!important;color:#f5f1ff!important}
+.lit-profile{background:transparent!important}
+.profile-cover{background:linear-gradient(135deg,#31245d,#17172e 70%)!important;border-radius:0 0 24px 24px!important}
+.profile-avatar{border:3px solid #9d73ff!important;box-shadow:0 0 0 4px #ffffff20,0 0 22px #925bff!important}
+.lit-profile-identity h1{color:#fff!important}
+.profile-member-badge{background:linear-gradient(90deg,#5e36b8,#a24ed8)!important;color:white!important}
+.lit-profile-stats,.profile-menu,.profile-menu button,.stats{background:#1d1d35!important;color:#fff!important;border-color:#393653!important}
+.bottom-nav{background:linear-gradient(180deg,#17162c 0%,#211b45 100%)!important;border:1px solid #39315e!important;border-bottom:0!important;border-radius:26px 26px 0 0!important;box-shadow:0 -8px 28px #05050d88!important;backdrop-filter:blur(18px)!important}
+.bottom-nav .nav{color:#77748f!important}
+.bottom-nav .nav.selected{color:#d7b8ff!important}
+.bottom-nav .nav.selected span{filter:drop-shadow(0 0 9px #a56bff)!important}
+.bottom-nav .nav small{font-size:11px!important}
+.bottom-nav .nav-profile-avatar{border:2px solid #a56bff!important}
+input,textarea,select{background:#24233e!important;color:#fff!important;border:1px solid #514b78!important;border-radius:13px!important}
+button.primary,.primary{background:linear-gradient(100deg,#7548df,#bd58e8)!important;color:#fff!important;border:0!important;border-radius:14px!important}
+button.outline,.outline{border-color:#8765d1!important;color:#e7d9ff!important;border-radius:14px!important}
+.floating{background:linear-gradient(135deg,#ff9b28,#ff6d22)!important;box-shadow:0 0 22px #ff7a2c77!important}
+.auth-page{background:radial-gradient(ellipse at top,#332263,#10101d 68%)!important}
+.auth-card{background:#1d1b35!important;border:1px solid #54417d!important;border-radius:24px!important}
+.settings-sheet,.side-menu{background:#1b1a32!important;color:#fff!important}
+@media(max-width:420px){.phone{width:100%!important}.bottom-nav{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}.bottom-nav .nav small{font-size:10px!important}.mode-card{min-height:104px!important}}
