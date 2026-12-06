@@ -6832,3 +6832,25 @@ body :where(*):not(svg):not(svg *){
 #voicePanel .voice-room-lit #voicePeople .voice-person-avatar>.voice-mic-status.is-muted{
   background:#ef4444!important;filter:none!important;opacity:1!important;
 }
+
+
+/* Voice Party cleanup: remove NANORA branding and all gold header frames */
+#voicePanel .voice-room-reward{display:none!important}
+#voicePanel .voice-lit-header{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  color:#f4efff!important;
+}
+#voicePanel .voice-lit-header *,
+#voicePanel .voice-lit-header h2,
+#voicePanel #voiceRoomTitle{color:#f4efff!important;-webkit-text-fill-color:#f4efff!important}
+#voicePanel .voice-lit-header button{
+  border:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#voicePanel .voice-member-count,
+#voicePanel .voice-id-row,
+#voicePanel .voice-id-copy{border-color:transparent!important;box-shadow:none!important}
