@@ -33,8 +33,8 @@ self.addEventListener("notificationclick", (event) => {
   })());
 });
 
-const CACHE='nan-party-v108';
-const ASSETS=['./','./index.html','./style.css','./app.js','./config.js','./manifest.json','./assets/nan-party-play-store-icon.svg'];
+const CACHE='nan-party-v109';
+const ASSETS=['./','./index.html','./style.css','./nanora-reference-ui.css','./app.js','./config.js','./manifest.json','./assets/nan-party-play-store-icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
   self.skipWaiting();
