@@ -6820,8 +6820,8 @@ body :where(*):not(svg):not(svg *){
 }
 #voicePanel .voice-room-lit #voicePeople .voice-person-avatar>.voice-mic-status{
   position:absolute!important;top:auto!important;right:-5px!important;left:auto!important;bottom:-5px!important;
-  z-index:100000!important;width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;
-  display:grid!important;place-items:center!important;box-sizing:border-box!important;padding:4px!important;
+  z-index:100000!important;width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;padding:3px!important;
   border:2px solid #171225!important;border-radius:50%!important;background:#22c55e!important;
   box-shadow:0 2px 8px rgba(0,0,0,.45)!important;overflow:hidden!important;pointer-events:none!important;
   filter:none!important;opacity:1!important;
