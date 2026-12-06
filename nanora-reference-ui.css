@@ -61,3 +61,33 @@ button.primary,.primary{background:linear-gradient(100deg,#7649df,#bb59e9)!impor
 .voice-person{background:#312650!important;color:#fff!important}
 .voice-controls button{color:#fff!important}
 @media(max-width:380px){.mode-card{min-height:106px!important}.bottom-nav .nav small{font-size:9px!important}}
+
+/* Exact selectors used by the current NANORA markup */
+#home .page-title{padding:10px 0 14px}
+#home .mode-grid .mode-card{min-height:126px;border-radius:20px;background:linear-gradient(145deg,#39266d,#1c1b3c);border:1px solid #8060cb;color:#fff;box-shadow:0 8px 24px #07061188}
+#home .mode-card .emoji{border-radius:50%;box-shadow:0 0 18px #a56cff77}
+#home .world-card{min-height:76px;border-radius:18px;background:linear-gradient(100deg,#4c2c83,#273966);border:1px solid #9868e6;color:#fff}
+#partychat .feed-list .room{display:flex;align-items:center;gap:12px;padding:13px;border-radius:18px;background:linear-gradient(135deg,#262044,#1b1b34);border:1px solid #7355a9;color:#fff;box-shadow:0 7px 20px #07061188}
+#partychat .room-art{width:72px;height:72px;flex:0 0 72px;border-radius:13px;background:linear-gradient(145deg,#56388b,#29345d);border:1px solid #a77aff}
+#partychat .room-info b{color:#fff;font-size:14px}
+#partychat .room-info small{color:#c5bdd9}
+#partychat .join{background:linear-gradient(100deg,#7546dc,#b95be8);color:#fff}
+#discover .post{background:linear-gradient(135deg,#211e3b,#19192e);border:1px solid #494466;border-radius:20px;padding:14px;color:#fff}
+#discover .post-art{border-radius:14px}
+#messagesPage .conversation{display:flex;align-items:center;gap:12px;background:transparent;border-bottom:1px solid #38334f;border-radius:0;padding:15px 3px}
+#messagesPage .conversation .face{border:2px solid #a078ee;box-shadow:0 0 12px #9864ec66}
+#messagesPage .conversation b{color:#fff}
+#messagesPage .conversation small{color:#b7afca}
+#profile .profile-cover{height:175px;background:radial-gradient(ellipse at 20% 25%,#a66ad788,transparent 36%),linear-gradient(130deg,#292052,#1b1b3a 65%,#392451)}
+#profile .lit-profile-heading{display:flex;gap:16px;align-items:flex-end;padding:0 14px 16px}
+#profile .profile-avatar{position:relative;left:auto;bottom:auto;flex:0 0 82px;width:82px;height:82px;border:3px solid #a8ef79;box-shadow:0 0 0 4px #ffffff20,0 0 20px #9664ed}
+#profile .lit-profile-identity h1{color:#fff}
+#profile .profile-id-row small,#profile #profileBioText{color:#bcb4d1}
+#profile .profile-member-badge{display:inline-block;background:linear-gradient(90deg,#5c37a5,#a14fd6);color:white;border-radius:15px;padding:4px 9px}
+#profile .lit-profile-stats{background:#211f39;border:1px solid #3e385a;border-radius:17px;margin:12px 0;color:#fff}
+#profile .lit-profile-actions{display:flex;gap:10px;padding:8px 14px}
+#profile .lit-post-heading{color:#fff}
+.bottom-nav .nav.selected{color:#fff}
+.bottom-nav .nav.selected span{filter:drop-shadow(0 0 10px #b36aff)}
+.voice-panel .voice-card{background:radial-gradient(ellipse at top,#32265c,#15172e 70%);border:1px solid #9d70ec;box-shadow:0 0 28px #8c57e955}
+.voice-panel .voice-person{background:#282448;border:1px solid #6855a0;border-radius:50%;min-height:86px;display:grid;place-content:center}
