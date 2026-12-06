@@ -954,7 +954,7 @@ async function updateVoicePeopleNow(){
   const speaking=speakerLevels.has(p.id);
   const level=speaking?Math.max(0,Math.min(1,speakerLevels.get(p.id)||0)):0;
   const glowStyle=speaking?' style="--voice-level:'+level.toFixed(2)+';border-color:#65f0a0;box-shadow:0 0 0 '+(3+level*8).toFixed(1)+'px rgba(101,240,160,'+(0.12+level*0.16).toFixed(2)+'),0 0 '+(14+level*28).toFixed(1)+'px rgba(101,240,160,'+(0.35+level*0.45).toFixed(2)+')"':'';
-  return '<div class="voice-person occupied '+roleClass+(speaking?' speaking':'')+'" data-voice-user="'+escapeVoiceText(p.id)+'"><div class="voice-person-avatar"'+glowStyle+'>'+avatar+'</div>'+micBadge+'<b>'+escapeVoiceText(name)+'</b><small class="voice-role-badge '+roleClass+'">'+roleLabel+'</small></div>';
+  return '<div class="voice-person occupied '+roleClass+(speaking?' speaking':'')+'" data-voice-user="'+escapeVoiceText(p.id)+'"><div class="voice-person-avatar"'+glowStyle+'>'+avatar+micBadge+'</div><b>'+escapeVoiceText(name)+'</b><small class="voice-role-badge '+roleClass+'">'+roleLabel+'</small></div>';
  });
  if($('voiceSeatLevel'))$('voiceSeatLevel').textContent='ROOM LEVEL '+currentVoiceRoomLevel+' · '+seatLimit+' កៅអី';
  const waitingPeople=activePeople.filter(person=>!voiceSeatAssignments.has(String(person.id)));
