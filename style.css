@@ -6770,3 +6770,45 @@ body :where(*):not(svg):not(svg *){
 .auth-card .facebook-login{width:100%;min-height:48px;margin-top:13px;display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #ffffff24;border-radius:14px;background:#1877f2;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .auth-card .facebook-login span{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1877f2;font-family:Arial,sans-serif;font-size:19px;font-weight:900}
 .auth-card .facebook-login:disabled{opacity:.65;cursor:wait}
+
+
+/* NANORA voice room mic badge — Litmatch-style avatar corner indicator */
+#voicePanel .voice-room-lit #voicePeople .voice-person{
+  position:relative!important;
+  overflow:visible!important;
+}
+#voicePanel .voice-room-lit #voicePeople .voice-person>.voice-mic-status{
+  position:absolute!important;
+  top:5px!important;
+  left:calc(50% + 25px)!important;
+  right:auto!important;
+  bottom:auto!important;
+  z-index:100000!important;
+  width:26px!important;
+  height:26px!important;
+  min-width:26px!important;
+  min-height:26px!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  padding:4px!important;
+  border:2px solid #171225!important;
+  border-radius:50%!important;
+  background:#22c55e!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.45)!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+  filter:none!important;
+  opacity:1!important;
+}
+#voicePanel .voice-room-lit #voicePeople .voice-person>.voice-mic-status img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+#voicePanel .voice-room-lit #voicePeople .voice-person>.voice-mic-status.is-muted{
+  background:#ef4444!important;
+  filter:none!important;
+  opacity:1!important;
+}
